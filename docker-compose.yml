@@ -240,7 +240,7 @@ services:
   # --------------------------------------------------
   web:
     build:
-      context: ./apps/web
+      context: ./apps/pulsehive-glowavee
       dockerfile: Dockerfile
     container_name: pulsehive-web
     ports:
@@ -265,7 +265,7 @@ services:
       - pulsehive-mesh
     develop:
       watch:
-        - path: ./apps/web
+        - path: ./apps/pulsehive-glowavee
           target: /app
           action: sync
           ignore:
@@ -273,10 +273,10 @@ services:
             - .next/
             - pnpm-lock.yaml
             - Dockerfile
-        - path: ./apps/web/package.json
+        - path: ./apps/pulsehive-glowavee/package.json
           target: /app/package.json
           action: rebuild
-        - path: ./apps/web/pnpm-lock.yaml
+        - path: ./apps/pulsehive-glowavee/pnpm-lock.yaml
           target: /app/pnpm-lock.yaml
           action: rebuild
 
@@ -285,7 +285,7 @@ services:
   # --------------------------------------------------
   admin:
     build:
-      context: ./apps/admin
+      context: ./apps/pulsehive-admin
       dockerfile: Dockerfile
     container_name: pulsehive-admin
     ports:
@@ -303,15 +303,47 @@ services:
       - pulsehive-mesh
     develop:
       watch:
-        - path: ./apps/admin
+        - path: ./apps/pulsehive-admin
           target: /app
           action: sync
           ignore:
             - node_modules/
             - .next/
-        - path: ./apps/admin/package.json
+        - path: ./apps/pulsehive-admin/package.json
           action: rebuild
-        - path: ./apps/admin/pnpm-lock.yaml
+        - path: ./apps/pulsehive-admin/pnpm-lock.yaml
+          action: rebuild
+
+  # --------------------------------------------------
+  # LEEDIE Commerce
+  # --------------------------------------------------
+  commerce:
+    build:
+      context: ./apps/leedie-app
+      dockerfile: Dockerfile
+    container_name: pulsehive-commerce
+    ports:
+      - "3002:3000"
+    command: pnpm dev --hostname 0.0.0.0
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      NEXT_TELEMETRY_DISABLED: "1"
+    networks:
+      - pulsehive-mesh
+    develop:
+      watch:
+        - path: ./apps/leedie-app
+          target: /app
+          action: sync
+          ignore:
+            - node_modules/
+            - .next/
+            - pnpm-lock.yaml
+            - Dockerfile
+        - path: ./apps/leedie-app/package.json
+          action: rebuild
+        - path: ./apps/leedie-app/pnpm-lock.yaml
           action: rebuild
 
 volumes:

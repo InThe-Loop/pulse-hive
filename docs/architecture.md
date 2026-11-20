@@ -6,8 +6,8 @@ PulseHive is a multi-application, service-oriented repository. The system combin
 
 | Component | Role | Local port |
 | --- | --- | ---: |
-| `apps/web` | Customer storefront and server-side storefront API routes | 3000 |
-| `apps/admin` | Tenant-facing administration portal | 3001 |
+| `apps/pulsehive-glowavee` | Customer storefront and server-side storefront API routes | 3000 |
+| `apps/pulsehive-admin` | Tenant-facing administration portal | 3001 |
 | `apps/mobi` | Expo / React Native operations demo; not part of Compose | Expo defaults |
 | `services/api` | HTTP gateway, bearer-token checks and tenant authorization | 4000 |
 | `services/auth` | Business-user and customer authentication | 4001 |

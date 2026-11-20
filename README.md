@@ -8,8 +8,8 @@ This root README is the main project overview. The detailed, code-based document
 
 | Path | Responsibility |
 | --- | --- |
-| [`apps/web/`](docs/apps.md) | Next.js customer storefront, product catalogue, checkout and Ozow integration |
-| [`apps/admin/`](docs/apps.md) | Next.js tenant administration, dashboard, orders, payments and reconciliation |
+| [`apps/pulsehive-glowavee/`](docs/apps.md) | Next.js customer storefront, product catalogue, checkout and Ozow integration |
+| [`apps/pulsehive-admin/`](docs/apps.md) | Next.js tenant administration, dashboard, orders, payments and reconciliation |
 | [`apps/mobi/`](docs/apps.md) | Expo / React Native mobile demonstration app |
 | [`services/api/`](docs/services.md) | HTTP gateway, JWT validation and tenant-scoped routing |
 | [`services/auth/`](docs/services.md) | Business-user authentication, invitations, email verification and customer OTP |

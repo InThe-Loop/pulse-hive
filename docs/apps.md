@@ -2,7 +2,7 @@
 
 The repository has two Next.js applications and one Expo mobile demonstration app. Each application has its own package manifest; there is no root JavaScript workspace. The mobile app currently has no checked-in npm lockfile.
 
-## Customer storefront — `apps/web`
+## Customer storefront — `apps/pulsehive-glowavee`
 
 The storefront uses Next.js App Router, React 19, TypeScript, and Tailwind CSS. Its tenant catalogue is selected through `PULSEHIVE_TENANT_CODE`.
 
@@ -40,7 +40,7 @@ Relevant environment values:
 
 Compose currently passes tenant/service URLs and the internal key to `web`, but it does not pass the Ozow variables. Add them to the Compose `web.environment` before using Ozow checkout in that stack. See [Docker and Compose](docker.md).
 
-## Admin portal — `apps/admin`
+## Admin portal — `apps/pulsehive-admin`
 
 The admin portal is a Next.js 14 App Router application using React 18 and TypeScript. Its API helper in `lib/api-client.ts` sends the saved bearer token to the gateway, remembers the selected tenant in local storage, and attaches `x-tenant-id` to tenant-scoped order/payment reads and fulfilment changes.
 

@@ -1,27 +1,21 @@
-# IDEs and Editors
-.vscode/
-.idea/
+# Dependencies
+**/node_modules/
+**/.pnpm-store/
 
-# System Files
-.DS_Store
-Thumbs.db
+# Framework build output
+**/.next/
+**/out/
+**/dist/
+**/build/
 
-# Node / Dependencies (Root level)
-.eslintcache
+# Build caches
+**/*.tsbuildinfo
 
-# Logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
+# Environment and secrets
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.sample
 
-# Environment files (Root level)
-.env
-.env*.local
-
-# Developer Tooling / AI
-.aider*
-.aider.tags.cache*/
-/node_modules
-/.pnpm-store
+# Deployment tooling
+**/.vercel/

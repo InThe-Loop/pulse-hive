@@ -4,7 +4,7 @@ This is a snapshot of behavior found in the repository. It distinguishes working
 
 ## Applications
 
-### Storefront (`apps/web`)
+### Storefront (`apps/pulsehive-glowavee`)
 
 - Product storefront pages and tenant-selected catalogue requests.
 - Product/category filtering support through the DB service API.
@@ -15,7 +15,7 @@ This is a snapshot of behavior found in the repository. It distinguishes working
 
 Ozow functionality requires credentials and URL configuration. The root Compose `web` service currently does not pass the Ozow environment variables to its container.
 
-### Admin (`apps/admin`)
+### Admin (`apps/pulsehive-admin`)
 
 - Business-user auth, onboarding, email verification/invitation routes and workspace selection UI.
 - Order-derived dashboard metrics, analytics and recent activity.
