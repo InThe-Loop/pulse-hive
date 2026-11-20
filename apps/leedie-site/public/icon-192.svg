@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+    <defs>
+        <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ff642d"/>
+            <stop offset="50%" stop-color="#f04452"/>
+            <stop offset="100%" stop-color="#6557f5"/>
+        </linearGradient>
+    </defs>
+    <rect x="6" y="6" width="180" height="180" rx="58" fill="url(#brand)"/>
+    <path d="M96 66v60M66 96h60"
+        fill="none"
+        stroke="#ffffff"
+        stroke-width="10.5"
+        stroke-linecap="round"/>
+</svg>
