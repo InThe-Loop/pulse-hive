@@ -1,0 +1,1158 @@
+/* =========================================================
+   leedie APP SHELL
+   Compact navigation, responsive sizing and hover scrollbars
+   ========================================================= */
+
+:root {
+    --sidebar-width: 270px;
+    --sidebar-collapsed: 76px;
+    --app-footer-height: 66px;
+}
+
+/* =========================================================
+   SYSTEM-WIDE SCROLLBARS
+   Show slim scrollbars only when a scrollable area is hovered.
+   Scrolling remains functional at all times.
+   ========================================================= */
+
+html,
+body,
+* {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    -ms-overflow-style: auto;
+}
+
+*:hover {
+    scrollbar-color: #f4b183 transparent;
+}
+
+*::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 999px;
+}
+
+*:hover::-webkit-scrollbar-thumb {
+    background: #f4b183;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: #ed965f;
+}
+
+*::-webkit-scrollbar-thumb:active {
+    background: #e98b50;
+}
+
+/* =========================================================
+   SIDEBAR STRUCTURE
+   ========================================================= */
+
+.sidebar {
+    width: var(--sidebar-width);
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding: 17px 15px 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-sizing: border-box;
+    transition:
+        width 0.22s ease,
+        padding 0.22s ease;
+}
+
+.sidebar-collapsed {
+    width: var(--sidebar-collapsed);
+    padding-inline: 11px;
+}
+
+.sidebar-brand {
+    height: 39px;
+    min-height: 39px;
+    margin-bottom: 15px;
+    padding-left: 6px;
+    gap: 9px;
+    flex-shrink: 0;
+}
+
+.brand-symbol {
+    width: 31px;
+    height: 31px;
+    flex-shrink: 0;
+}
+
+.brand-wordmark {
+    font-size: 28px;
+}
+
+/* Workspace selector */
+
+.workspace-wrapper {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.workspace-selector {
+    min-height: 54px;
+    padding: 8px 10px;
+    gap: 10px;
+    overflow: hidden;
+}
+
+.workspace-avatar {
+    width: 33px;
+    height: 33px;
+}
+
+.workspace-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.workspace-info strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.workspace-dropdown,
+.profile-dropdown {
+    z-index: 100;
+}
+
+/* Section labels */
+
+.sidebar-section-label {
+    padding: 17px 10px 7px;
+    line-height: 1.2;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* Main navigation */
+
+.sidebar-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.nav-item {
+    height: 39px;
+    min-height: 39px;
+    padding: 0 11px;
+    gap: 11px;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.nav-item > svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.nav-item > span:not(.nav-count) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nav-count {
+    flex-shrink: 0;
+}
+
+/* =========================================================
+   BOTTOM NAVIGATION
+   ========================================================= */
+
+.sidebar-bottom {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    margin-top: auto;
+    min-height: 0;
+}
+
+.sidebar-bottom > .sidebar-section-label {
+    padding-top: 13px;
+    padding-bottom: 6px;
+}
+
+.sidebar-bottom > .nav-item {
+    flex-shrink: 0;
+}
+
+/* Upgrade card */
+
+.sidebar-upgrade {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+    min-height: 53px;
+    margin-top: 13px;
+    margin-bottom: 12px;
+    padding: 8px 9px;
+    border-radius: 11px;
+    background: linear-gradient(110deg, #fff3eb, #f8f0ff);
+}
+
+.upgrade-icon {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    border-radius: 9px;
+    background: #fff;
+    color: var(--orange);
+}
+
+.sidebar-upgrade strong {
+    min-width: 0;
+    font-size: 10px;
+    line-height: 1.3;
+}
+
+.sidebar-upgrade p {
+    display: none;
+}
+
+.sidebar-upgrade button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    overflow: hidden;
+    font-size: 0;
+    color: #d84c42;
+}
+
+.sidebar-upgrade button svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+/* Workspace owner footer */
+
+.sidebar-footer {
+    position: relative;
+    width: 100%;
+    min-height: var(--app-footer-height);
+    height: var(--app-footer-height);
+    box-sizing: border-box;
+    flex-shrink: 0;
+    margin-top: 0;
+    padding: 0 2px;
+    gap: 9px;
+    display: flex;
+    align-items: center;
+    border-top: 1px solid var(--border);
+}
+
+.sidebar-footer .user-avatar {
+    width: 33px;
+    height: 33px;
+    flex-shrink: 0;
+}
+
+.user-details {
+    min-width: 0;
+    flex: 1;
+    gap: 3px;
+}
+
+.user-details strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10px;
+}
+
+.user-details span {
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+/* Collapsed sidebar */
+
+.sidebar-collapsed .sidebar-brand {
+    justify-content: center;
+    padding: 0;
+}
+
+.sidebar-collapsed .workspace-selector {
+    justify-content: center;
+    padding: 8px;
+}
+
+.sidebar-collapsed .sidebar-navigation {
+    gap: 4px;
+}
+
+.sidebar-collapsed .nav-item {
+    justify-content: center;
+    padding: 0;
+}
+
+.sidebar-collapsed .sidebar-bottom > .nav-item {
+    justify-content: center;
+}
+
+.sidebar-collapsed .sidebar-footer {
+    justify-content: center;
+}
+
+.sidebar-collapsed .collapse-button {
+    right: -14px;
+}
+
+/* =========================================================
+   TOPBAR FLYOUT POSITIONING
+   ========================================================= */
+
+.topbar-menu-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.profile-menu-wrapper {
+    height: 76px;
+}
+
+.topbar-profile {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.topbar-profile:hover {
+    background: #fff1ed;
+}
+
+.topbar-profile:focus-visible,
+.topbar-menu-wrapper button:focus-visible {
+    outline: 3px solid rgba(255, 100, 45, 0.25);
+    outline-offset: 2px;
+}
+
+.topbar-dropdown {
+    position: absolute;
+    top: calc(100% - 8px);
+    right: 0;
+    z-index: 100;
+    width: 310px;
+    padding: 9px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 16px 45px rgba(37, 36, 42, 0.14);
+    animation: dropdown-appear 0.15s ease-out;
+}
+
+@keyframes dropdown-appear {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Profile flyout */
+
+.profile-flyout {
+    width: 235px;
+}
+
+.profile-flyout > button {
+    width: 100%;
+    min-height: 39px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #656168;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.profile-flyout > button:hover {
+    background: #fff5f0;
+    color: var(--ink);
+}
+
+.profile-flyout > button svg {
+    color: #99949a;
+}
+
+.profile-flyout > button.profile-signout {
+    color: #dc514b;
+}
+
+.profile-flyout > button.profile-signout svg {
+    color: #dc514b;
+}
+
+.profile-flyout-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 8px 12px;
+}
+
+.profile-flyout-heading > div:last-child {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.profile-flyout-heading strong {
+    color: var(--ink);
+    font-size: 11px;
+}
+
+.profile-flyout-heading span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.dropdown-separator {
+    height: 1px;
+    margin: 5px 0;
+    background: var(--border);
+}
+
+/* =========================================================
+   NOTIFICATIONS
+   ========================================================= */
+
+.notification-dropdown {
+    width: 355px;
+    padding: 0;
+    overflow: hidden;
+}
+
+.dropdown-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 15px;
+    border-bottom: 1px solid var(--border);
+}
+
+.dropdown-title-row > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.dropdown-title-row strong {
+    color: var(--ink);
+    font-family: Nunito, sans-serif;
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.dropdown-title-row span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.dropdown-text-action {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    background: transparent;
+    color: #e45b43;
+    font-size: 9px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.notification-list {
+    max-height: 330px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 14px;
+    border: 0;
+    border-bottom: 1px solid #f4f2f0;
+    background: #fff;
+    text-align: left;
+}
+
+.notification-item:hover,
+.notification-item.notification-unread {
+    background: #fffaf7;
+}
+
+.notification-icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: #fff0e9;
+    color: var(--orange);
+}
+
+.notification-copy {
+    min-width: 0;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.notification-copy strong {
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.notification-copy > span {
+    color: #858087;
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+.notification-copy small {
+    color: #aaa6ab;
+    font-size: 9px;
+}
+
+.unread-indicator {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: var(--coral);
+}
+
+.dropdown-footer-action {
+    width: 100%;
+    min-height: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 0;
+    background: #fff;
+    color: #e45b43;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.dropdown-footer-action:hover {
+    background: #fff5f0;
+}
+
+/* =========================================================
+   SEARCH OVERLAY
+   ========================================================= */
+
+.search-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: min(16vh, 125px) 20px 30px;
+    background: rgba(37, 36, 42, 0.38);
+    backdrop-filter: blur(5px);
+}
+
+.search-dialog {
+    width: min(100%, 570px);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 24px 80px rgba(30, 20, 25, 0.2);
+    animation: dropdown-appear 0.16s ease-out;
+}
+
+.search-dialog-input {
+    height: 62px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--border);
+    color: #aaa6ab;
+}
+
+.search-dialog-input input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+}
+
+.search-dialog-input > button {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #99949a;
+}
+
+.search-dialog-input > button:hover {
+    background: #f7f6f3;
+    color: var(--ink);
+}
+
+.search-results {
+    max-height: min(420px, 55vh);
+    overflow-y: auto;
+    padding: 13px;
+}
+
+.search-results-label {
+    display: block;
+    padding: 4px 7px 9px;
+    color: #aaa6ab;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.search-result-item {
+    width: 100%;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 8px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ink);
+    text-align: left;
+}
+
+.search-result-item:hover {
+    background: #fff5f0;
+}
+
+.search-result-icon {
+    width: 33px;
+    height: 33px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: #fff0e9;
+    color: var(--orange);
+}
+
+.search-result-item > span:nth-child(2) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.search-result-item strong {
+    font-size: 11px;
+}
+
+.search-result-item small {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.search-result-item > svg {
+    color: #b0abb0;
+}
+
+.search-empty {
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    color: #aaa6ab;
+}
+
+.search-empty strong {
+    color: var(--ink);
+    font-size: 12px;
+}
+
+.search-empty span {
+    font-size: 10px;
+}
+
+.search-dialog-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 17px;
+    border-top: 1px solid var(--border);
+    color: #aaa6ab;
+    font-size: 9px;
+}
+
+.search-dialog-footer kbd {
+    padding: 3px 5px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: #faf9f8;
+    color: #77747a;
+    font: inherit;
+}
+
+/* =========================================================
+   SHARED APP FOOTER
+   ========================================================= */
+
+.main-area {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.page-content {
+    flex: 1;
+    width: 100%;
+}
+
+.page-content .dashboard-footer {
+    display: none;
+}
+
+.app-shell-footer {
+    width: 100%;
+    min-height: var(--app-footer-height);
+    height: var(--app-footer-height);
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 12px 38px;
+    border-top: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.72);
+}
+
+.app-shell-footer-copy {
+    color: #aaa6ab;
+    font-size: 10px;
+}
+
+.app-shell-footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.app-shell-footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--ink);
+    font-family: Nunito, sans-serif;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: -1px;
+}
+
+.app-shell-footer-plus {
+    background: linear-gradient(
+        120deg,
+        var(--orange),
+        var(--coral),
+        var(--violet)
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    font-size: 23px;
+    line-height: 1;
+}
+
+.app-shell-footer-tagline {
+    color: #96919a;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.15px;
+}
+
+/* Chevron alignment */
+
+.collapse-button {
+    padding: 0;
+    line-height: 0;
+    display: grid;
+    place-items: center;
+}
+
+.collapse-button .collapse-chevron-left {
+    display: block;
+    transform: translateX(-1px);
+}
+
+/* =========================================================
+   COMPACT HEIGHT ADAPTATIONS
+   ========================================================= */
+
+@media (max-height: 760px) {
+    .sidebar {
+        padding-top: 12px;
+        padding-bottom: 0;
+    }
+
+    .sidebar-brand {
+        height: 55px;
+        min-height: 55px;
+        margin-bottom: 10px;
+    }
+
+    .workspace-selector {
+        min-height: 48px;
+        padding-block: 6px;
+    }
+
+    .workspace-avatar {
+        width: 30px;
+        height: 30px;
+    }
+
+    .sidebar-section-label {
+        padding-top: 12px;
+        padding-bottom: 5px;
+    }
+
+    .nav-item {
+        height: 36px;
+        min-height: 36px;
+    }
+
+    .sidebar-bottom > .sidebar-section-label {
+        padding-top: 9px;
+        padding-bottom: 4px;
+    }
+
+    .sidebar-upgrade {
+        min-height: 45px;
+        margin-top: 8px;
+        margin-bottom: 12px;
+        padding: 6px 8px;
+    }
+}
+
+@media (max-height: 650px) {
+    .sidebar-upgrade {
+        display: none;
+    }
+
+    .sidebar-brand {
+        margin-bottom: 7px;
+    }
+
+    .sidebar-section-label {
+        padding-top: 9px;
+        padding-bottom: 4px;
+    }
+
+    .nav-item {
+        height: 34px;
+        min-height: 34px;
+    }
+
+    .sidebar-navigation {
+        gap: 2px;
+    }
+}
+
+@media (max-height: 560px) {
+    .sidebar {
+        padding-top: 8px;
+        padding-bottom: 0;
+    }
+
+    .sidebar-brand {
+        height: 31px;
+        min-height: 31px;
+        margin-bottom: 5px;
+    }
+
+    .brand-symbol {
+        width: 27px;
+        height: 27px;
+        font-size: 27px;
+    }
+
+    .brand-wordmark {
+        font-size: 24px;
+    }
+
+    .workspace-selector {
+        min-height: 42px;
+        padding: 5px 8px;
+    }
+
+    .workspace-avatar {
+        width: 27px;
+        height: 27px;
+    }
+
+    .sidebar-section-label {
+        padding-top: 7px;
+        padding-bottom: 3px;
+    }
+
+    .nav-item {
+        height: 31px;
+        min-height: 31px;
+    }
+
+    .sidebar-bottom > .nav-item {
+        height: 31px;
+        min-height: 31px;
+    }
+}
+
+/* =========================================================
+   RESPONSIVE WIDTHS
+   ========================================================= */
+
+/* =========================================================
+   TABLET SIDEBAR EXPANDED STATE
+   Restore navigation labels when sidebar expands.
+   ========================================================= */
+
+@media (min-width: 761px) and (max-width: 1150px) {
+    .sidebar:not(.sidebar-collapsed) .brand-wordmark,
+    .sidebar:not(.sidebar-collapsed) .workspace-info,
+    .sidebar:not(.sidebar-collapsed) .workspace-selector > svg,
+    .sidebar:not(.sidebar-collapsed) .sidebar-section-label,
+    .sidebar:not(.sidebar-collapsed) .nav-item span,
+    .sidebar:not(.sidebar-collapsed) .user-details {
+        display: flex;
+    }
+
+    .sidebar:not(.sidebar-collapsed) .sidebar-section-label {
+        display: block;
+    }
+
+    .sidebar:not(.sidebar-collapsed) .workspace-selector {
+        justify-content: flex-start;
+        padding: 8px 10px;
+    }
+
+    .sidebar:not(.sidebar-collapsed) .nav-item {
+        justify-content: flex-start;
+        padding: 0 11px;
+    }
+
+    .sidebar:not(.sidebar-collapsed) .sidebar-footer {
+        justify-content: flex-start;
+    }
+
+    .sidebar:not(.sidebar-collapsed) .sidebar-upgrade {
+        display: grid;
+    }
+
+    .sidebar:not(.sidebar-collapsed) .sidebar-brand {
+        justify-content: flex-start;
+        padding-left: 6px;
+    }
+
+}
+
+@media (max-width: 760px) {
+    :root {
+        --sidebar-width: 270px;
+        --app-footer-height: 60px;
+    }
+
+    .sidebar {
+        width: 270px;
+        height: 100vh;
+        height: 100dvh;
+        padding: 17px 15px 0;
+        overflow: hidden;
+    }
+
+    .sidebar-brand {
+        height: 39px;
+        min-height: 39px;
+        margin-bottom: 15px;
+        justify-content: flex-start;
+        padding-left: 6px;
+    }
+
+    .sidebar .brand-wordmark,
+    .sidebar .workspace-info,
+    .sidebar .workspace-selector > svg,
+    .sidebar .sidebar-section-label,
+    .sidebar .nav-item span,
+    .sidebar .sidebar-upgrade,
+    .sidebar .user-details,
+    .sidebar .sidebar-footer > .icon-button {
+        display: flex;
+    }
+
+    .sidebar .sidebar-section-label {
+        display: block;
+    }
+
+    .sidebar .workspace-selector {
+        justify-content: flex-start;
+        padding: 8px 10px;
+    }
+
+    .sidebar .sidebar-navigation {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .sidebar .nav-item {
+        justify-content: flex-start;
+        padding: 0 11px;
+    }
+
+    .sidebar .sidebar-upgrade {
+        display: grid;
+    }
+
+    .sidebar .user-details {
+        display: flex;
+    }
+
+    .profile-menu-wrapper {
+        height: 64px;
+    }
+
+    .topbar-dropdown {
+        right: -5px;
+    }
+
+    .notification-dropdown {
+        width: min(355px, calc(100vw - 80px));
+    }
+
+    .profile-flyout {
+        width: 235px;
+    }
+
+    .search-overlay {
+        padding: 85px 12px 20px;
+    }
+
+    .app-shell-footer {
+        min-height: var(--app-footer-height);
+        height: var(--app-footer-height);
+        padding: 12px 17px;
+    }
+
+    .app-shell-footer-copy {
+        font-size: 9px;
+    }
+
+    .app-shell-footer-brand {
+        gap: 7px;
+    }
+
+    .app-shell-footer-logo {
+        font-size: 17px;
+    }
+
+    .app-shell-footer-tagline {
+        font-size: 9px;
+    }
+
+    .sidebar .collapse-button {
+        display: none !important;
+    }
+
+    .nav-count {
+        place-content: center;
+    }
+}
+
+@media (max-width: 420px) {
+    .app-shell-footer {
+        align-items: center;
+        flex-direction: row;
+        gap: 8px;
+        padding-inline: 12px;
+    }
+}
+
+/* =========================================================
+   SIDEBAR COLLAPSE CHEVRON
+   Allow the toggle to extend beyond the sidebar edge.
+   ========================================================= */
+
+.sidebar {
+    overflow: visible;
+}
+
+.sidebar-navigation {
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* Keep the sidebar contents contained without clipping
+   the externally positioned collapse control. */
+.sidebar > *:not(.collapse-button) {
+    min-width: 0;
+}

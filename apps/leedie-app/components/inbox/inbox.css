@@ -1,0 +1,1160 @@
+.inbox-page {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+    height: 100%;
+}
+
+.inbox-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.inbox-heading h1 {
+    margin: 5px 0 3px;
+    color: #242127;
+    font-size: 29px;
+    font-weight: 750;
+    letter-spacing: -1.2px;
+}
+
+.inbox-heading p {
+    margin: 0;
+    color: #969198;
+    font-size: 13px;
+}
+
+.inbox-new-message {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 15px;
+    border: 0;
+    border-radius: 10px;
+    background: #f04452;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.inbox-new-message:hover {
+    background: #dd3544;
+}
+
+.inbox-workspace {
+    display: grid;
+    grid-template-columns: minmax(250px, 300px) minmax(340px, 1fr) minmax(245px, 285px);
+    min-height: 660px;
+    height: calc(100vh - 230px);
+    max-height: 850px;
+    overflow: hidden;
+    border: 1px solid #eceaed;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 4px 20px rgba(34, 26, 37, 0.025);
+}
+
+.conversation-panel,
+.message-panel,
+.customer-panel {
+    min-width: 0;
+    min-height: 0;
+    background: #fff;
+}
+
+.conversation-panel {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #eeecef;
+}
+
+.conversation-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 17px 14px;
+}
+
+.conversation-panel-heading h2,
+.customer-panel-heading h2 {
+    margin: 0 0 4px;
+    color: #28242b;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.conversation-panel-heading span {
+    color: #a09ba3;
+    font-size: 11px;
+}
+
+.inbox-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #77717a;
+    cursor: pointer;
+}
+
+.inbox-icon-button:hover {
+    background: #f7f5f6;
+    color: #28242b;
+}
+
+.conversation-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 38px;
+    margin: 0 14px 13px;
+    padding: 0 10px;
+    border: 1px solid #eeecef;
+    border-radius: 9px;
+    color: #aaa4ac;
+}
+
+.conversation-search:focus-within {
+    border-color: #f3a1a7;
+    box-shadow: 0 0 0 3px rgba(240, 68, 82, 0.07);
+}
+
+.conversation-search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #37313a;
+    font: inherit;
+    font-size: 11px;
+}
+
+.conversation-search input::placeholder {
+    color: #aaa4ac;
+}
+
+.conversation-search button {
+    display: flex;
+    padding: 3px;
+    border: 0;
+    background: transparent;
+    color: #99939c;
+    cursor: pointer;
+}
+
+.conversation-filters {
+    display: flex;
+    gap: 5px;
+    padding: 0 13px 13px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.conversation-filters::-webkit-scrollbar {
+    display: none;
+}
+
+.conversation-filters button {
+    flex: 0 0 auto;
+    min-height: 28px;
+    padding: 0 9px;
+    border: 1px solid #eeecef;
+    border-radius: 7px;
+    background: #fff;
+    color: #817b84;
+    font-size: 10px;
+    font-weight: 550;
+    cursor: pointer;
+}
+
+.conversation-filters button.filter-active {
+    border-color: #fce0e2;
+    background: #fff1f2;
+    color: #df4552;
+}
+
+.conversation-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.conversation-item {
+    display: flex;
+    width: 100%;
+    gap: 10px;
+    padding: 14px 14px;
+    border: 0;
+    border-top: 1px solid #f4f2f4;
+    background: #fff;
+    text-align: left;
+    cursor: pointer;
+}
+
+.conversation-item:hover {
+    background: #faf9fa;
+}
+
+.conversation-item-active {
+    background: #fff7f7;
+    box-shadow: inset 3px 0 #f04452;
+}
+
+.conversation-item-active:hover {
+    background: #fff7f7;
+}
+
+.inbox-avatar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 39px;
+    height: 39px;
+    border-radius: 13px;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.inbox-avatar-peach {
+    background: #ffebe2;
+    color: #bc7154;
+}
+
+.inbox-avatar-purple {
+    background: #eee8ff;
+    color: #8065bd;
+}
+
+.inbox-avatar-yellow {
+    background: #fff4d8;
+    color: #b28a32;
+}
+
+.inbox-avatar-green {
+    background: #e2f5e9;
+    color: #4e9b6c;
+}
+
+.inbox-avatar-blue {
+    background: #e4f0ff;
+    color: #5588c0;
+}
+
+.conversation-item-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.conversation-item-top,
+.conversation-item-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+}
+
+.conversation-item-top strong {
+    overflow: hidden;
+    color: #38323b;
+    font-size: 11px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.conversation-item-top > span {
+    flex: 0 0 auto;
+    color: #a6a0a8;
+    font-size: 9px;
+}
+
+.conversation-item-bottom {
+    margin-top: 5px;
+}
+
+.conversation-item-bottom p {
+    overflow: hidden;
+    margin: 0;
+    color: #969099;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.unread-count {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #f04452;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.conversation-item-status {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 7px;
+    color: #a09aa3;
+    font-size: 9px;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.request-status-pending {
+    background: #f0a33c;
+}
+
+.request-status-review {
+    background: #9b78d3;
+}
+
+.request-status-new {
+    background: #f07879;
+}
+
+.request-status-active {
+    background: #65b889;
+}
+
+.conversation-panel-footer {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 43px;
+    padding: 0 14px;
+    border-top: 1px solid #eeecef;
+    color: #8f8992;
+    font-size: 10px;
+}
+
+.conversation-panel-footer strong {
+    margin-left: auto;
+    color: #a19ba4;
+    font-size: 9px;
+    font-weight: 650;
+}
+
+.whatsapp-indicator,
+.online-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #42b77a;
+}
+
+.inbox-empty-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 45px 15px;
+    color: #aaa4ac;
+    text-align: center;
+}
+
+.inbox-empty-list strong {
+    color: #5d5660;
+    font-size: 12px;
+}
+
+.inbox-empty-list span {
+    font-size: 10px;
+}
+
+.message-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.message-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 70px;
+    padding: 0 17px;
+    border-bottom: 1px solid #eeecef;
+}
+
+.message-contact {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.message-contact > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.message-contact strong {
+    overflow: hidden;
+    color: #37313a;
+    font-size: 12px;
+    font-weight: 750;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.message-contact > div:last-child > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #9a949d;
+    font-size: 9px;
+}
+
+.message-contact .online-dot {
+    width: 6px;
+    height: 6px;
+}
+
+.message-header-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 3px;
+}
+
+.mobile-back-button {
+    display: none;
+}
+
+.message-thread {
+    flex: 1;
+    min-height: 0;
+    padding: 17px 22px 22px;
+    overflow-y: auto;
+    background-color: #fcfbfc;
+    background-image: radial-gradient(#eae7eb 0.65px, transparent 0.65px);
+    background-size: 18px 18px;
+}
+
+.thread-date {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 17px;
+}
+
+.thread-date span {
+    padding: 5px 11px;
+    border: 1px solid #efedf0;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #9a949d;
+    font-size: 9px;
+}
+
+.thread-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    margin: 5px 0 24px;
+    text-align: center;
+}
+
+.inbox-avatar-large {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 3px;
+    border-radius: 16px;
+    font-size: 13px;
+}
+
+.thread-intro strong {
+    color: #4c454f;
+    font-size: 11px;
+}
+
+.thread-intro > span {
+    color: #aaa4ac;
+    font-size: 9px;
+}
+
+.message-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.message-row {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.message-row-outbound {
+    justify-content: flex-end;
+}
+
+.message-bubble {
+    max-width: min(82%, 390px);
+    padding: 10px 12px 7px;
+    border: 1px solid #eeebef;
+    border-radius: 12px;
+    box-shadow: 0 2px 5px rgba(30, 20, 30, 0.025);
+}
+
+.message-bubble-inbound {
+    border-top-left-radius: 4px;
+    background: #fff;
+}
+
+.message-bubble-outbound {
+    border-color: #f9dfe1;
+    border-top-right-radius: 4px;
+    background: #fff0f1;
+}
+
+.message-bubble p {
+    margin: 0;
+    color: #514a54;
+    font-size: 11px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.message-time {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: 5px;
+    color: #aaa3ac;
+    font-size: 8px;
+}
+
+.message-bubble-outbound .message-time svg {
+    color: #e66d78;
+}
+
+.message-composer {
+    position: relative;
+    padding: 12px 15px 10px;
+    border-top: 1px solid #eeecef;
+    background: #fff;
+}
+
+.composer-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 9px;
+}
+
+.composer-tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #e45b68;
+    font-size: 10px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.composer-tools > span {
+    color: #aaa4ac;
+    font-size: 9px;
+}
+
+.composer-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 5px 7px;
+    border: 1px solid #ece9ed;
+    border-radius: 11px;
+    background: #fff;
+}
+
+.composer-input:focus-within {
+    border-color: #f0a0a7;
+    box-shadow: 0 0 0 3px rgba(240, 68, 82, 0.06);
+}
+
+.composer-attachment {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 29px;
+    height: 29px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #99929c;
+    cursor: pointer;
+}
+
+.composer-attachment:hover {
+    background: #f7f5f6;
+    color: #5b535e;
+}
+
+.composer-input textarea {
+    flex: 1;
+    min-width: 0;
+    min-height: 30px;
+    max-height: 100px;
+    padding: 7px 2px;
+    resize: vertical;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #514a54;
+    font: inherit;
+    font-size: 11px;
+}
+
+.composer-input textarea::placeholder {
+    color: #aaa4ac;
+}
+
+.send-message-button {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 9px;
+    background: #f04452;
+    color: #fff;
+    cursor: pointer;
+}
+
+.send-message-button:disabled {
+    background: #f1edef;
+    color: #b8b1ba;
+    cursor: not-allowed;
+}
+
+.composer-footnote {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    color: #aaa4ac;
+    font-size: 8px;
+}
+
+.composer-footnote span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.quick-replies-popover {
+    position: absolute;
+    z-index: 5;
+    right: 14px;
+    bottom: calc(100% - 2px);
+    width: min(290px, calc(100% - 28px));
+    padding: 10px;
+    border: 1px solid #eeebef;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 35px rgba(30, 20, 30, 0.12);
+}
+
+.quick-replies-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 4px 8px;
+}
+
+.quick-replies-heading strong {
+    color: #49424c;
+    font-size: 11px;
+}
+
+.quick-replies-heading button {
+    display: flex;
+    padding: 3px;
+    border: 0;
+    background: transparent;
+    color: #99929c;
+    cursor: pointer;
+}
+
+.quick-replies-popover > button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 7px;
+    border: 0;
+    border-top: 1px solid #f1eef1;
+    background: #fff;
+    color: #716a74;
+    font-size: 10px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.quick-replies-popover > button:hover {
+    background: #fff7f7;
+    color: #dc4b58;
+}
+
+.customer-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow-y: auto;
+    border-left: 1px solid #eeecef;
+}
+
+.customer-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 57px;
+    padding: 0 15px;
+    border-bottom: 1px solid #eeecef;
+}
+
+.customer-panel-heading h2 {
+    margin: 0;
+}
+
+.customer-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 20px 12px 17px;
+    border-bottom: 1px solid #f0eef0;
+}
+
+.inbox-avatar-profile {
+    width: 54px;
+    height: 54px;
+    margin-bottom: 4px;
+    border-radius: 17px;
+    font-size: 15px;
+}
+
+.customer-profile > strong {
+    color: #37313a;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.customer-profile > span {
+    color: #99929c;
+    font-size: 10px;
+}
+
+.customer-profile .customer-channel {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    color: #5caa7d;
+    font-size: 9px;
+}
+
+.customer-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 15px 10px;
+    border-bottom: 1px solid #f0eef0;
+}
+
+.customer-stats > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.customer-stats > div + div {
+    border-left: 1px solid #eeecef;
+}
+
+.customer-stats strong {
+    color: #39323c;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.customer-stats span {
+    color: #a09aa3;
+    font-size: 9px;
+}
+
+.customer-section {
+    padding: 16px 14px;
+    border-bottom: 1px solid #f0eef0;
+}
+
+.customer-section h3 {
+    margin: 0;
+    color: #49424c;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.customer-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    margin-bottom: 11px;
+}
+
+.request-reference {
+    color: #aaa4ac;
+    font-size: 9px;
+}
+
+.request-card {
+    padding: 12px;
+    border: 1px solid #eee9ed;
+    border-radius: 11px;
+    background: #fdfcfd;
+}
+
+.request-card-top {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #efedf0;
+}
+
+.request-product-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #fff0e9;
+    color: #d98768;
+}
+
+.request-card-top > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.request-card-top strong {
+    overflow: hidden;
+    color: #514a54;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.request-card-top span {
+    color: #a09aa3;
+    font-size: 9px;
+}
+
+.request-total,
+.request-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 11px;
+}
+
+.request-total > span,
+.request-status-row > span:first-child {
+    color: #99929c;
+    font-size: 9px;
+}
+
+.request-total strong {
+    color: #39323c;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.request-status {
+    padding: 4px 6px;
+    border-radius: 5px;
+    background: #fff3df;
+    color: #b17b29;
+    font-size: 8px;
+    font-weight: 650;
+}
+
+.payment-not-submitted {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #a17c43;
+    font-size: 8px;
+    font-weight: 600;
+}
+
+.request-view-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 32px;
+    margin-top: 13px;
+    border: 1px solid #f4d7d9;
+    border-radius: 7px;
+    background: #fff;
+    color: #dc4b58;
+    font-size: 9px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.request-view-button:hover {
+    background: #fff5f5;
+}
+
+.customer-info-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 13px;
+}
+
+.customer-info-row span {
+    color: #a09aa3;
+    font-size: 9px;
+}
+
+.customer-info-row strong {
+    color: #514a54;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+.customer-activity {
+    border-bottom: 0;
+}
+
+.customer-activity h3 {
+    margin-bottom: 14px;
+}
+
+.customer-activity-item {
+    display: flex;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.activity-marker {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    margin-top: 3px;
+    border-radius: 50%;
+}
+
+.activity-marker-purple {
+    background: #a68ad7;
+}
+
+.activity-marker-orange {
+    background: #e7a05c;
+}
+
+.customer-activity-item > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.customer-activity-item strong {
+    color: #615a64;
+    font-size: 9px;
+    font-weight: 650;
+}
+
+.customer-activity-item span {
+    color: #a09aa3;
+    font-size: 8px;
+}
+
+.inbox-demo-note {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #a19ba4;
+    font-size: 10px;
+}
+
+.inbox-demo-note svg {
+    color: #e69b69;
+}
+
+@media (max-width: 1250px) {
+    .inbox-workspace {
+        grid-template-columns: minmax(230px, 270px) minmax(330px, 1fr);
+    }
+
+    .customer-panel {
+        display: none;
+    }
+}
+
+@media (max-width: 850px) {
+    .inbox-workspace {
+        grid-template-columns: minmax(220px, 270px) minmax(0, 1fr);
+        height: calc(100vh - 210px);
+    }
+
+    .conversation-panel {
+        border-right: 1px solid #eeecef;
+    }
+
+    .message-thread {
+        padding-right: 14px;
+        padding-left: 14px;
+    }
+}
+
+@media (max-width: 620px) {
+    .inbox-page {
+        gap: 15px;
+    }
+
+    .inbox-heading h1 {
+        font-size: 25px;
+    }
+
+    .inbox-heading p {
+        font-size: 11px;
+    }
+
+    .inbox-new-message {
+        width: 40px;
+        min-width: 40px;
+        height: 40px;
+        padding: 0;
+        overflow: hidden;
+        font-size: 0;
+    }
+
+    .inbox-new-message svg {
+        flex: 0 0 auto;
+    }
+
+    .inbox-workspace {
+        display: block;
+        position: relative;
+        height: calc(100vh - 220px);
+        min-height: 520px;
+    }
+
+    .conversation-panel {
+        display: none;
+    }
+
+    .message-panel {
+        height: 100%;
+    }
+
+    .mobile-back-button {
+        display: inline-flex;
+    }
+
+    .message-header {
+        min-height: 64px;
+        padding: 0 10px;
+    }
+
+    .message-contact {
+        gap: 7px;
+    }
+
+    .message-contact .inbox-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+    }
+
+    .message-contact strong {
+        font-size: 11px;
+    }
+
+    .message-contact > div:last-child > span {
+        font-size: 8px;
+    }
+
+    .message-header-actions {
+        gap: 0;
+    }
+
+    .message-header-actions .inbox-icon-button {
+        width: 30px;
+    }
+
+    .message-thread {
+        padding: 13px 11px 18px;
+    }
+
+    .message-bubble {
+        max-width: 88%;
+    }
+
+    .message-bubble p {
+        font-size: 10px;
+    }
+
+    .message-composer {
+        padding: 10px;
+    }
+
+    .composer-tools > span {
+        font-size: 8px;
+    }
+
+    .composer-footnote {
+        font-size: 7px;
+    }
+
+    .inbox-demo-note {
+        align-items: flex-start;
+        font-size: 9px;
+    }
+}
