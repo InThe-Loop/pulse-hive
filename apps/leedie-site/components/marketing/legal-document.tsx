@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import styles from "./legal-document.module.css";
 
@@ -277,7 +278,7 @@ const termsContent: DocumentContent = {
             id: "indemnity",
             title: "12. Your responsibility for claims",
             paragraphs: [
-                "To the extent permitted by law, you are responsible for claims, losses and costs arising from your unlawful use of leedie, your breach of these terms, or content you publish without the necessary rights. This does not apply to the extent a claim results from leedie's own breach of law or a responsibility that cannot legally be transferred to you."
+                "To the extent permitted by law, you are responsible for claims, losses and costs arising from your unlawful use of leedie, your breach of these terms, or content you publish without the necessary rights. This does not apply to the extent a claim results from leedie&apos;s own breach of law or a responsibility that cannot legally be transferred to you."
             ]
         },
         {
@@ -317,10 +318,10 @@ const termsContent: DocumentContent = {
 
 function Logo() {
     return (
-        <a href="/" className="brand" aria-label="leedie home">
+        <Link href="/" className="brand" aria-label="leedie home">
             <span className="brand-symbol">+</span>
             <span>leedie</span>
-        </a>
+        </Link>
     );
 }
 
@@ -355,22 +356,22 @@ export default function LegalDocument({
                     <Logo />
 
                     <nav className="desktop-nav" aria-label="Main navigation">
-                        <a href="/#features">What you get</a>
-                        <a href="/#how-it-works">How it works</a>
-                        <a href="/#pricing">Pricing</a>
-                        <a href="/#faq">FAQs</a>
+                        <Link href="/#features">What you get</Link>
+                        <Link href="/#how-it-works">How it works</Link>
+                        <Link href="/#pricing">Pricing</Link>
+                        <Link href="/#faq">FAQs</Link>
                     </nav>
 
                     <div className="nav-actions">
-                        <a className="login-link" href="https://app.leedie.co.za/login">
+                        <Link className="login-link" href="https://app.leedie.co.za/login">
                             Log in
-                        </a>
-                        <a
+                        </Link>
+                        <Link
                             className="button button-dark nav-cta"
                             href="https://app.leedie.co.za/register"
                         >
                             Get started <ArrowUpRight size={16} />
-                        </a>
+                        </Link>
                     </div>
 
                     <button
@@ -392,18 +393,26 @@ export default function LegalDocument({
                     aria-hidden={!mobileMenuOpen}
                 >
                     <div className="mobile-nav-links">
-                        <a href="/#features" onClick={closeMobileMenu}>What you get</a>
-                        <a href="/#how-it-works" onClick={closeMobileMenu}>How it works</a>
-                        <a href="/#pricing" onClick={closeMobileMenu}>Pricing</a>
-                        <a href="/#faq" onClick={closeMobileMenu}>FAQs</a>
+                        <Link href="/#features" onClick={closeMobileMenu}>
+                            What you get
+                        </Link>
+                        <Link href="/#how-it-works" onClick={closeMobileMenu}>
+                            How it works
+                        </Link>
+                        <Link href="/#pricing" onClick={closeMobileMenu}>
+                            Pricing
+                        </Link>
+                        <Link href="/#faq" onClick={closeMobileMenu}>
+                            FAQs
+                        </Link>
                     </div>
                     <div className="mobile-nav-actions">
-                        <a className="mobile-nav-login" href="https://app.leedie.co.za/login" onClick={closeMobileMenu}>
+                        <Link className="mobile-nav-login" href="https://app.leedie.co.za/login" onClick={closeMobileMenu}>
                             Log in
-                        </a>
-                        <a className="mobile-nav-cta" href="https://app.leedie.co.za/register" onClick={closeMobileMenu}>
+                        </Link>
+                        <Link className="mobile-nav-cta" href="https://app.leedie.co.za/register" onClick={closeMobileMenu}>
                             Get started <ArrowUpRight size={16} />
-                        </a>
+                        </Link>
                     </div>
                 </nav>
             </header>
@@ -444,7 +453,7 @@ export default function LegalDocument({
                         <div className={styles.documentNotice}>
                             <strong>Please note</strong>
                             <p>
-                                This page describes leedie's current social-commerce model. It is a working legal draft and should be reviewed against the operator's actual data practices and legal details before being treated as final.
+                                This page describes leedie&apos;s current social-commerce model. It is a working legal draft and should be reviewed against the operator&apos;s actual data practices and legal details before being treated as final.
                             </p>
                         </div>
 
@@ -466,7 +475,7 @@ export default function LegalDocument({
                                     </ul>
                                 )}
                             </section>
-                        ))}
+                        ))} 
                     </article>
                 </div>
             </main>
@@ -484,16 +493,28 @@ export default function LegalDocument({
 
                     <div className="footer-column">
                         <strong>Explore</strong>
-                        <a href="/#features">What you get</a>
-                        <a href="/#how-it-works">How it works</a>
-                        <a href="/#pricing">Pricing</a>
-                        <a href="/#faq">FAQs</a>
+                        <Link href="/#features" onClick={closeMobileMenu}>
+                            What you get
+                        </Link>
+                        <Link href="/#how-it-works" onClick={closeMobileMenu}>
+                            How it works
+                        </Link>
+                        <Link href="/#pricing" onClick={closeMobileMenu}>
+                            Pricing
+                        </Link>
+                        <Link href="/#faq" onClick={closeMobileMenu}>
+                            FAQs
+                        </Link>
                     </div>
 
                     <div className="footer-column">
                         <strong>Get in touch</strong>
-                        <a href="https://app.leedie.co.za/login">Log in</a>
-                        <a href="https://app.leedie.co.za/register">Get started</a>
+                        <Link href="https://app.leedie.co.za/login" onClick={closeMobileMenu}>
+                            Log in
+                        </Link>
+                        <Link href="https://app.leedie.co.za/register" onClick={closeMobileMenu}>
+                            Get started
+                        </Link>
                     </div>
 
                     <div className="footer-chat-anchor" aria-hidden="true" />
@@ -502,8 +523,12 @@ export default function LegalDocument({
                 <div className="footer-bottom" style={{ maxWidth: "var(--content-width)" }}>
                     <span>© {new Date().getFullYear()} leedie. All rights reserved.</span>
                     <div>
-                        <a href="/privacy">Privacy</a>
-                        <a href="/terms">Terms</a>
+                        <Link href="/privacy" onClick={closeMobileMenu}>
+                            Privacy
+                        </Link>
+                        <Link href="/terms" onClick={closeMobileMenu}>
+                            Terms
+                        </Link>
                     </div>
                     <span>
                         Made for the way you sell. <span className="footer-heart">♥</span>

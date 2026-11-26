@@ -19,6 +19,7 @@ import {
     Menu,
     X
 } from "lucide-react";
+import Link from "next/link";
 
 const features = [
     {
@@ -106,14 +107,14 @@ const faqs = [
 
 function Logo({ light = false }: { light?: boolean }) {
     return (
-        <a
+        <Link
             href="#home"
             className={`brand ${light ? "brand-light" : ""}`}
             aria-label="leedie home"
         >
             <span className="brand-symbol">+</span>
             <span>leedie</span>
-        </a>
+        </Link>
     );
 }
 
@@ -153,25 +154,25 @@ export default function Home() {
                     <Logo />
 
                     <nav className="desktop-nav" aria-label="Main navigation">
-                        <a href="#features">What you get</a>
-                        <a href="#how-it-works">How it works</a>
-                        <a href="#pricing">Pricing</a>
-                        <a href="#faq">FAQs</a>
+                        <Link href="#features">What you get</Link>
+                        <Link href="#how-it-works">How it works</Link>
+                        <Link href="#pricing">Pricing</Link>
+                        <Link href="#faq">FAQs</Link>
                     </nav>
 
                     <div className="nav-actions">
-                        <a
+                        <Link
                             className="login-link"
                             href="http://localhost:3001/login"
                         >
                             Log in
-                        </a>
-                        <a
+                        </Link>
+                        <Link
                             className="button button-dark nav-cta"
                             href="#get-started"
                         >
                             Get started <ArrowUpRight size={16} />
-                        </a>
+                        </Link>
                     </div>
 
                     <button
@@ -714,7 +715,7 @@ export default function Home() {
                             </span>
                         </h2>
                         <p>
-                            Still curious? We're only a message away.
+                            Still curious? We&apos;re only a message away.
                         </p>
                         <button
                             className="button button-primary"

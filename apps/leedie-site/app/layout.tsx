@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import SupportChat from "../components/support-chat/SupportChat";
+import SupportChat from "@leedie/support-chat";
 import "./globals.css";
 
 export const metadata: Metadata = {
