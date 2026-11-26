@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import {
-    ArrowDown,
     ArrowLeft,
     ArrowRight,
     Check,
@@ -48,6 +48,8 @@ type Conversation = {
     totalSpent: string;
     messages: Message[];
 };
+
+type MobileView = "conversations" | "chat" | "details";
 
 const initialConversations: Conversation[] = [
     {
@@ -246,6 +248,16 @@ function getStatusClass(status: Conversation["status"]) {
     }
 }
 
+function getInitials(name: string) {
+    return name
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0].toUpperCase())
+        .join("");
+}
+
 export default function Inbox() {
     const [conversations, setConversations] = useState(initialConversations);
     const [selectedId, setSelectedId] = useState("1");
@@ -254,6 +266,35 @@ export default function Inbox() {
     const [draft, setDraft] = useState("");
     const [showCustomerPanel, setShowCustomerPanel] = useState(true);
     const [showQuickReplies, setShowQuickReplies] = useState(false);
+    const [mobileView, setMobileView] = useState<MobileView>("conversations");
+
+    const [showNewConversation, setShowNewConversation] = useState(false);
+    const [newContactName, setNewContactName] = useState("");
+    const [newContactPhone, setNewContactPhone] = useState("");
+    const [newOpeningMessage, setNewOpeningMessage] = useState("");
+
+    useEffect(() => {
+        if (!showNewConversation) {
+            return;
+        }
+
+        const previousBodyOverflow = document.body.style.overflow;
+
+        document.body.style.overflow = "hidden";
+
+        function handleKeyDown(event: KeyboardEvent) {
+            if (event.key === "Escape") {
+                setShowNewConversation(false);
+            }
+        }
+
+        window.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            document.body.style.overflow = previousBodyOverflow;
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [showNewConversation]);
 
     const selectedConversation = conversations.find(
         (conversation) => conversation.id === selectedId
@@ -277,11 +318,102 @@ export default function Inbox() {
     function selectConversation(conversation: Conversation) {
         setSelectedId(conversation.id);
         setDraft("");
+        setMobileView("chat");
         setConversations((current) =>
             current.map((item) =>
                 item.id === conversation.id ? { ...item, unread: 0 } : item
             )
         );
+    }
+
+    function handleCustomerDetailsClick() {
+        if (window.matchMedia("(max-width: 620px)").matches) {
+            setShowCustomerPanel(true);
+            setMobileView("details");
+            return;
+        }
+
+        setShowCustomerPanel((current) => !current);
+    }
+
+    function closeCustomerDetails() {
+        if (window.matchMedia("(max-width: 620px)").matches) {
+            setMobileView("chat");
+            return;
+        }
+
+        setShowCustomerPanel(false);
+    }
+
+    function openNewConversation() {
+        setNewContactName("");
+        setNewContactPhone("");
+        setNewOpeningMessage("");
+        setShowNewConversation(true);
+    }
+
+    function closeNewConversation() {
+        setShowNewConversation(false);
+    }
+
+    function createConversation(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+
+        const name = newContactName.trim();
+        const phone = newContactPhone.trim();
+        const openingMessage = newOpeningMessage.trim();
+
+        if (!name || !phone) {
+            return;
+        }
+
+        const now = new Date();
+        const time = now.toLocaleTimeString("en-ZA", {
+            hour: "2-digit",
+            minute: "2-digit",
+        });
+
+        const newConversation: Conversation = {
+            id: `local-${Date.now()}`,
+            name,
+            initials: getInitials(name),
+            color: "inbox-avatar-purple",
+            phone,
+            preview: openingMessage || "New conversation started",
+            time,
+            unread: 0,
+            status: "New",
+            channel: "WhatsApp",
+            customerSince: now.toLocaleDateString("en-ZA", {
+                month: "short",
+                year: "numeric",
+            }),
+            orders: 0,
+            totalSpent: "R0.00",
+            messages: openingMessage
+                ? [
+                      {
+                          id: `local-message-${Date.now()}`,
+                          text: openingMessage,
+                          time,
+                          direction: "outbound",
+                          status: "sent",
+                      },
+                  ]
+                : [],
+        };
+
+        setConversations((current) => [newConversation, ...current]);
+        setSelectedId(newConversation.id);
+        setFilter("All");
+        setSearch("");
+        setDraft("");
+        setShowCustomerPanel(true);
+        setMobileView("chat");
+        closeNewConversation();
+        setNewContactName("");
+        setNewContactPhone("");
+        setNewOpeningMessage("");
     }
 
     function sendMessage() {
@@ -318,7 +450,7 @@ export default function Inbox() {
         setDraft("");
     }
 
-    function useQuickReply(reply: string) {
+    function handleQuickReply(reply: string) {
         setDraft(reply);
         setShowQuickReplies(false);
     }
@@ -336,20 +468,27 @@ export default function Inbox() {
                     <p>Every conversation is an opportunity.</p>
                 </div>
 
-                <button className="inbox-new-message">
+                <button
+                    className="inbox-new-message"
+                    aria-label="New conversation"
+                    onClick={openNewConversation}
+                >
                     <Plus size={17} />
-                    New conversation
+                    <span>New conversation</span>
                 </button>
             </div>
 
-            <div className="inbox-workspace">
+            <div
+                className={`inbox-workspace ${
+                    !showCustomerPanel ? "inbox-workspace-details-hidden" : ""
+                }`}
+                data-mobile-view={mobileView}
+            >
                 <aside className="conversation-panel">
                     <div className="conversation-panel-heading">
                         <div>
                             <h2>Conversations</h2>
-                            <span>
-                                {conversations.length} conversations
-                            </span>
+                            <span>{conversations.length} conversations</span>
                         </div>
                         <button
                             className="inbox-icon-button"
@@ -405,9 +544,7 @@ export default function Inbox() {
                                             ? "conversation-item-active"
                                             : ""
                                     }`}
-                                    onClick={() =>
-                                        selectConversation(conversation)
-                                    }
+                                    onClick={() => selectConversation(conversation)}
                                 >
                                     <div
                                         className={`inbox-avatar ${conversation.color}`}
@@ -445,7 +582,6 @@ export default function Inbox() {
                     <div className="conversation-panel-footer">
                         <span className="whatsapp-indicator" />
                         WhatsApp connection
-                        <strong>Demo</strong>
                     </div>
                 </aside>
 
@@ -455,6 +591,7 @@ export default function Inbox() {
                             <button
                                 className="inbox-icon-button mobile-back-button"
                                 aria-label="Back to conversations"
+                                onClick={() => setMobileView("conversations")}
                             >
                                 <ArrowLeft size={19} />
                             </button>
@@ -481,10 +618,8 @@ export default function Inbox() {
                             </button>
                             <button
                                 className="inbox-icon-button"
-                                aria-label="Toggle customer details"
-                                onClick={() =>
-                                    setShowCustomerPanel(!showCustomerPanel)
-                                }
+                                aria-label="View customer details"
+                                onClick={handleCustomerDetailsClick}
                             >
                                 <UserRound size={18} />
                             </button>
@@ -553,9 +688,7 @@ export default function Inbox() {
                                 <div className="quick-replies-heading">
                                     <strong>Quick replies</strong>
                                     <button
-                                        onClick={() =>
-                                            setShowQuickReplies(false)
-                                        }
+                                        onClick={() => setShowQuickReplies(false)}
                                         aria-label="Close quick replies"
                                     >
                                         <X size={15} />
@@ -564,7 +697,7 @@ export default function Inbox() {
                                 {quickReplies.map((reply) => (
                                     <button
                                         key={reply}
-                                        onClick={() => useQuickReply(reply)}
+                                        onClick={() => handleQuickReply(reply)}
                                     >
                                         {reply}
                                         <ArrowRight size={14} />
@@ -637,10 +770,17 @@ export default function Inbox() {
                 {showCustomerPanel && (
                     <aside className="customer-panel">
                         <div className="customer-panel-heading">
+                            <button
+                                className="inbox-icon-button mobile-details-back-button"
+                                onClick={() => setMobileView("chat")}
+                                aria-label="Back to conversation"
+                            >
+                                <ArrowLeft size={19} />
+                            </button>
                             <h2>Customer details</h2>
                             <button
-                                className="inbox-icon-button"
-                                onClick={() => setShowCustomerPanel(false)}
+                                className="inbox-icon-button customer-panel-close"
+                                onClick={closeCustomerDetails}
                                 aria-label="Close customer details"
                             >
                                 <X size={17} />
@@ -753,11 +893,123 @@ export default function Inbox() {
                 )}
             </div>
 
-            <div className="inbox-demo-note">
-                <Sparkles size={14} />
-                You're viewing sample conversations. Messages are stored locally
-                for this demo only.
-            </div>
+            {showNewConversation &&
+                typeof document !== "undefined" &&
+                createPortal(
+                    <div
+                        className="new-conversation-backdrop"
+                        onClick={(event) => {
+                            if (event.target === event.currentTarget) {
+                                closeNewConversation();
+                            }
+                        }}
+                    >
+                        <section
+                            className="new-conversation-drawer"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="new-conversation-title"
+                            aria-describedby="new-conversation-description"
+                        >
+                            <header className="new-conversation-heading">
+                                <div>
+                                    <span className="eyebrow">
+                                        CUSTOMER RELATIONSHIPS
+                                    </span>
+                                    <h2 id="new-conversation-title">
+                                        New conversation
+                                    </h2>
+                                    <p id="new-conversation-description">
+                                        Start a conversation by adding a customer.
+                                    </p>
+                                </div>
+
+                                <button
+                                    className="inbox-icon-button"
+                                    onClick={closeNewConversation}
+                                    aria-label="Close new conversation"
+                                    type="button"
+                                >
+                                    <X size={19} />
+                                </button>
+                            </header>
+
+                            <form
+                                className="new-conversation-form"
+                                onSubmit={createConversation}
+                            >
+                                <div className="new-conversation-form-content">
+                                    <label>
+                                        <span>Customer name</span>
+                                        <input
+                                            autoFocus
+                                            type="text"
+                                            value={newContactName}
+                                            onChange={(event) =>
+                                                setNewContactName(event.target.value)
+                                            }
+                                            placeholder="e.g. Thandi Mokoena"
+                                            required
+                                        />
+                                    </label>
+
+                                    <label>
+                                        <span>WhatsApp number</span>
+                                        <input
+                                            type="tel"
+                                            value={newContactPhone}
+                                            onChange={(event) =>
+                                                setNewContactPhone(event.target.value)
+                                            }
+                                            placeholder="e.g. +27 82 123 4567"
+                                            required
+                                        />
+                                    </label>
+
+                                    <label>
+                                        <span>
+                                            Opening message
+                                            <span className="new-conversation-optional">
+                                                Optional
+                                            </span>
+                                        </span>
+                                        <textarea
+                                            value={newOpeningMessage}
+                                            onChange={(event) =>
+                                                setNewOpeningMessage(event.target.value)
+                                            }
+                                            placeholder="Write a message to start the conversation..."
+                                            rows={4}
+                                        />
+                                    </label>
+
+                                    <div className="new-conversation-form-note">
+                                        <MessageCircle size={14} />
+                                        This creates a local demo conversation only.
+                                    </div>
+                                </div>
+
+                                <footer className="new-conversation-actions">
+                                    <button
+                                        type="button"
+                                        className="new-conversation-cancel"
+                                        onClick={closeNewConversation}
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        className="new-conversation-submit"
+                                    >
+                                        <Plus size={16} />
+                                        Create conversation
+                                    </button>
+                                </footer>
+                            </form>
+                        </section>
+                    </div>,
+                    document.body
+                )}
         </div>
     );
 }

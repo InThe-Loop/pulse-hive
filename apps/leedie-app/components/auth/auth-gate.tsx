@@ -1,7 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+
+function subscribeToAuth() {
+    return () => {};
+}
+
+function getAuthSnapshot() {
+    return Boolean(
+        window.localStorage.getItem("leedie_demo_session") &&
+        window.localStorage.getItem("leedie_active_workspace")
+    );
+}
 
 export default function AuthGate({
     children,
@@ -9,7 +20,12 @@ export default function AuthGate({
     children: React.ReactNode;
 }) {
     const router = useRouter();
-    const [ready, setReady] = useState(false);
+
+    const ready = useSyncExternalStore(
+        subscribeToAuth,
+        getAuthSnapshot,
+        () => false
+    );
 
     useEffect(() => {
         const session = window.localStorage.getItem("leedie_demo_session");
@@ -17,15 +33,9 @@ export default function AuthGate({
 
         if (!session) {
             router.replace("/login");
-            return;
-        }
-
-        if (!workspace) {
+        } else if (!workspace) {
             router.replace("/workspaces");
-            return;
         }
-
-        setReady(true);
     }, [router]);
 
     if (!ready) {

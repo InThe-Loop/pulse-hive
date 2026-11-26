@@ -3,12 +3,9 @@
 import { useMemo, useState } from "react";
 import {
     Archive,
-    ArrowDownUp,
     Check,
     ChevronDown,
-    ChevronRight,
     Edit3,
-    ImagePlus,
     MoreHorizontal,
     Package,
     Plus,

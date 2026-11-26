@@ -2,13 +2,11 @@
 
 import { useMemo, useState } from "react";
 import {
-    ArrowDownLeft,
     ArrowUpRight,
     CalendarDays,
     Check,
     ChevronDown,
     ChevronRight,
-    Clock3,
     MessageCircle,
     Plus,
     Search,

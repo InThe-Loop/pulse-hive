@@ -9,7 +9,6 @@ import {
     CreditCard,
     Users,
     ChevronDown,
-    ArrowUpRight,
     Send,
     CheckCircle2,
     LifeBuoy,
@@ -323,7 +322,7 @@ export default function HelpSupport() {
 
             <div className="help-footer">
                 <span>Need a little more help?</span>
-                <span>We're building a better way to do business.</span>
+                <span>We&apos;re building a better way to do business.</span>
             </div>
         </div>
     );

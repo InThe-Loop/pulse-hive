@@ -1,9 +1,10 @@
 .customers-page {
     width: 100%;
-    max-width: 1600px;
+    max-width: none;
     margin: 0 auto;
-    padding: 34px 36px 48px;
+    padding: 0;
     color: #20202b;
+    animation: page-fade-in 240ms ease;
 }
 
 .customers-heading {
@@ -1075,5 +1076,19 @@
     .customers-table-footer {
         flex-direction: column;
         gap: 5px;
+    }
+}
+
+@media (max-width: 760px) {
+    .customers-page {
+        padding-right: 0;
+        padding-left: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .customers-page {
+        padding-right: 0;
+        padding-left: 0;
     }
 }

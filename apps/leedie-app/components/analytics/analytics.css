@@ -1,9 +1,10 @@
 .analytics-page {
     width: 100%;
-    max-width: 1600px;
+    max-width: none;
     margin: 0 auto;
-    padding: 34px 38px 48px;
+    padding: 0;
     color: var(--text-primary, #242331);
+    animation: page-fade-in 240ms ease;
 }
 
 .analytics-heading {
@@ -694,5 +695,19 @@
 
     .analytics-channel-legend {
         max-width: none;
+    }
+}
+
+@media (max-width: 1150px) {
+    .analytics-page {
+        padding-right: 0;
+        padding-left: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .analytics-page {
+        padding-right: 0;
+        padding-left: 0;
     }
 }
