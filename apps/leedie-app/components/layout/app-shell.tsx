@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useMemo, useState } from "react";
 import {
     LayoutDashboard,
     MessageCircle,
@@ -29,6 +29,8 @@ import {
     LifeBuoy,
 } from "lucide-react";
 
+import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
 import Dashboard from "../dashboard/dashboard";
 import Inbox from "../inbox/inbox";
 import Sales from "../sales/sales";
@@ -38,8 +40,10 @@ import Products from "../products/products";
 import Analytics from "../analytics/analytics";
 import Setting from "../settings/settings";
 import HelpSupport from "../support/help-support";
-import AppShellFooter from "./app-shell-footer";
+import Payments from "../payments/payments";
+import Footer from "./footer";
 
+import "../dashboard/dashboard.css";
 import "../sales/sales.css";
 import "../orders/orders.css";
 import "../customers/customers.css";
@@ -47,12 +51,14 @@ import "../products/products.css";
 import "../analytics/analytics.css";
 import "../settings/settings.css";
 import "../support/help-support.css";
+import "../payments/payments.css";
 import "./app-shell.css";
 
 const navigation = [
     { label: "Dashboard", icon: LayoutDashboard },
     { label: "Inbox", icon: MessageCircle, count: "8" },
     { label: "Sales", icon: ShoppingBag },
+    { label: "Payments", icon: CreditCard },
     { label: "Orders", icon: ClipboardList },
     { label: "Customers", icon: Users },
     { label: "Products", icon: Package },
@@ -63,6 +69,7 @@ const searchablePages = [
     { label: "Dashboard", description: "Your business overview" },
     { label: "Inbox", description: "Customer conversations and messages" },
     { label: "Sales", description: "Requests and payment collection" },
+    { label: "Payments", description: "Payment submissions and review" },
     { label: "Orders", description: "Confirmed orders and fulfilment" },
     { label: "Customers", description: "Your customer directory" },
     { label: "Products", description: "Products and catalogue" },
@@ -71,6 +78,8 @@ const searchablePages = [
     { label: "Profile", description: "Your profile and account details" },
     { label: "Help & support", description: "Guides and support" },
 ];
+
+type SettingsTab = "General" | "Profile" | "Team" | "Channels" | "Notifications" | "Billing";
 
 const initialNotifications = [
     {
@@ -86,7 +95,7 @@ const initialNotifications = [
         title: "Payment needs review",
         description: "A payment confirmation is waiting for your review.",
         time: "25 minutes ago",
-        page: "Sales",
+        page: "Payments",
         unread: true,
     },
     {
@@ -103,12 +112,23 @@ export default function AppShell() {
     const [collapsed, setCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
     const [activePage, setActivePage] = useState("Dashboard");
+    const [pageHistory, setPageHistory] = useState<string[]>([]);
+    const [settingsTab, setSettingsTab] = useState<SettingsTab>("General");
+    const [userName, setUserName] = useState("Daniel Mathebula");
+    const userInitials = userName
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part.charAt(0).toUpperCase())
+        .join("") || "U";
     const [workspaceOpen, setWorkspaceOpen] = useState(false);
     const [profileOpen, setProfileOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
     const [notificationsOpen, setNotificationsOpen] = useState(false);
     const [notifications, setNotifications] = useState(initialNotifications);
+
+    const router = useRouter();
 
     const unreadNotifications = notifications.filter(
         (notification) => notification.unread
@@ -127,18 +147,65 @@ export default function AppShell() {
     }, [searchTerm]);
 
     const selectPage = (page: string) => {
-        setActivePage(page);
         setMobileOpen(false);
         setSearchOpen(false);
         setNotificationsOpen(false);
         setProfileOpen(false);
         setWorkspaceOpen(false);
+
+        if (page === "Help & support") {
+            window.dispatchEvent(new Event("leedie:open-support-chat"));
+            return;
+        }
+
+        if (page === "Profile") {
+            setSettingsTab("Profile");
+        }
+
+        if (page !== activePage) {
+            setPageHistory((current) => [...current, activePage]);
+            setActivePage(page);
+        }
     };
+
+    const goBack = () => {
+        setMobileOpen(false);
+        setSearchOpen(false);
+        setNotificationsOpen(false);
+        setProfileOpen(false);
+        setWorkspaceOpen(false);
+
+        const drawerCloseEvent = new Event(
+            "leedie:close-active-drawer",
+            { cancelable: true },
+        );
+
+        window.dispatchEvent(drawerCloseEvent);
+
+        if (drawerCloseEvent.defaultPrevented) {
+            return;
+        }
+
+        if (pageHistory.length > 0) {
+            const previousPage = pageHistory[pageHistory.length - 1];
+
+            setPageHistory((current) => current.slice(0, -1));
+            setActivePage(previousPage);
+            return;
+        }
+
+        if (activePage !== "Dashboard") {
+            setActivePage("Dashboard");
+        }
+    };
+
+    const canGoBack =
+        pageHistory.length > 0 || activePage !== "Dashboard";
 
     const signOut = () => {
         window.localStorage.removeItem("leedie_demo_session");
         window.localStorage.removeItem("leedie_active_workspace");
-        window.location.href = "/login";
+        router.push("/login");
     };
 
     const markAllNotificationsRead = () => {
@@ -189,6 +256,162 @@ export default function AppShell() {
         };
     }, []);
 
+    type FlyoutPosition = {
+        top: number;
+        right: number;
+    };
+
+    const workspaceDropdownRef = useRef<HTMLDivElement | null>(null);
+
+    const notificationButtonRef = useRef<HTMLButtonElement | null>(null);
+    const profileButtonRef = useRef<HTMLButtonElement | null>(null);
+
+    const notificationDropdownRef = useRef<HTMLDivElement | null>(null);
+    const profileDropdownRef = useRef<HTMLDivElement | null>(null);
+
+    const [notificationFlyoutPosition, setNotificationFlyoutPosition] =
+        useState<FlyoutPosition | null>(null);
+
+    const [profileFlyoutPosition, setProfileFlyoutPosition] =
+        useState<FlyoutPosition | null>(null);
+
+    const getFlyoutPosition = useCallback(
+        (button: HTMLButtonElement | null): FlyoutPosition | null => {
+            if (!button || typeof window === "undefined") {
+                return null;
+            }
+
+            const rect = button.getBoundingClientRect();
+
+            return {
+                top: rect.bottom + 8,
+                right: Math.max(12, window.innerWidth - rect.right),
+            };
+        },
+        []
+    );
+
+    const toggleNotifications = () => {
+        const nextOpen = !notificationsOpen;
+
+        if (nextOpen) {
+            setNotificationFlyoutPosition(
+                getFlyoutPosition(notificationButtonRef.current)
+            );
+        }
+
+        setNotificationsOpen(nextOpen);
+        setProfileOpen(false);
+    };
+
+    const toggleProfile = () => {
+        const nextOpen = !profileOpen;
+
+        if (nextOpen) {
+            setProfileFlyoutPosition(
+                getFlyoutPosition(profileButtonRef.current)
+            );
+        }
+
+        setProfileOpen(nextOpen);
+        setNotificationsOpen(false);
+    };
+
+    /* Close flyouts when clicking outside or pressing Escape. */
+    useEffect(() => {
+        if (!notificationsOpen && !profileOpen) {
+            return;
+        }
+
+        const handlePointerDown = (event: PointerEvent) => {
+            const target = event.target;
+
+            if (!(target instanceof Node)) {
+                return;
+            }
+
+            const insideFlyout =
+                notificationButtonRef.current?.contains(target) ||
+                notificationDropdownRef.current?.contains(target) ||
+                profileButtonRef.current?.contains(target) ||
+                profileDropdownRef.current?.contains(target);
+
+            if (!insideFlyout) {
+                setNotificationsOpen(false);
+                setProfileOpen(false);
+            }
+        };
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setNotificationsOpen(false);
+                setProfileOpen(false);
+            }
+        };
+
+        document.addEventListener("pointerdown", handlePointerDown);
+        document.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            document.removeEventListener("pointerdown", handlePointerDown);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [notificationsOpen, profileOpen]);
+
+    /* Keep the flyouts aligned with their trigger buttons. */
+    useEffect(() => {
+        if (!notificationsOpen && !profileOpen) {
+            return;
+        }
+
+        const updatePositions = () => {
+            if (notificationsOpen) {
+                setNotificationFlyoutPosition(
+                    getFlyoutPosition(notificationButtonRef.current)
+                );
+            }
+
+            if (profileOpen) {
+                setProfileFlyoutPosition(
+                    getFlyoutPosition(profileButtonRef.current)
+                );
+            }
+        };
+
+        window.addEventListener("resize", updatePositions);
+        window.addEventListener("scroll", updatePositions, true);
+
+        return () => {
+            window.removeEventListener("resize", updatePositions);
+            window.removeEventListener("scroll", updatePositions, true);
+        };
+    }, [notificationsOpen, profileOpen, getFlyoutPosition]);
+
+    /* Close workspace dropdown when clicking outside it. */
+    useEffect(() => {
+        if (!workspaceOpen) {
+            return;
+        }
+
+        const handlePointerDown = (event: PointerEvent) => {
+            const target = event.target;
+
+            if (!(target instanceof Node)) {
+                return;
+            }
+
+            if (!workspaceDropdownRef.current?.contains(target)) {
+                setWorkspaceOpen(false);
+            }
+        };
+
+        document.addEventListener("pointerdown", handlePointerDown);
+
+        return () => {
+            document.removeEventListener("pointerdown", handlePointerDown);
+        };
+    }, [workspaceOpen]);
+
     return (
         <div className="app-container">
             {mobileOpen && (
@@ -220,7 +443,7 @@ export default function AppShell() {
                     </button>
                 </div>
 
-                <div className="workspace-wrapper">
+                <div className="workspace-wrapper" ref={workspaceDropdownRef}>
                     <button
                         className="workspace-selector"
                         onClick={() => setWorkspaceOpen(!workspaceOpen)}
@@ -246,10 +469,16 @@ export default function AppShell() {
                                 Your workspace
                             </div>
 
-                            <button className="workspace-option">
+                            <button
+                                className="workspace-option"
+                                aria-current="true"
+                            >
                                 <span className="workspace-avatar">G</span>
                                 <span>Glowa Vee</span>
-                                <span className="selected-check">✓</span>
+                                <span
+                                    className="selected-workspace-dot"
+                                    aria-hidden="true"
+                                />
                             </button>
 
                             <button className="add-workspace">
@@ -330,19 +559,24 @@ export default function AppShell() {
                             </div>
                             <strong>Make more happen.</strong>
                             <p>Unlock more ways to grow your business.</p>
-                            <button onClick={() => selectPage("Settings")}>
-                                Explore plans
+                            <button
+                                onClick={() => {
+                                    setSettingsTab("Channels");
+                                    selectPage("Settings");
+                                }}
+                            >
+                                Explore channels
                                 <ChevronRight size={15} />
                             </button>
                         </div>
                     )}
 
                     <div className="sidebar-footer">
-                        <div className="user-avatar">DM</div>
+                        <div className="user-avatar">{userInitials}</div>
 
                         {!collapsed && (
                             <div className="user-details">
-                                <strong>Daniel Mathebula</strong>
+                                <strong>{userName}</strong>
                                 <span>Workspace owner</span>
                             </div>
                         )}
@@ -378,6 +612,17 @@ export default function AppShell() {
                             <Menu size={22} />
                         </button>
 
+                        {canGoBack && (
+                            <button
+                                className="icon-button"
+                                onClick={goBack}
+                                aria-label="Go back"
+                                title="Go back"
+                            >
+                                <ChevronLeft size={19} />
+                            </button>
+                        )}
+
                         <div className="breadcrumb">
                             <span>Workspace</span>
                             <span className="breadcrumb-divider">/</span>
@@ -399,176 +644,213 @@ export default function AppShell() {
                             <kbd>⌘ K</kbd>
                         </button>
 
+                        {/* Notifications */}
                         <div className="topbar-menu-wrapper">
                             <button
+                                ref={notificationButtonRef}
                                 className="icon-button notification-button"
                                 aria-label="Notifications"
                                 aria-expanded={notificationsOpen}
-                                onClick={() => {
-                                    setNotificationsOpen(!notificationsOpen);
-                                    setProfileOpen(false);
-                                }}
+                                aria-controls="leedie-notification-flyout"
+                                onClick={toggleNotifications}
                             >
                                 <Bell size={19} />
                                 {unreadNotifications > 0 && (
                                     <span className="notification-dot" />
                                 )}
                             </button>
-
-                            {notificationsOpen && (
-                                <div className="topbar-dropdown notification-dropdown">
-                                    <div className="dropdown-title-row">
-                                        <div>
-                                            <strong>Notifications</strong>
-                                            <span>
-                                                {unreadNotifications} unread
-                                            </span>
-                                        </div>
-                                        <button
-                                            className="dropdown-text-action"
-                                            onClick={markAllNotificationsRead}
-                                        >
-                                            <CheckCheck size={14} />
-                                            Mark all read
-                                        </button>
-                                    </div>
-
-                                    <div className="notification-list">
-                                        {notifications.map((notification) => (
-                                            <button
-                                                key={notification.id}
-                                                className={`notification-item ${
-                                                    notification.unread
-                                                        ? "notification-unread"
-                                                        : ""
-                                                }`}
-                                                onClick={() =>
-                                                    openNotification(
-                                                        notification.id,
-                                                        notification.page
-                                                    )
-                                                }
-                                            >
-                                                <span className="notification-icon">
-                                                    <Bell size={15} />
-                                                </span>
-                                                <span className="notification-copy">
-                                                    <strong>
-                                                        {notification.title}
-                                                    </strong>
-                                                    <span>
-                                                        {notification.description}
-                                                    </span>
-                                                    <small>
-                                                        {notification.time}
-                                                    </small>
-                                                </span>
-                                                {notification.unread && (
-                                                    <span className="unread-indicator" />
-                                                )}
-                                            </button>
-                                        ))}
-                                    </div>
-
-                                    <button
-                                        className="dropdown-footer-action"
-                                        onClick={markAllNotificationsRead}
-                                    >
-                                        <Check size={14} />
-                                        Mark notifications as read
-                                    </button>
-                                </div>
-                            )}
                         </div>
 
                         <div className="topbar-divider" />
 
-                        <div
-                            className="topbar-menu-wrapper profile-menu-wrapper"
-                            onMouseEnter={() => setProfileOpen(true)}
-                            onMouseLeave={() => setProfileOpen(false)}
-                        >
+                        {/* Profile */}
+                        <div className="topbar-menu-wrapper profile-menu-wrapper">
                             <button
+                                ref={profileButtonRef}
                                 className="topbar-profile"
                                 aria-label="Open profile menu"
                                 aria-expanded={profileOpen}
-                                onClick={() => {
-                                    setProfileOpen(!profileOpen);
-                                    setNotificationsOpen(false);
-                                }}
-                                onFocus={() => setProfileOpen(true)}
+                                aria-controls="leedie-profile-flyout"
+                                onClick={toggleProfile}
                             >
                                 <div className="user-avatar user-avatar-small">
-                                    DM
+                                    {userInitials}
                                 </div>
                             </button>
-
-                            {profileOpen && (
-                                <div className="topbar-dropdown profile-flyout">
-                                    <div className="profile-flyout-heading">
-                                        <div className="user-avatar">
-                                            DM
-                                        </div>
-                                        <div>
-                                            <strong>Daniel Mathebula</strong>
-                                            <span>Workspace owner</span>
-                                        </div>
-                                    </div>
-
-                                    <div className="dropdown-separator" />
-
-                                    <button
-                                        onClick={() => selectPage("Profile")}
-                                    >
-                                        <UserRound size={16} />
-                                        My profile
-                                    </button>
-
-                                    <button
-                                        onClick={() => selectPage("Settings")}
-                                    >
-                                        <Settings size={16} />
-                                        Account settings
-                                    </button>
-
-                                    <button
-                                        onClick={() =>
-                                            selectPage("Help & support")
-                                        }
-                                    >
-                                        <LifeBuoy size={16} />
-                                        Help & support
-                                    </button>
-
-                                    <button
-                                        onClick={() => selectPage("Settings")}
-                                    >
-                                        <CreditCard size={16} />
-                                        Billing
-                                    </button>
-
-                                    <div className="dropdown-separator" />
-
-                                    <button
-                                        className="profile-signout"
-                                        onClick={signOut}
-                                    >
-                                        <LogOut size={16} />
-                                        Sign out
-                                    </button>
-                                </div>
-                            )}
                         </div>
                     </div>
+
+                    {/* Notification flyout rendered outside the app shell. */}
+                    {notificationsOpen &&
+                        notificationFlyoutPosition &&
+                        typeof document !== "undefined" &&
+                        createPortal(
+                            <div
+                                ref={notificationDropdownRef}
+                                id="leedie-notification-flyout"
+                                className="topbar-dropdown notification-dropdown"
+                                style={{
+                                    position: "fixed",
+                                    top: notificationFlyoutPosition.top,
+                                    right: notificationFlyoutPosition.right,
+                                    zIndex: "var(--z-navbar-flyouts)",
+                                }}
+                            >
+                                <div className="dropdown-title-row">
+                                    <div>
+                                        <strong>Notifications</strong>
+                                        <span>{unreadNotifications} unread</span>
+                                    </div>
+
+                                    <button
+                                        className="dropdown-text-action"
+                                        onClick={markAllNotificationsRead}
+                                    >
+                                        <CheckCheck size={14} />
+                                        Mark all read
+                                    </button>
+                                </div>
+
+                                <div className="notification-list">
+                                    {notifications.map((notification) => (
+                                        <button
+                                            key={notification.id}
+                                            className={`notification-item ${
+                                                notification.unread
+                                                    ? "notification-unread"
+                                                    : ""
+                                            }`}
+                                            onClick={() => {
+                                                setNotificationsOpen(false);
+                                                openNotification(
+                                                    notification.id,
+                                                    notification.page
+                                                );
+                                            }}
+                                        >
+                                            <span className="notification-icon">
+                                                <Bell size={15} />
+                                            </span>
+
+                                            <span className="notification-copy">
+                                                <strong>{notification.title}</strong>
+                                                <span>{notification.description}</span>
+                                                <small>{notification.time}</small>
+                                            </span>
+
+                                            {notification.unread && (
+                                                <span className="unread-indicator" />
+                                            )}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <button
+                                    className="dropdown-footer-action"
+                                    onClick={markAllNotificationsRead}
+                                >
+                                    <Check size={14} />
+                                    Mark notifications as read
+                                </button>
+                            </div>,
+                            document.body
+                        )}
+
+                    {/* Profile flyout rendered outside the app shell. */}
+                    {profileOpen &&
+                        profileFlyoutPosition &&
+                        typeof document !== "undefined" &&
+                        createPortal(
+                            <div
+                                ref={profileDropdownRef}
+                                id="leedie-profile-flyout"
+                                className="topbar-dropdown profile-flyout"
+                                style={{
+                                    position: "fixed",
+                                    top: profileFlyoutPosition.top,
+                                    right: profileFlyoutPosition.right,
+                                    zIndex: "var(--z-navbar-flyouts)",
+                                }}
+                            >
+                                <div className="profile-flyout-heading">
+                                    <div className="user-avatar">
+                                        {userInitials}
+                                    </div>
+
+                                    <div>
+                                        <strong>{userName}</strong>
+                                        <span>Workspace owner</span>
+                                    </div>
+                                </div>
+
+                                <div className="dropdown-separator" />
+
+                                <button
+                                    onClick={() => {
+                                        setProfileOpen(false);
+                                        selectPage("Profile");
+                                    }}
+                                >
+                                    <UserRound size={16} />
+                                    My profile
+                                </button>
+
+                                <button
+                                    onClick={() => {
+                                        setProfileOpen(false);
+                                        selectPage("Settings");
+                                    }}
+                                >
+                                    <Settings size={16} />
+                                    Account settings
+                                </button>
+
+                                <button
+                                    onClick={() => {
+                                        setProfileOpen(false);
+                                        selectPage("Help & support");
+                                    }}
+                                >
+                                    <LifeBuoy size={16} />
+                                    Help & support
+                                </button>
+
+                                <button
+                                    onClick={() => {
+                                        setProfileOpen(false);
+                                        selectPage("Settings");
+                                    }}
+                                >
+                                    <CreditCard size={16} />
+                                    Billing
+                                </button>
+
+                                <div className="dropdown-separator" />
+
+                                <button
+                                    className="profile-signout"
+                                    onClick={() => {
+                                        setProfileOpen(false);
+                                        signOut();
+                                    }}
+                                >
+                                    <LogOut size={16} />
+                                    Sign out
+                                </button>
+                            </div>,
+                            document.body
+                        )}
                 </header>
 
                 <div className="page-content">
                     {activePage === "Dashboard" ? (
-                        <Dashboard />
+                        <Dashboard onNavigate={selectPage} />
                     ) : activePage === "Inbox" ? (
                         <Inbox />
                     ) : activePage === "Sales" ? (
                         <Sales />
+                    ) : activePage === "Payments" ? (
+                        <Payments />
                     ) : activePage === "Orders" ? (
                         <Orders />
                     ) : activePage === "Customers" ? (
@@ -579,7 +861,11 @@ export default function AppShell() {
                         <Analytics />
                     ) : activePage === "Settings" ||
                       activePage === "Profile" ? (
-                        <Setting />
+                        <Setting
+                            initialTab={settingsTab}
+                            onTabChange={setSettingsTab}
+                            onProfileNameChange={setUserName}
+                        />
                     ) : activePage === "Help & support" ? (
                         <HelpSupport />
                     ) : (
@@ -589,7 +875,7 @@ export default function AppShell() {
                             </div>
                             <h2>{activePage}</h2>
                             <p>
-                                We're getting this part of leedie ready
+                                We&apos;re getting this part of leedie ready
                                 for you.
                             </p>
                             <button onClick={() => selectPage("Dashboard")}>
@@ -598,7 +884,7 @@ export default function AppShell() {
                         </div>
                     )}
                 </div>
-                <AppShellFooter />
+                <Footer />
             </main>
 
             {searchOpen && (

@@ -1,12 +1,16 @@
 /* =========================================================
    leedie APP SHELL
-   Compact navigation, responsive sizing and hover scrollbars
    ========================================================= */
 
 :root {
-    --sidebar-width: 270px;
+    --app-shell-gutter: 38px;
+    --sidebar-width: 20vw;
     --sidebar-collapsed: 76px;
     --app-footer-height: 66px;
+
+    --z-navbar-flyouts: 1400;
+    --z-mobile-sidebar: 1450;
+    --z-search-overlay: 1600;
 }
 
 /* =========================================================
@@ -58,6 +62,7 @@ body,
    ========================================================= */
 
 .sidebar {
+    left: var(--app-shell-gutter);
     width: var(--sidebar-width);
     height: 100vh;
     height: 100dvh;
@@ -328,10 +333,12 @@ body,
 
 /* =========================================================
    TOPBAR FLYOUT POSITIONING
+   Keep navbar controls and their dropdowns above the Inbox.
    ========================================================= */
 
 .topbar-menu-wrapper {
     position: relative;
+    z-index: var(--z-navbar-flyouts);
     display: flex;
     align-items: center;
 }
@@ -596,7 +603,7 @@ body,
 .search-overlay {
     position: fixed;
     inset: 0;
-    z-index: 200;
+    z-index: var(--z-search-overlay);
     display: flex;
     align-items: flex-start;
     justify-content: center;
@@ -764,15 +771,21 @@ body,
     flex-direction: column;
     min-height: 100vh;
     min-height: 100dvh;
+    width: calc(100% - var(--app-shell-gutter) - var(--sidebar-width));
+    margin-left: calc(var(--app-shell-gutter) + var(--sidebar-width));
+    transition:
+        margin-left 0.22s ease,
+        width 0.22s ease;
+}
+
+.sidebar-collapsed ~ .main-area {
+    width: calc(100% - var(--app-shell-gutter) - var(--sidebar-collapsed));
+    margin-left: calc(var(--app-shell-gutter) + var(--sidebar-collapsed));
 }
 
 .page-content {
     flex: 1;
     width: 100%;
-}
-
-.page-content .dashboard-footer {
-    display: none;
 }
 
 .app-shell-footer {
@@ -784,52 +797,69 @@ body,
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    padding: 12px 38px;
+    padding: 12px 40px;
     border-top: 1px solid var(--border);
     background: rgba(255, 255, 255, 0.72);
 }
 
 .app-shell-footer-copy {
+    display: flex;
+    align-items: center;
+    margin: 0;
     color: #aaa6ab;
     font-size: 10px;
+    line-height: 1.2;
 }
 
 .app-shell-footer-brand {
     display: flex;
-    align-items: center;
-    gap: 13px;
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-left: auto;
+    min-width: 0;
 }
 
-.app-shell-footer-logo {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    color: var(--ink);
-    font-family: Nunito, sans-serif;
-    font-size: 19px;
-    font-weight: 900;
-    letter-spacing: -1px;
-}
-
-.app-shell-footer-plus {
-    background: linear-gradient(
-        120deg,
-        var(--orange),
-        var(--coral),
-        var(--violet)
-    );
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-    font-size: 23px;
-    line-height: 1;
+.footer-brand {
+    display: inline-flex;
+    align-items: baseline;
+    position: static;
+    right: auto;
+    margin: 0;
+    height: 0 !important;
+    min-height: 0 !important;
+    flex-shrink: 0;
 }
 
 .app-shell-footer-tagline {
+    display: inline-flex;
+    align-items: baseline;
+    margin: 0;
     color: #96919a;
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.15px;
+    line-height: 1;
+    white-space: nowrap;
+    transform: translateY(-1px);
+}
+
+.footer-size {
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.footer-wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    font-size: 22px;
+    line-height: 1;
 }
 
 /* Chevron alignment */
@@ -844,6 +874,161 @@ body,
 .collapse-button .collapse-chevron-left {
     display: block;
     transform: translateX(-1px);
+}
+
+/* =========================================================
+   PREMIUM INTERACTION POLISH
+   Refined hover states and transitions without changing layout.
+   ========================================================= */
+
+/* Smooth interaction feedback */
+
+.workspace-selector,
+.nav-item,
+.sidebar-upgrade,
+.sidebar-upgrade button,
+.topbar-profile,
+.topbar-menu-wrapper button,
+.profile-flyout > button,
+.dropdown-text-action,
+.notification-item,
+.dropdown-footer-action,
+.search-dialog-input > button,
+.search-result-item,
+.collapse-button {
+    transition:
+        background-color 160ms ease,
+        color 160ms ease,
+        border-color 160ms ease,
+        box-shadow 160ms ease,
+        transform 160ms ease,
+        opacity 160ms ease;
+}
+
+/* Workspace selector */
+
+.workspace-selector:hover {
+    background-color: #faf7fd;
+    box-shadow: 0 3px 12px rgba(65, 48, 85, 0.055);
+}
+
+/* Sidebar navigation */
+
+.nav-item:hover {
+    background-color: #f8f5fc;
+}
+
+.nav-item:hover > svg {
+    color: var(--orange);
+}
+
+.sidebar-collapsed .nav-item:hover {
+    transform: translateY(-1px);
+}
+
+/* Upgrade card */
+
+.sidebar-upgrade {
+    transition:
+        box-shadow 180ms ease,
+        transform 180ms ease;
+}
+
+.sidebar-upgrade:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 7px 18px rgba(112, 83, 135, 0.10);
+}
+
+.sidebar-upgrade button:hover {
+    transform: scale(1.06);
+}
+
+/* Topbar profile */
+
+.topbar-profile {
+    transition:
+        background-color 160ms ease,
+        box-shadow 160ms ease,
+        transform 160ms ease;
+}
+
+.topbar-profile:hover {
+    box-shadow: 0 3px 10px rgba(225, 100, 75, 0.09);
+}
+
+/* Profile menu */
+
+.profile-flyout > button:hover {
+    transform: translateX(2px);
+}
+
+.profile-flyout > button:hover svg {
+    color: var(--orange);
+}
+
+.profile-flyout > button.profile-signout:hover,
+.profile-flyout > button.profile-signout:hover svg {
+    color: #c93f3a;
+}
+
+/* Notification actions */
+
+.dropdown-text-action,
+.dropdown-footer-action {
+    transition:
+        background-color 160ms ease,
+        color 160ms ease;
+}
+
+.dropdown-text-action:hover {
+    color: #c94b38;
+}
+
+.notification-item {
+    transition:
+        background-color 160ms ease,
+        box-shadow 160ms ease;
+}
+
+.notification-item:hover {
+    box-shadow: inset 3px 0 0 rgba(244, 177, 131, 0.75);
+}
+
+.dropdown-footer-action:hover {
+    color: #c94b38;
+}
+
+/* Search */
+
+.search-dialog-input > button:hover {
+    transform: scale(1.04);
+}
+
+.search-result-item:hover {
+    transform: translateX(2px);
+}
+
+.search-result-item:hover .search-result-icon {
+    background: #f8eafa;
+    color: var(--violet);
+}
+
+/* Accessible keyboard focus */
+
+.workspace-selector:focus-visible,
+.nav-item:focus-visible,
+.sidebar-upgrade button:focus-visible,
+.profile-flyout > button:focus-visible,
+.dropdown-text-action:focus-visible,
+.notification-item:focus-visible,
+.dropdown-footer-action:focus-visible,
+.search-dialog-input > button:focus-visible,
+.search-result-item:focus-visible,
+.collapse-button:focus-visible {
+    outline: 2px solid rgba(153, 127, 190, 0.65);
+    outline-offset: 2px;
+    position: relative;
+    z-index: 1;
 }
 
 /* =========================================================
@@ -1012,7 +1197,6 @@ body,
         justify-content: flex-start;
         padding-left: 6px;
     }
-
 }
 
 @media (max-width: 760px) {
@@ -1022,11 +1206,22 @@ body,
     }
 
     .sidebar {
+        left: 0;
         width: 270px;
         height: 100vh;
-        height: 100dvh;
         padding: 17px 15px 0;
         overflow: hidden;
+    }
+
+    /* Keep the open mobile sidebar above the Inbox and flyouts. */
+    .sidebar.sidebar-mobile-open {
+        z-index: var(--z-mobile-sidebar);
+    }
+
+    .main-area,
+    .sidebar-collapsed ~ .main-area {
+        width: 100%;
+        margin-left: 0;
     }
 
     .sidebar-brand {
@@ -1094,29 +1289,71 @@ body,
     }
 
     .search-overlay {
-        padding: 85px 12px 20px;
+        padding: 30% 15px 20px;
     }
 
+    /* Mobile footer: logo and tagline read as one sentence. */
     .app-shell-footer {
-        min-height: var(--app-footer-height);
-        height: var(--app-footer-height);
-        padding: 12px 17px;
+        min-height: 0;
+        height: auto;
+        display: grid;
+        grid-template-columns: auto auto;
+        grid-template-rows: auto auto;
+        justify-content: center;
+        align-content: center;
+        align-items: baseline;
+        justify-items: center;
+        column-gap: 8px;
+        row-gap: 9px;
+        padding: 17px 20px;
+        text-align: center;
     }
 
-    .app-shell-footer-copy {
-        font-size: 9px;
-    }
-
-    .app-shell-footer-brand {
-        gap: 7px;
-    }
-
-    .app-shell-footer-logo {
-        font-size: 17px;
+    .footer-brand {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: end;
+        display: inline-flex;
+        align-items: baseline;
+        position: static;
+        right: auto;
     }
 
     .app-shell-footer-tagline {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: start;
+        display: inline-flex;
+        align-items: baseline;
+        justify-content: flex-start;
+        min-width: 0;
+        margin: 0;
         font-size: 9px;
+        line-height: 1;
+        text-align: left;
+        white-space: nowrap;
+        transform: translateY(-1px);
+    }
+
+    .app-shell-footer-copy {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        margin: 0;
+        font-size: 9px;
+        text-align: center;
+    }
+
+    .footer-wordmark {
+        font-size: 17px;
+    }
+
+    .footer-size {
+        font-size: 20px;
     }
 
     .sidebar .collapse-button {
@@ -1130,10 +1367,9 @@ body,
 
 @media (max-width: 420px) {
     .app-shell-footer {
-        align-items: center;
-        flex-direction: row;
-        gap: 8px;
-        padding-inline: 12px;
+        column-gap: 8px;
+        row-gap: 8px;
+        padding: 16px 20px;
     }
 }
 
@@ -1155,4 +1391,31 @@ body,
    the externally positioned collapse control. */
 .sidebar > *:not(.collapse-button) {
     min-width: 0;
+}
+
+/* =========================================================
+   REDUCED MOTION
+   Respect the user's system motion preferences.
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .workspace-selector,
+    .nav-item,
+    .sidebar-upgrade,
+    .sidebar-upgrade button,
+    .topbar-profile,
+    .topbar-menu-wrapper button,
+    .profile-flyout > button,
+    .dropdown-text-action,
+    .notification-item,
+    .dropdown-footer-action,
+    .search-dialog-input > button,
+    .search-result-item,
+    .collapse-button,
+    .topbar-dropdown,
+    .search-dialog {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
