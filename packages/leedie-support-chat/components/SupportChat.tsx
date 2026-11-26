@@ -1,16 +1,16 @@
 "use client";
 
-import type { CSSProperties, FormEvent } from "react";
+import type { CSSProperties, SubmitEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import {
     ArrowUp,
     Check,
-    ChevronDown,
     MessageCircle,
     Minus,
     Sparkles,
-    X
+    X,
 } from "lucide-react";
+
 import styles from "./SupportChat.module.css";
 
 type Message = {
@@ -23,13 +23,13 @@ type Message = {
 const suggestions = [
     "What is leedie?",
     "How do I get started?",
-    "Can I connect WhatsApp?"
+    "Can I connect WhatsApp?",
 ];
 
 function getTime() {
     return new Intl.DateTimeFormat("en-ZA", {
         hour: "2-digit",
-        minute: "2-digit"
+        minute: "2-digit",
     }).format(new Date());
 }
 
@@ -105,8 +105,8 @@ export default function SupportChat() {
             role: "assistant",
             content:
                 "Hey there! 👋 Welcome to leedie. What can I help you with today?",
-            time: getTime()
-        }
+            time: getTime(),
+        },
     ]);
 
     const messageEndRef = useRef<HTMLDivElement>(null);
@@ -115,6 +115,21 @@ export default function SupportChat() {
     const responseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
         null
     );
+
+    useEffect(() => {
+        const mediaQuery = window.matchMedia("(max-width: 600px)");
+
+        const updateMobileState = () => {
+            setIsMobile(mediaQuery.matches);
+        };
+
+        updateMobileState();
+        mediaQuery.addEventListener("change", updateMobileState);
+
+        return () => {
+            mediaQuery.removeEventListener("change", updateMobileState);
+        };
+    }, []);
 
     useEffect(() => {
         const openChat = () => {
@@ -129,7 +144,6 @@ export default function SupportChat() {
         };
     }, []);
 
-    // Keep the widget's existing scroll transition, but use its footer slot as the destination.
     useEffect(() => {
         const footer = document.querySelector<HTMLElement>(".site-footer");
         const anchor = document.querySelector<HTMLElement>(
@@ -141,12 +155,11 @@ export default function SupportChat() {
         }
 
         const updatePosition = () => {
-            setIsMobile(window.matchMedia("(max-width: 600px)").matches);
-
             const anchorTop = anchor.getBoundingClientRect().top;
             const viewportHeight = window.innerHeight;
             const widgetHeight =
                 widgetRef.current?.getBoundingClientRect().height ?? 0;
+
             const nextOffset = Math.max(
                 0,
                 viewportHeight - anchorTop - widgetHeight - 25
@@ -158,7 +171,7 @@ export default function SupportChat() {
         updatePosition();
 
         window.addEventListener("scroll", updatePosition, {
-            passive: true
+            passive: true,
         });
         window.addEventListener("resize", updatePosition);
 
@@ -176,7 +189,7 @@ export default function SupportChat() {
     useEffect(() => {
         messageEndRef.current?.scrollIntoView({
             behavior: "smooth",
-            block: "end"
+            block: "end",
         });
     }, [messages, isTyping, isOpen, isMinimized]);
 
@@ -208,8 +221,8 @@ export default function SupportChat() {
                 id: Date.now(),
                 role: "user",
                 content: trimmedMessage,
-                time: getTime()
-            }
+                time: getTime(),
+            },
         ]);
 
         setInput("");
@@ -222,8 +235,8 @@ export default function SupportChat() {
                     id: Date.now() + 1,
                     role: "assistant",
                     content: getResponse(trimmedMessage),
-                    time: getTime()
-                }
+                    time: getTime(),
+                },
             ]);
 
             setIsTyping(false);
@@ -231,76 +244,111 @@ export default function SupportChat() {
         }, 750);
     }
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         sendMessage(input);
     }
 
-    const widgetStyle = {
-        bottom:
-            isOpen && !isMinimized
-                ? "20px"
-                : isMobile && footerOffset > 0
-                  ? "50px"
-                  : `calc(25px + ${footerOffset}px)`
-    };
+    function openChat() {
+        setIsOpen(true);
+        setIsMinimized(false);
+    }
+
+    function minimizeChat() {
+        setIsMinimized(true);
+    }
+
+    function closeChat() {
+        setIsOpen(false);
+        setIsMinimized(false);
+    }
+
+    const isFullScreenMobile = isMobile && isOpen && !isMinimized;
+
+    const widgetStyle: CSSProperties = isFullScreenMobile
+        ? {
+              top: 0,
+              right: 0,
+              bottom: 0,
+              left: 0,
+              width: "100vw",
+              height: "100dvh",
+          }
+        : {
+              bottom:
+                  isOpen && !isMinimized
+                      ? "20px"
+                      : isMobile && footerOffset > 0
+                        ? "50px"
+                        : `calc(25px + ${footerOffset}px)`,
+          };
 
     const launcherStyle: CSSProperties = {
-        width: "56px",
-        height: "56px",
-        minHeight: "56px",
+        width: "60px",
+        height: "60px",
+        minHeight: "60px",
         justifyContent: "center",
         gap: 0,
         padding: 0,
         borderRadius: "50%",
         background: "#25242a",
-        boxShadow: "0 8px 22px rgba(37, 36, 42, 0.22)"
+        boxShadow: "0 8px 22px rgba(37, 36, 42, 0.22)",
     };
 
     const launcherIconStyle: CSSProperties = {
         width: "100%",
         height: "100%",
         borderRadius: "50%",
-        background: "transparent"
+        background: "transparent",
     };
 
     const launcherMarkStyle: CSSProperties = {
-        position: "relative" as const,
-        display: "block",
-        width: "28px",
-        height: "28px",
-        flexShrink: 0
+        position: "relative",
+        display: "grid",
+        placeItems: "center",
+        width: "23px",
+        height: "23px",
+        flexShrink: 0,
+        borderRadius: "7px",
+        background:
+            "linear-gradient(135deg, var(--orange), var(--coral), var(--violet))",
+        color: "#fff",
+        fontFamily: "Nunito, sans-serif",
+        fontWeight: 900,
+        fontSize: "23px",
+        lineHeight: 1,
+        bottom: "-3px",
+        left: "-3px",
     };
 
     const launcherPlusStyle: CSSProperties = {
-        position: "absolute" as const,
-        left: "0",
-        bottom: "-2px",
+        position: "relative",
         zIndex: 1,
-        color: "transparent",
-        background: "linear-gradient(110deg, #ff642d, #f04452 58%, #6557f5)",
-        backgroundClip: "text",
-        WebkitBackgroundClip: "text",
+        color: "#fff",
         fontFamily: "Nunito, sans-serif",
-        fontSize: "25px",
         fontWeight: 900,
-        lineHeight: 1
+        fontSize: "23px",
+        lineHeight: 1,
     };
 
     const launcherChatStyle: CSSProperties = {
-        position: "absolute" as const,
-        top: "0",
-        right: "-1px",
+        position: "absolute",
+        top: "-6px",
+        right: "-6px",
         zIndex: 2,
         width: "16px",
         height: "16px",
         color: "#fff",
         strokeWidth: 2.5,
-        transform: "translate(1px, -1px)"
+        transform: "translate(1px, -1px)",
     };
 
     return (
-        <div ref={widgetRef} className={styles.widget} style={widgetStyle}>
+        <div
+            ref={widgetRef}
+            className={styles.widget}
+            style={widgetStyle}
+        >
             {isOpen && !isMinimized && (
                 <section
                     className={styles.panel}
@@ -317,6 +365,7 @@ export default function SupportChat() {
                             <div className={styles.avatar}>
                                 <Sparkles size={19} />
                             </div>
+
                             <div className={styles.headerText}>
                                 <strong>leedie assistant</strong>
                                 <span>
@@ -330,18 +379,16 @@ export default function SupportChat() {
                             <button
                                 type="button"
                                 className={styles.headerButton}
-                                onClick={() => setIsMinimized(true)}
+                                onClick={minimizeChat}
                                 aria-label="Minimise chat"
                             >
                                 <Minus size={18} />
                             </button>
+
                             <button
                                 type="button"
                                 className={styles.headerButton}
-                                onClick={() => {
-                                    setIsOpen(false);
-                                    setIsMinimized(false);
-                                }}
+                                onClick={closeChat}
                                 aria-label="Close chat"
                             >
                                 <X size={19} />
@@ -354,7 +401,9 @@ export default function SupportChat() {
                             <span className={styles.welcomeEyebrow}>
                                 YOUR leedie SUPPORT SPACE
                             </span>
+
                             <h2>Let's figure it out together.</h2>
+
                             <p>
                                 Ask us anything. We're here to make things
                                 easier.
@@ -397,6 +446,7 @@ export default function SupportChat() {
                                     <div className={styles.messageAvatar}>
                                         <Sparkles size={13} />
                                     </div>
+
                                     <div className={styles.typingBubble}>
                                         <span />
                                         <span />
@@ -404,12 +454,14 @@ export default function SupportChat() {
                                     </div>
                                 </div>
                             )}
+
                             <div ref={messageEndRef} />
                         </div>
 
                         {messages.length === 1 && (
                             <div className={styles.suggestions}>
                                 <span>NOT SURE WHERE TO START?</span>
+
                                 {suggestions.map((suggestion) => (
                                     <button
                                         key={suggestion}
@@ -443,6 +495,7 @@ export default function SupportChat() {
                                 maxLength={1000}
                                 disabled={isTyping}
                             />
+
                             <button
                                 type="submit"
                                 disabled={!input.trim() || isTyping}
@@ -451,11 +504,13 @@ export default function SupportChat() {
                                 <ArrowUp size={19} />
                             </button>
                         </form>
+
                         <div className={styles.composerFooter}>
                             <span>
                                 <Sparkles size={11} />
                                 A little help goes a long way.
                             </span>
+
                             <span className={styles.brandSignature}>
                                 powered by leedie
                             </span>
@@ -464,26 +519,16 @@ export default function SupportChat() {
                 </section>
             )}
 
-            {isOpen && isMinimized && (
-                <button
-                    type="button"
-                    className={styles.minimized}
-                    onClick={() => setIsMinimized(false)}
-                >
-                    <span className={styles.minimizedIcon}>
-                        <MessageCircle size={18} />
-                    </span>
-                    <span>Chat with leedie</span>
-                    <ChevronDown size={17} />
-                </button>
-            )}
-
-            {!isOpen && (
+            {(!isOpen || isMinimized) && (
                 <button
                     type="button"
                     className={styles.launcher}
-                    onClick={() => setIsOpen(true)}
-                    aria-label="Open leedie customer support chat"
+                    onClick={openChat}
+                    aria-label={
+                        isMinimized
+                            ? "Reopen leedie customer support chat"
+                            : "Open leedie customer support chat"
+                    }
                     title="Need a hand? Let's chat"
                     style={launcherStyle}
                 >
@@ -491,15 +536,23 @@ export default function SupportChat() {
                         className={styles.launcherIcon}
                         style={launcherIconStyle}
                     >
-                        <span style={launcherMarkStyle} aria-hidden="true">
+                        <span
+                            style={launcherMarkStyle}
+                            aria-hidden="true"
+                        >
                             <span style={launcherPlusStyle}>+</span>
+
                             <MessageCircle
                                 size={16}
                                 style={launcherChatStyle}
                             />
                         </span>
                     </span>
-                    <span className={styles.launcherPulse} aria-hidden="true" />
+
+                    <span
+                        className={styles.launcherPulse}
+                        aria-hidden="true"
+                    />
                 </button>
             )}
         </div>
