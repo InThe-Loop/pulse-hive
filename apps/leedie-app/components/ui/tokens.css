@@ -1,0 +1,36 @@
+:root {
+    --ui-color-primary: #7659d6;
+    --ui-color-primary-hover: #684acb;
+    --ui-color-primary-soft: #f2efff;
+
+    --ui-color-text: #292735;
+    --ui-color-text-secondary: #686575;
+    --ui-color-text-muted: #9996a3;
+
+    --ui-color-border: #eeedf2;
+    --ui-color-border-hover: #d8d0f0;
+
+    --ui-color-surface: #ffffff;
+    --ui-color-surface-muted: #fbfafc;
+
+    --ui-color-success: #4eaa77;
+    --ui-color-warning: #df8c42;
+    --ui-color-info: #5885d2;
+    --ui-color-danger: #c35c5c;
+
+    --ui-radius-sm: 7px;
+    --ui-radius-control: 9px;
+    --ui-radius-card: 13px;
+    --ui-radius-panel: 14px;
+
+    --ui-shadow-card: 0 2px 7px rgba(47, 39, 76, 0.025);
+    --ui-shadow-card-hover: 0 9px 22px rgba(47, 39, 76, 0.065);
+    --ui-shadow-drawer: -15px 0 50px rgba(31, 26, 51, 0.12);
+
+    --ui-transition-fast: 140ms ease;
+    --ui-transition-standard: 160ms ease;
+    --ui-transition-smooth: 210ms ease;
+
+    --ui-z-dropdown: 20;
+    --ui-z-drawer: 1000;
+}

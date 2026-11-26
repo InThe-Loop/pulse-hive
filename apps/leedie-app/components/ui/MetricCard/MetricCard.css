@@ -1,0 +1,119 @@
+.ui-metric-card {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    padding: 19px 20px 17px;
+    border: 1px solid #eeedf2;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: var(--ui-shadow-card);
+    transition:
+        background var(--ui-transition-standard),
+        border-color var(--ui-transition-standard),
+        box-shadow var(--ui-transition-standard),
+        transform var(--ui-transition-standard);
+}
+
+.ui-metric-card:hover {
+    border-color: #d8d0f2;
+    background: linear-gradient(
+        135deg,
+        #ffffff 0%,
+        #faf9ff 48%,
+        #f2f4ff 100%
+    );
+    box-shadow:
+        0 8px 24px rgba(111, 91, 181, 0.09),
+        0 2px 7px rgba(83, 105, 173, 0.05);
+    transform: translateY(-2px);
+}
+
+.ui-metric-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: #898795;
+    font-size: 12px;
+    font-weight: 550;
+}
+
+.ui-metric-card-icon {
+    display: grid;
+    width: 35px;
+    height: 35px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 10px;
+}
+
+.ui-metric-card-icon-purple {
+    background: #f1edff;
+    color: #795bd8;
+}
+
+.ui-metric-card-icon-orange {
+    background: #fff3e8;
+    color: #df8c42;
+}
+
+.ui-metric-card-icon-blue {
+    background: #edf4ff;
+    color: #5885d2;
+}
+
+.ui-metric-card-icon-green {
+    background: #eaf8f0;
+    color: #4eaa77;
+}
+
+.ui-metric-card-value {
+    display: block;
+    overflow: hidden;
+    margin-top: 12px;
+    color: #292735;
+    font-size: 25px;
+    font-weight: 750;
+    letter-spacing: -0.8px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ui-metric-card-supporting {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+    color: #9a98a5;
+    font-size: 10px;
+}
+
+.ui-metric-card-supporting svg {
+    color: #60ae81;
+}
+
+@media (max-width: 760px) {
+    .ui-metric-card {
+        padding: 15px;
+    }
+
+    .ui-metric-card-value {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 480px) {
+    .ui-metric-card {
+        border-radius: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-metric-card {
+        transition: none;
+    }
+
+    .ui-metric-card:hover {
+        transform: none;
+    }
+}
