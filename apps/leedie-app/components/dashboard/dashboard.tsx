@@ -1,9 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import {
-    ArrowDownRight,
     ArrowUpRight,
-    ArrowUp,
     ArrowDown,
     Plus,
     MoreHorizontal,
@@ -15,6 +14,13 @@ import {
     CheckCircle2,
     CircleAlert,
     ArrowRight,
+    Download,
+    BarChart3,
+    CreditCard,
+    ClipboardList,
+    Inbox,
+    UserRound,
+    ChevronDown,
 } from "lucide-react";
 
 import {
@@ -26,6 +32,17 @@ import {
     CartesianGrid,
     Tooltip,
 } from "recharts";
+
+import {
+    DataTable,
+    MetricCard,
+} from "@/components/ui";
+
+interface DashboardProps {
+    onNavigate: (page: string) => void;
+}
+
+type DashboardMenu = "revenue" | "sales" | "activity" | null;
 
 const revenueData = [
     { day: "Mon", revenue: 1200 },
@@ -96,55 +113,131 @@ const activities = [
     },
 ];
 
-function MetricCard({
-    label,
-    value,
-    change,
-    icon: Icon,
-    tone,
-}: {
-    label: string;
-    value: string;
-    change: string;
-    icon: React.ElementType;
-    tone: string;
-}) {
-    return (
-        <div className="metric-card">
-            <div className="metric-card-top">
-                <span>{label}</span>
-                <div className={`metric-icon ${tone}`}>
-                    <Icon size={19} />
-                </div>
-            </div>
+function getStatusClass(status: string) {
+    if (status === "Paid") {
+        return "status-paid";
+    }
 
-            <div className="metric-value">{value}</div>
+    if (status === "Awaiting payment") {
+        return "status-pending";
+    }
 
-            <div className="metric-footer">
-                <span className="metric-positive">
-                    <ArrowUpRight size={15} />
-                    {change}
-                </span>
-                <span>vs. last week</span>
-            </div>
-        </div>
-    );
+    return "status-review";
 }
 
-export default function Dashboard() {
+export default function Dashboard({ onNavigate }: DashboardProps) {
+    const [currentDate, setCurrentDate] = useState("");
+    const [openMenu, setOpenMenu] = useState<DashboardMenu>(null);
+    const [periodMenuOpen, setPeriodMenuOpen] = useState(false);
+    const [selectedPeriod, setSelectedPeriod] = useState("This week");
+    const [selectedOrder, setSelectedOrder] = useState<string | null>(null);
+
+    useEffect(() => {
+        setCurrentDate(
+            new Intl.DateTimeFormat("en-ZA", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+            }).format(new Date()).toUpperCase()
+        );
+    }, []);
+
+    useEffect(() => {
+        const handleClickOutside = (event: PointerEvent) => {
+            if (!(event.target instanceof Element)) {
+                return;
+            }
+
+            if (
+                !event.target.closest(".dashboard-menu-wrapper")
+            ) {
+                setOpenMenu(null);
+                setPeriodMenuOpen(false);
+            }
+        };
+
+        document.addEventListener(
+            "pointerdown",
+            handleClickOutside
+        );
+
+        return () => {
+            document.removeEventListener(
+                "pointerdown",
+                handleClickOutside
+            );
+        };
+    }, []);
+
+    const navigate = (page: string) => {
+        setOpenMenu(null);
+        setPeriodMenuOpen(false);
+        onNavigate(page);
+    };
+
+    const exportRevenueCsv = () => {
+        const rows = [
+            ["Day", "Revenue"],
+            ...revenueData.map((item) => [
+                item.day,
+                item.revenue.toString(),
+            ]),
+        ];
+
+        const csv = rows
+            .map((row) =>
+                row
+                    .map((value) => `"${value.replace(/"/g, '""')}"`)
+                    .join(",")
+            )
+            .join("\n");
+
+        const blob = new Blob([csv], {
+            type: "text/csv;charset=utf-8;",
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "leedie-revenue-this-week.csv";
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        URL.revokeObjectURL(url);
+        setOpenMenu(null);
+    };
+
+    const toggleMenu = (menu: Exclude<DashboardMenu, null>) => {
+        setPeriodMenuOpen(false);
+        setOpenMenu((current) => current === menu ? null : menu);
+    };
+
+    const togglePeriodMenu = () => {
+        setOpenMenu(null);
+        setPeriodMenuOpen((current) => !current);
+    };
+
     return (
         <div className="dashboard">
             <div className="dashboard-heading">
                 <div>
-                    <div className="eyebrow">MONDAY, 16 NOVEMBER 2026</div>
-                    <h1>Good evening, Daniel <span>✦</span></h1>
-                    <p>Here's what's happening with your business today.</p>
-                </div>
+                    <div className="eyebrow">
+                        {currentDate || "YOUR BUSINESS OVERVIEW"}
+                    </div>
 
-                <button className="primary-button">
-                    <Plus size={18} />
-                    Create sale
-                </button>
+                    <h1>
+                        Good to see you, Daniel <span>✦</span>
+                    </h1>
+
+                    <p>
+                        Here&apos;s what&apos;s happening with your business
+                        today.
+                    </p>
+                </div>
             </div>
 
             <div className="welcome-banner">
@@ -153,7 +246,9 @@ export default function Dashboard() {
                         <span className="welcome-sparkle">✦</span>
                         YOUR BUSINESS AT A GLANCE
                     </div>
-                    <h2>You're turning conversations into customers.</h2>
+
+                    <h2>You&apos;re turning conversations into customers.</h2>
+
                     <p>
                         Keep the momentum going. Every conversation is
                         an opportunity.
@@ -173,40 +268,79 @@ export default function Dashboard() {
                     <p>A snapshot of your business activity.</p>
                 </div>
 
-                <button className="date-filter">
-                    This week
-                    <ArrowDown size={15} />
-                </button>
+                <div className="dashboard-menu-wrapper">
+                    <button
+                        className="date-filter"
+                        type="button"
+                        aria-expanded={periodMenuOpen}
+                        onClick={togglePeriodMenu}
+                    >
+                        {selectedPeriod}
+                        <ChevronDown size={15} />
+                    </button>
+
+                    {periodMenuOpen && (
+                        <div className="dashboard-dropdown dashboard-period-dropdown">
+                            <span className="dashboard-dropdown-label">
+                                REPORTING PERIOD
+                            </span>
+
+                            <button
+                                type="button"
+                                className="dashboard-dropdown-item selected"
+                                onClick={() => {
+                                    setSelectedPeriod("This week");
+                                    setPeriodMenuOpen(false);
+                                }}
+                            >
+                                <span>This week</span>
+                                <CheckCircle2 size={15} />
+                            </button>
+
+                            <button
+                                type="button"
+                                className="dashboard-dropdown-item"
+                                onClick={() => navigate("Analytics")}
+                            >
+                                <span>View other periods</span>
+                                <ArrowUpRight size={15} />
+                            </button>
+                        </div>
+                    )}
+                </div>
             </div>
 
             <div className="metrics-grid">
                 <MetricCard
                     label="Total revenue"
                     value="R18,450"
-                    change="12.8%"
-                    icon={Wallet}
-                    tone="metric-orange"
+                    supportingText="↗ 12.8% vs. last week"
+                    icon={<Wallet size={19} />}
+                    variant="orange"
                 />
+
                 <MetricCard
                     label="Total orders"
                     value="42"
-                    change="8.2%"
-                    icon={ShoppingBag}
-                    tone="metric-purple"
+                    supportingText="↗ 8.2% vs. last week"
+                    icon={<ShoppingBag size={19} />}
+                    variant="purple"
                 />
+
                 <MetricCard
                     label="Conversations"
                     value="126"
-                    change="18.4%"
-                    icon={MessageCircle}
-                    tone="metric-coral"
+                    supportingText="↗ 18.4% vs. last week"
+                    icon={<MessageCircle size={19} />}
+                    variant="blue"
                 />
+
                 <MetricCard
                     label="Customers"
                     value="84"
-                    change="6.5%"
-                    icon={Users}
-                    tone="metric-green"
+                    supportingText="↗ 6.5% vs. last week"
+                    icon={<Users size={19} />}
+                    variant="green"
                 />
             </div>
 
@@ -217,9 +351,40 @@ export default function Dashboard() {
                             <h3>Revenue overview</h3>
                             <p>Your sales performance over time.</p>
                         </div>
-                        <button className="icon-button">
-                            <MoreHorizontal size={20} />
-                        </button>
+
+                        <div className="dashboard-menu-wrapper">
+                            <button
+                                className="icon-button"
+                                type="button"
+                                aria-label="Revenue overview options"
+                                aria-expanded={openMenu === "revenue"}
+                                onClick={() => toggleMenu("revenue")}
+                            >
+                                <MoreHorizontal size={20} />
+                            </button>
+
+                            {openMenu === "revenue" && (
+                                <div className="dashboard-dropdown">
+                                    <button
+                                        type="button"
+                                        className="dashboard-dropdown-item"
+                                        onClick={() => navigate("Analytics")}
+                                    >
+                                        <BarChart3 size={15} />
+                                        <span>View analytics</span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="dashboard-dropdown-item"
+                                        onClick={exportRevenueCsv}
+                                    >
+                                        <Download size={15} />
+                                        <span>Export revenue CSV</span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     <div className="revenue-summary">
@@ -320,7 +485,7 @@ export default function Dashboard() {
                             <span className="chart-legend-dot" />
                             Revenue
                         </span>
-                        <span>Last 7 days</span>
+                        <span>{selectedPeriod}</span>
                     </div>
                 </section>
 
@@ -330,51 +495,113 @@ export default function Dashboard() {
                             <h3>Sales overview</h3>
                             <p>Where things stand right now.</p>
                         </div>
-                        <button className="icon-button">
-                            <MoreHorizontal size={20} />
-                        </button>
+
+                        <div className="dashboard-menu-wrapper">
+                            <button
+                                className="icon-button"
+                                type="button"
+                                aria-label="Sales overview options"
+                                aria-expanded={openMenu === "sales"}
+                                onClick={() => toggleMenu("sales")}
+                            >
+                                <MoreHorizontal size={20} />
+                            </button>
+
+                            {openMenu === "sales" && (
+                                <div className="dashboard-dropdown">
+                                    <button
+                                        type="button"
+                                        className="dashboard-dropdown-item"
+                                        onClick={() => navigate("Sales")}
+                                    >
+                                        <ShoppingBag size={15} />
+                                        <span>View sales</span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="dashboard-dropdown-item"
+                                        onClick={() => navigate("Payments")}
+                                    >
+                                        <CreditCard size={15} />
+                                        <span>Review payments</span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="dashboard-dropdown-item"
+                                        onClick={() => navigate("Orders")}
+                                    >
+                                        <ClipboardList size={15} />
+                                        <span>View orders</span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
                     </div>
 
-                    <div className="overview-item">
+                    <button
+                        type="button"
+                        className="overview-item"
+                        onClick={() => navigate("Sales")}
+                    >
                         <div className="overview-icon overview-orange">
                             <Clock3 size={18} />
                         </div>
+
                         <div className="overview-info">
                             <strong>12</strong>
                             <span>Awaiting payment</span>
                         </div>
+
                         <span className="overview-indicator warning">
                             <CircleAlert size={15} />
                         </span>
-                    </div>
+                    </button>
 
-                    <div className="overview-item">
+                    <button
+                        type="button"
+                        className="overview-item"
+                        onClick={() => navigate("Payments")}
+                    >
                         <div className="overview-icon overview-purple">
                             <Wallet size={18} />
                         </div>
+
                         <div className="overview-info">
                             <strong>4</strong>
                             <span>Payment reviews</span>
                         </div>
+
                         <span className="overview-indicator warning">
                             <CircleAlert size={15} />
                         </span>
-                    </div>
+                    </button>
 
-                    <div className="overview-item">
+                    <button
+                        type="button"
+                        className="overview-item"
+                        onClick={() => navigate("Orders")}
+                    >
                         <div className="overview-icon overview-green">
                             <CheckCircle2 size={18} />
                         </div>
+
                         <div className="overview-info">
                             <strong>26</strong>
                             <span>Completed orders</span>
                         </div>
+
                         <span className="overview-indicator success">
                             <ArrowUpRight size={16} />
                         </span>
-                    </div>
+                    </button>
 
-                    <button className="text-link">
+                    <button
+                        type="button"
+                        className="text-link"
+                        onClick={() => navigate("Sales")}
+                    >
                         View all sales
                         <ArrowRight size={15} />
                     </button>
@@ -389,59 +616,99 @@ export default function Dashboard() {
                             <p>Keep track of your latest transactions.</p>
                         </div>
 
-                        <button className="text-link">
+                        <button
+                            type="button"
+                            className="text-link"
+                            onClick={() => navigate("Sales")}
+                        >
                             View all
                             <ArrowRight size={15} />
                         </button>
                     </div>
 
-                    <div className="orders-table-wrapper">
-                        <table className="orders-table">
-                            <thead>
-                                <tr>
-                                    <th>Customer</th>
-                                    <th>Product</th>
-                                    <th>Amount</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
+                    <DataTable
+                        className="dashboard-recent-sales-table"
+                        wrapperClassName="dashboard-recent-sales-wrapper"
+                    >
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Product</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
 
-                            <tbody>
-                                {orders.map((order) => (
-                                    <tr key={order.initials}>
-                                        <td>
+                        <tbody>
+                            {orders.map((order) => {
+                                const isSelected =
+                                    selectedOrder === order.initials;
+
+                                return (
+                                    <tr
+                                        key={order.initials}
+                                        tabIndex={0}
+                                        aria-selected={isSelected}
+                                        data-selected={isSelected}
+                                        data-clickable="true"
+                                        onClick={() =>
+                                            setSelectedOrder(
+                                                isSelected
+                                                    ? null
+                                                    : order.initials
+                                            )
+                                        }
+                                        onKeyDown={(event) => {
+                                            if (
+                                                event.key === "Enter" ||
+                                                event.key === " "
+                                            ) {
+                                                event.preventDefault();
+                                                setSelectedOrder(
+                                                    isSelected
+                                                        ? null
+                                                        : order.initials
+                                                );
+                                            }
+                                        }}
+                                    >
+                                        <td data-label="Customer">
                                             <div className="customer-cell">
                                                 <div
                                                     className={`customer-avatar ${order.color}`}
                                                 >
                                                     {order.initials}
                                                 </div>
+
                                                 <strong>{order.name}</strong>
                                             </div>
                                         </td>
-                                        <td>{order.product}</td>
-                                        <td className="amount-cell">
+
+                                        <td data-label="Product">
+                                            {order.product}
+                                        </td>
+
+                                        <td
+                                            data-label="Amount"
+                                            className="amount-cell"
+                                        >
                                             {order.amount}
                                         </td>
-                                        <td>
+
+                                        <td data-label="Status">
                                             <span
-                                                className={`status-pill ${
-                                                    order.status === "Paid"
-                                                        ? "status-paid"
-                                                        : order.status ===
-                                                            "Awaiting payment"
-                                                          ? "status-pending"
-                                                          : "status-review"
-                                                }`}
+                                                className={`status-pill ${getStatusClass(
+                                                    order.status
+                                                )}`}
                                             >
                                                 {order.status}
                                             </span>
                                         </td>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                                );
+                            })}
+                        </tbody>
+                    </DataTable>
                 </section>
 
                 <section className="panel activity-panel">
@@ -450,9 +717,49 @@ export default function Dashboard() {
                             <h3>Recent activity</h3>
                             <p>The latest happenings.</p>
                         </div>
-                        <button className="icon-button">
-                            <MoreHorizontal size={20} />
-                        </button>
+
+                        <div className="dashboard-menu-wrapper">
+                            <button
+                                className="icon-button"
+                                type="button"
+                                aria-label="Recent activity options"
+                                aria-expanded={openMenu === "activity"}
+                                onClick={() => toggleMenu("activity")}
+                            >
+                                <MoreHorizontal size={20} />
+                            </button>
+
+                            {openMenu === "activity" && (
+                                <div className="dashboard-dropdown">
+                                    <button
+                                        type="button"
+                                        className="dashboard-dropdown-item"
+                                        onClick={() => navigate("Inbox")}
+                                    >
+                                        <Inbox size={15} />
+                                        <span>Open inbox</span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="dashboard-dropdown-item"
+                                        onClick={() => navigate("Customers")}
+                                    >
+                                        <UserRound size={15} />
+                                        <span>View customers</span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="dashboard-dropdown-item"
+                                        onClick={() => navigate("Sales")}
+                                    >
+                                        <ShoppingBag size={15} />
+                                        <span>View sales</span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     <div className="activity-list">
@@ -481,13 +788,6 @@ export default function Dashboard() {
                     </div>
                 </section>
             </div>
-
-            <footer className="dashboard-footer">
-                <span>Made for businesses going places.</span>
-                <span>
-                    <span className="footer-plus">+</span> leedie
-                </span>
-            </footer>
         </div>
     );
 }
