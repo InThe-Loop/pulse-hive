@@ -1,26 +1,28 @@
 # PulseHive
 
-PulseHive is a multi-tenant commerce and operations platform. The repository currently contains a customer storefront, a business admin portal, an Expo mobile prototype, and backend services for API routing, authentication, orders, persistence, and payment events.
+PulseHive is a multi-application commerce and operations monorepo. The repository combines the PulseHive storefront/admin/backend stack with the Leedie marketing site and interactive commerce workspace.
 
-This root README is the main project overview. The detailed, code-based documentation is in [`docs/`](docs/architecture.md).
+This root README is the project overview. Detailed code-based documentation is in [`docs/`](docs/architecture.md).
 
 ## Repository map
 
 | Path | Responsibility |
 | --- | --- |
-| [`apps/pulsehive-glowavee/`](docs/apps.md) | Next.js customer storefront, product catalogue, checkout and Ozow integration |
-| [`apps/pulsehive-admin/`](docs/apps.md) | Next.js tenant administration, dashboard, orders, payments and reconciliation |
-| [`apps/mobi/`](docs/apps.md) | Expo / React Native mobile demonstration app |
+| [`apps/leedie-app/`](docs/apps.md) | Next.js Leedie commerce workspace UI |
+| [`apps/leedie-site/`](docs/apps.md) | Next.js Leedie public marketing and legal site |
+| [`apps/pulsehive-glowavee/`](docs/apps.md) | PulseHive Next.js storefront, catalogue and checkout routes |
+| [`apps/pulsehive-admin/`](docs/apps.md) | PulseHive Next.js tenant administration portal |
+| [`packages/`](docs/apps.md) | Shared Leedie support chat and avatar components |
 | [`services/api/`](docs/services.md) | HTTP gateway, JWT validation and tenant-scoped routing |
 | [`services/auth/`](docs/services.md) | Business-user authentication, invitations, email verification and customer OTP |
 | [`services/orders/`](docs/services.md) | Order and payment queries, checkout persistence and fulfilment lifecycle |
 | [`services/db/`](docs/data-model.md) | PostgreSQL/Prisma persistence, tenant access, identity, customer and product APIs |
 | [`services/events/`](docs/services.md) | RabbitMQ event publisher |
-| [`docker-compose.yml`](docs/docker.md) | Local development stack for infrastructure, services and web apps |
+| [`docker-compose.yml`](docs/docker.md) | Local development stack for infrastructure, backend services and selected web apps |
 
 ## Quick start
 
-Requirements: Docker with Docker Compose, and a root `.env` file based on [`.env.example`](.env.example). Replace placeholder secrets before using any non-local environment.
+Requirements: Docker with Docker Compose and a root `.env` based on [`.env.example`](.env.example).
 
 ```bash
 cp .env.example .env
@@ -31,8 +33,9 @@ The Compose stack publishes:
 
 | Component | Local address |
 | --- | --- |
-| Storefront | http://localhost:3000 |
+| PulseHive storefront | http://localhost:3000 |
 | Admin portal | http://localhost:3001 |
+| Leedie commerce workspace | http://localhost:3002 |
 | API gateway | http://localhost:4000 |
 | Auth service | http://localhost:4001 |
 | Orders service | http://localhost:4002 |
@@ -41,12 +44,22 @@ The Compose stack publishes:
 | PostgreSQL | `localhost:5432` |
 | RabbitMQ AMQP / management | `localhost:5672` / http://localhost:15672 |
 
-Compose starts the web applications and several services in development mode. Source watch is enabled separately with `docker compose up --build --watch`. The stack does not include the mobile app. See [Docker and local orchestration](docs/docker.md) for startup behavior, environment variables, ports, volumes and the individual Dockerfiles.
+Compose starts the PulseHive web apps, the Leedie commerce app, backend services, PostgreSQL and RabbitMQ. It does not currently include `leedie-site`. Source watch is available with `docker compose up --build --watch`. See [Docker and local orchestration](docs/docker.md).
+
+Run a component directly with pnpm:
+
+```bash
+pnpm install
+pnpm --filter leedie-site dev
+pnpm --filter leedie-app dev
+```
+
+The root package is a pnpm workspace for app/package scripts. Backend and legacy app dependencies are also managed by their own lockfiles where applicable.
 
 ## Documentation
 
 - [Architecture and request/event flows](docs/architecture.md)
-- [Applications: storefront, admin and mobile](docs/apps.md)
+- [Applications: storefront, admin and commerce workspace](docs/apps.md)
 - [Backend services and HTTP routes](docs/services.md)
 - [Data model, access control and migrations](docs/data-model.md)
 - [Docker, Compose and container builds](docs/docker.md)
@@ -54,11 +67,12 @@ Compose starts the web applications and several services in development mode. So
 - [Implemented behavior and known gaps](docs/implementation.md)
 - [Roadmap](docs/roadmap.md)
 
-## Current integration notes
+## Current implementation state
 
-- PostgreSQL/Prisma is the persistence layer; `services/db/prisma/schema.prisma` is the canonical schema.
-- Ozow notification callbacks are verified by the storefront server route and forwarded through RabbitMQ events to the Orders consumer.
-- The legacy Expo app is a demo and its API expectations do not fully match the current gateway/service contracts.
-- The Compose file does not currently pass Ozow credentials into the storefront container. Configure the integration explicitly before expecting checkout payments to work in Compose.
-- Capitec integration, a production mobile release, and other not-yet-built work are not described as implemented features.
+- The Leedie app currently uses browser-local frontend state for authentication, workspaces and page data while backend persistence and API integration are being completed.
+- The Leedie app is not connected to the NestJS APIs or PostgreSQL, and WhatsApp, payment, team, billing and channel integrations are not implemented.
+- The Leedie site provides marketing pages and legal content, plus a client-side support assistant.
+- The PulseHive backend uses PostgreSQL/Prisma and RabbitMQ for tenant, identity, catalogue, order and payment-event flows.
+- Ozow integration exists in the storefront and event path, but Compose does not pass Ozow credentials into the storefront container.
+- Capitec integration and unified CI/release automation are not established by the repository.
 

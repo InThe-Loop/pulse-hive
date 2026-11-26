@@ -1,54 +1,56 @@
 # Implementation status
 
-This is a snapshot of behavior found in the repository. It distinguishes working application/service code from prototype or future work; it is not a release-readiness certification.
+Last reviewed against the repository: 2026-11-26.
 
-## Applications
+This snapshot distinguishes implemented code from launch integrations that are still in progress.
 
-### Storefront (`apps/pulsehive-glowavee`)
+## Implemented
 
-- Product storefront pages and tenant-selected catalogue requests.
-- Product/category filtering support through the DB service API.
-- Cart and checkout UI with customer/shipping details, idempotency key and server-side Ozow payment initiation.
-- Ozow notification route validates request fields and notification hash before publishing a domain event.
-- Customer account pages and customer OTP/profile integration with Auth.
-- Informational, policy, account, cart, order and checkout pages.
+### Leedie applications
 
-Ozow functionality requires credentials and URL configuration. The root Compose `web` service currently does not pass the Ozow environment variables to its container.
+- Next.js 16/React 19 Leedie marketing site with home, privacy and terms pages.
+- Next.js 16/React 19 Leedie commerce workspace with Dashboard, Inbox, Sales, Payments, Orders, Customers, Products, Analytics, Settings and Help.
+- Frontend login/register/verification/onboarding/workspace flows.
+- Reusable support-chat widget with predefined assistance.
+- Reusable SVG avatar picker and avatar component.
+- Responsive workspace shell, navigation, drawers, filters and local interactions.
+- Compose service publishing the Leedie app on port 3002.
 
-### Admin (`apps/pulsehive-admin`)
+### PulseHive applications
 
-- Business-user auth, onboarding, email verification/invitation routes and workspace selection UI.
-- Order-derived dashboard metrics, analytics and recent activity.
-- Tenant-scoped order, payment and reconciliation screens.
-- Profile, team, notifications, billing, support and public information routes.
-- API client attaches saved bearer token and selected tenant context to applicable requests.
+- Next.js storefront with product catalogue, cart, checkout, account and policy routes.
+- Server-side storefront routes for tenant products and Ozow initiation/notification.
+- Next.js admin portal with auth, dashboard, orders, payments, reconciliation and account areas.
+- Shared browser API helper with bearer token and tenant context behavior.
 
-Backend-backed features depend on the corresponding gateway routes, tenant membership and configured email provider.
+### PulseHive backend
 
-### Mobile (`apps/mobi`)
+- NestJS API gateway with JWT validation and tenant authorization.
+- NestJS Auth for business identity, memberships, invitations, email verification and customer OTP.
+- NestJS Orders for tenant order/payment queries, pending checkout creation and fulfilment.
+- NestJS DB for Prisma/PostgreSQL persistence and access control.
+- NestJS Events for RabbitMQ publisher-confirmed domain events.
+- Prisma migrations for identity, tenants, catalogue, checkout, fulfilment and customer data.
+- RabbitMQ payment event consumption and order/payment state updates.
 
-- Expo demo entry screen and tab navigation for dashboard, orders, payments and reconciliation.
-- API helper functions exist, but the login screen is demo-only and API calls are not fully aligned with current server authorization and payment endpoints.
-- Not included in the root Compose stack.
+## Partially integrated or in progress
 
-## Services and infrastructure
+- Leedie authentication and workspace records currently exist only in `localStorage`; persistent identity, workspace and database integration remains.
+- Leedie page data is currently held in component/browser state and is not yet shared or durable across users.
+- WhatsApp channel connectivity, messaging inbox integration and real support handoff remain to be implemented.
+- Leedie team, channel, notification and billing controls are frontend implementations awaiting backend workflows.
+- The PulseHive storefront/admin are still dependent on service availability and configuration.
+- Ozow checkout requires credentials and callback configuration; Compose does not pass those variables to the storefront.
+- Auth's customer SMS provider logs OTPs in development and fails in production until a real provider is configured.
 
-- **API:** Nest/Fastify reverse proxy with bearer JWT verification, internal identity header handling, tenant authorization for key list/update operations, and mapped Auth/Orders/DB service paths.
-- **Auth:** Business-user credentials/JWT, profile, membership, invitations, email verification, and separate customer OTP/JWT/profile flows.
-- **Orders:** Tenant-aware order/payment queries; pending Ozow checkout creation with server-verified catalogue prices, transaction/idempotency validation, and fulfilment history/state transitions.
-- **DB:** Prisma-backed tenant, user, membership, invitation, customer, catalogue and access-control operations.
-- **Events:** RabbitMQ durable topic publishing with publisher confirmation and connection recovery.
-- **Payment event path:** verified Ozow notification → Events service → RabbitMQ → Orders consumer, for completed and non-completed status updates.
-- **Compose:** local PostgreSQL, RabbitMQ, services and two web apps; only PostgreSQL and RabbitMQ have persistent named volumes.
+## Not established
 
-The customer SMS provider is not production-ready: in development it logs the OTP, and in production it throws until an SMS provider is configured.
+- A working Leedie API/data integration.
+- WhatsApp Business or other production messaging APIs.
+- Production payment and subscription billing for Leedie.
+- Bank/transaction matching and a separate Payments service.
+- Capitec OAuth, webhooks or reconciliation integration.
+- A unified test suite or root test command.
+- CI/CD, deployment manifests, secret management, TLS, observability or backup procedures.
 
-## Not implemented or not established by this repository
-
-- A dedicated Payments service, payment matching/write API, or full bank transaction feed. The `/payments` gateway prefix currently maps to the Orders service's payment listing endpoint.
-- Capitec Business OAuth, webhooks, balance synchronization or bank transaction matching.
-- A production-ready mobile authentication/data flow, offline synchronization, or app-store release.
-- Production deployment manifests, release automation, a root test command or a unified CI test matrix.
-- Production operational configuration such as secret management, TLS termination, backup/restore procedures, monitoring and deployment-specific hardening.
-
-See [Applications](apps.md), [Backend services](services.md) and [Docker](docker.md) for implementation boundaries and configuration.
+See [Roadmap](roadmap.md) for planned work and [Applications](apps.md) for the user-facing boundaries.

@@ -1,26 +1,34 @@
 # Roadmap
 
-This roadmap is an implementation-oriented set of gaps, not a promise or release schedule. Existing functionality is summarized in [Implementation status](implementation.md).
+This is a priority-oriented implementation list, not a schedule or a promise. Items should be confirmed against product requirements before work begins.
 
-## Near-term integration work
+## Leedie product integration
 
-- Pass Ozow credentials and externally reachable callback/return URLs into the storefront container through an appropriate local/deployment secret mechanism.
-- Exercise the storefront → Orders → Ozow → notification → Events → RabbitMQ → Orders flow end-to-end, including retries, duplicate notifications and non-success payment states.
-- Reconcile the mobile prototype's auth, tenant-context and payment requests with the current API contracts before treating it as a connected client.
-- Define and document the intended public route/auth model for customer endpoints currently accessed directly on Auth.
+- Replace browser-local frontend authentication/workspaces with the PulseHive Auth/API contracts or an explicit Leedie identity service.
+- Add persistent APIs and database models for workspaces, team members, products, customers, conversations, sales, orders and payments.
+- Implement real workspace switching and authorization in the Leedie app.
+- Connect the Dashboard, Inbox, Sales, Payments, Orders, Customers, Products and Analytics screens to durable data.
+- Implement WhatsApp/Meta channel connection and message synchronization.
+- Add real invitation, role, notification and billing workflows instead of UI-only controls.
+- Move support chat from predefined replies to an operator/helpdesk or approved AI integration.
+- Decide whether `leedie-site` should be deployed with or integrated into the commerce app, and add it to Compose only if a local deployment target is chosen.
 
-## Product and operations
+## PulseHive commerce
 
-- Complete end-to-end order/payment operational workflows where required; the current Orders payment API is read-focused and there is no separate payment-matching service.
-- Decide which admin areas (team management, notifications, billing and exports) need persistent backend workflows and complete them accordingly.
-- Add mobile production authentication, robust API error handling, offline behavior and release packaging if the mobile client remains in scope.
-- Implement Capitec integration only if it remains a product requirement; it is not part of the current code.
+- Add Ozow secrets and externally reachable callback/return values to the Compose/deployment environment.
+- Exercise the complete checkout and duplicate/retry notification flow end-to-end.
+- Complete production customer authentication and SMS delivery.
+- Decide whether `/payments` remains Orders-owned or becomes a dedicated Payments service.
+- Implement bank transaction ingestion/matching only if Capitec or a similar provider remains in scope.
+- Complete durable workflows for team, notification and billing areas in the admin portal.
 
 ## Reliability and delivery
 
-- Establish automated unit, integration and end-to-end checks for the core storefront, auth, tenant authorization, order, fulfilment and payment event flows.
-- Add CI workflows and documented release/deployment environments.
-- Define production secret handling, TLS, allowed origins, data backups/restoration, migrations, observability and service health/readiness requirements.
-- Revisit dependency/version consistency and the Nest package test scripts when defining a supported build matrix.
-
-Prioritize work from verified product requirements; avoid relying on the older aspirational checklist in previous documentation.
+- Add unit and integration tests for auth, tenant authorization, checkout, fulfilment and event handling.
+- Add end-to-end tests for storefront, admin and Leedie flows.
+- Establish a root test/build command and CI matrix.
+- Add lint/typecheck/build commands for the Leedie workspace and shared packages.
+- Define production environment variables, secret rotation, TLS, origin restrictions and health/readiness behavior.
+- Document migrations, backup/restore, RabbitMQ recovery and database maintenance.
+- Add deployment manifests and release automation.
+- Reconcile dependency versions and remove stale containers/manifests as the repository evolves.

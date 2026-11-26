@@ -2,45 +2,61 @@
 
 ## Prerequisites
 
-- Docker Desktop or Docker Engine with Docker Compose for the full local stack
-- Node.js and pnpm for the web apps and Nest services
-- Node.js/npm and Expo tooling for `apps/mobi`
+- Docker Desktop or Docker Engine with Docker Compose
+- Node.js and pnpm
+- pnpm 11 recommended for the workspace root
 
-There is no root `package.json` or shared workspace. Install dependencies and run scripts from the package directory you are changing.
+The repository is a pnpm workspace, but service packages also retain their own lockfiles and scripts.
 
-## Run the Compose stack
-
-Copy `.env.example` to `.env`, replace the local placeholders as needed, then start the services:
+## Start the Compose stack
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-For live source synchronization, use `docker compose up --build --watch`. Service ports and Compose limitations are documented in [Docker and orchestration](docker.md).
+Local published ports:
 
-## Run a component directly
+| Component | Address |
+| --- | --- |
+| PulseHive storefront | http://localhost:3000 |
+| PulseHive admin | http://localhost:3001 |
+| Leedie commerce workspace | http://localhost:3002 |
+| Gateway/Auth/Orders/DB/Events | http://localhost:4000 / 4001 / 4002 / 4003 / 5000 |
+| PostgreSQL | localhost:5432 |
+| RabbitMQ management | http://localhost:15672 |
 
-From the relevant app/service folder:
+For source watch:
+
+```bash
+docker compose up --build --watch
+```
+
+## Run the Leedie applications directly
 
 ```bash
 pnpm install
-pnpm run start:dev
+pnpm --filter leedie-site dev
+pnpm --filter leedie-app dev
 ```
 
-For the Next.js apps, use `pnpm dev`; production checks can use `pnpm build`. The mobile app uses npm and Expo:
+The Leedie app uses no backend configuration in its current implementation.
+
+## Run PulseHive components directly
+
+Run from the package directory:
 
 ```bash
-cd apps/mobi
-npm install
-npm start
+cd services/api
+pnpm install
+pnpm start:dev
 ```
 
-Set service URLs to the actual addresses reachable from that process. A host process normally uses `localhost`; a container uses Compose service names. Avoid sending internal service keys to frontend/browser code.
+Use `pnpm build` for Nest applications and `pnpm dev`/`pnpm build` for Next.js applications. Browser processes use published host URLs such as `http://localhost:4000`; container processes use Compose service names.
 
 ## Database workflow
 
-The canonical Prisma schema and migrations live under `services/db`:
+The canonical Prisma schema is `services/db/prisma/schema.prisma`.
 
 ```bash
 cd services/db
@@ -49,20 +65,32 @@ pnpm prisma:generate
 pnpm prisma:migrate:dev
 ```
 
-The DB package also provides `pnpm prisma:migrate` for applying checked-in migrations, `pnpm prisma:studio`, `pnpm prisma:seed`, and `pnpm products:import:glowavee`. Review seed/import scripts and target database before running them.
+Available scripts include `prisma:migrate`, `prisma:studio`, `prisma:seed`, and `products:import:glowavee`.
 
-Compose runs the DB service's migration deploy command on startup. PostgreSQL's `postgres_data` volume persists across ordinary `docker compose down` operations. Migration and model details are in [Data model and authorization](data-model.md).
+Compose deploys migrations in the DB container's startup script. PostgreSQL data persists in the `postgres_data` volume unless the volume is removed.
 
-## Tests and checks
+## Validation status
 
-Use scripts declared by the component's own `package.json`. Current web/admin scripts include build and lint; Nest services declare build/start scripts. The repository has selected service test folders, but it does not define a root test command or a unified CI test matrix.
+- No root test command exists.
+- No unified CI test matrix is checked in.
+- `package.json` files provide builds and app lint scripts.
+- Nest package build scripts are the primary source-level validation for backend changes.
+- Documentation-only changes should at minimum pass `git diff --check` and Markdown link review.
 
-For documentation-only changes, check Markdown links and run `git diff --check`. For code changes, build/test the affected package and any dependent service/application integration.
+Run the smallest relevant command for a change:
+
+```bash
+pnpm --filter leedie-app build
+pnpm --filter leedie-site build
+docker compose config
+```
+
+For backend changes, run `pnpm build` in the affected service and build any dependent application or container.
 
 ## Troubleshooting
 
-- **Missing Compose values:** Compose reads `.env`, not `.env.example`; create the `.env` copy first.
-- **Database connection failures:** Inside a container, `DATABASE_URL` should use hostname `postgres`, and its credentials/database must match the Postgres environment.
-- **Browser-to-container API failures:** Browser code runs outside the Compose network; it should use published host addresses such as `http://localhost:4000`, while server-side container calls use Compose names.
-- **Ozow checkout is not configured in Compose:** The current Compose `web` service does not pass Ozow credentials; see [Docker and orchestration](docker.md).
-- **Mobile API errors:** The app remains a demo whose auth and payment calls do not match all current service routes; see [Applications](apps.md).
+- Recreate `.env` from `.env.example`; Compose does not read `.env.example` directly.
+- Inside containers use service names (`postgres`, `db`, `rabbitmq`) rather than `localhost`.
+- Ozow variables are present in `.env.example` but are not passed to the Compose storefront.
+- The Leedie app uses browser-local frontend state and currently has no service health dependency.
+- Replace placeholder secrets before any non-local use.

@@ -1,58 +1,59 @@
 # Architecture
 
-PulseHive is a multi-application, service-oriented repository. The system combines a customer storefront and an administrative portal with separately deployed NestJS services, PostgreSQL, and RabbitMQ.
+PulseHive is a mixed monorepo. It contains the established PulseHive commerce stack and the growing Leedie Next.js applications.
 
-## Components
+## Component groups
 
-| Component | Role | Local port |
-| --- | --- | ---: |
-| `apps/pulsehive-glowavee` | Customer storefront and server-side storefront API routes | 3000 |
-| `apps/pulsehive-admin` | Tenant-facing administration portal | 3001 |
-| `apps/mobi` | Expo / React Native operations demo; not part of Compose | Expo defaults |
-| `services/api` | HTTP gateway, bearer-token checks and tenant authorization | 4000 |
-| `services/auth` | Business-user and customer authentication | 4001 |
-| `services/orders` | Orders, associated payments and fulfilment | 4002 |
-| `services/db` | Internal API over PostgreSQL/Prisma data | 4003 |
-| `services/events` | Domain event publisher backed by RabbitMQ | 5000 |
-| PostgreSQL | Relational persistence | 5432 |
-| RabbitMQ | Durable topic exchange and queues | 5672; management UI 15672 |
+| Group | Components | Current status |
+| --- | --- | --- |
+| Leedie UI | `apps/leedie-app`, `apps/leedie-site`, shared packages | Implemented Next.js UI; frontend-state persistence; backend integration in progress |
+| PulseHive applications | `apps/pulsehive-glowavee`, `apps/pulsehive-admin` | Implemented frontend flows with partial backend integration |
+| PulseHive services | `services/api`, `auth`, `orders`, `db`, `events` | Separate NestJS applications |
+| Infrastructure | PostgreSQL 16, RabbitMQ | Local Compose infrastructure |
 
-`docker-compose.yml` puts these components on the `pulsehive-mesh` bridge network. Containers use Compose service names for internal addresses; browser clients use the published `localhost` ports.
+## Leedie architecture
 
-## Synchronous request paths
+`leedie-site` and `leedie-app` are independent Next.js applications under a pnpm workspace. They share `@leedie/support-chat` and `@pulsehive/avatar`.
 
-### Admin requests
+The Leedie workspace app uses React state and browser storage. It has no API client and does not currently issue HTTP requests to PulseHive services. Authentication, workspaces, profile settings, products, customers, orders, payments and analytics are frontend implementations awaiting persistent backend integration.
 
-The admin portal calls the API gateway (default browser URL `http://localhost:4000`). The gateway routes `/auth/*` to Auth, `/orders/*` to Orders, `/payments/*` to the Orders service's payments controller, and `/tenants/*`, `/users/*`, and `/products/*` to the DB service.
+The marketing site is static App Router content plus a client-side support widget. It is not included in the root Compose file.
 
-For authenticated requests, the gateway validates the bearer JWT, discards client-supplied identity/internal-service headers, and injects trusted internal headers. The gateway also asks the DB service to authorize the selected tenant for order listing, payment listing, and fulfilment updates. The verified `x-tenant-id` is forwarded only after authorization succeeds.
+## PulseHive synchronous request path
 
-Only signup, signin, email verification, and verification-email resend are public auth routes through the gateway. Other gateway requests require a valid bearer token.
+```text
+Browser
+  -> storefront/admin Next.js or API gateway
+  -> API gateway (4000)
+     -> Auth (4001)
+     -> Orders (4002)
+     -> DB (4003)
+```
 
-### Storefront requests
+The gateway validates business-user bearer JWTs, removes client-supplied identity/internal headers, and forwards trusted context. Tenant-scoped order, payment and fulfilment operations require gateway authorization through the DB service.
 
-- The storefront's `/api/products` route reads `PULSEHIVE_TENANT_CODE`, calls the DB service's tenant catalogue endpoint, and sends the internal service key.
-- The checkout server route verifies configuration and request data, resolves the tenant and catalogue products, creates the pending order/payment with Orders, then requests a payment URL from Ozow.
-- Customer profile/OTP requests are handled by Auth's customer endpoints. The storefront's customer-auth API base is configured with `NEXT_PUBLIC_CUSTOMER_AUTH_URL` (default `http://localhost:4001`).
+Storefront server routes call DB, Orders and Events directly using internal service addresses and credentials. Browser code should not receive internal service secrets.
 
-The storefront-to-service calls are server-side where they carry the internal key. Do not expose internal service credentials to browser code.
+## PulseHive payment/event path
 
-## Payment event path
+1. The storefront validates checkout data and creates a pending order/payment with Orders.
+2. The storefront requests an Ozow payment URL.
+3. Ozow sends a notification to the storefront callback route.
+4. The callback validates the notification hash and publishes a typed event to Events.
+5. Events publishes to RabbitMQ's durable `pulsehive.events` topic exchange.
+6. Orders consumes the event and updates payment/order state.
 
-1. Ozow sends a notification to the storefront's `/api/checkout/ozow/notify` route.
-2. The route validates the configured site code, required fields, amount/currency formats, test mode and Ozow SHA-512 notification hash.
-3. It resolves the tenant from the transaction reference and publishes `payment.completed` or `payment.status_updated` to the Events service.
-4. Events publishes persistent messages to RabbitMQ's durable `pulsehive.events` topic exchange and waits for publisher confirmation.
-5. Orders consumes those event types from `pulsehive.orders` and updates the related payment/order state.
+Only Ozow `Complete` status is treated as `payment.completed`; other recognized statuses use `payment.status_updated`.
 
-Only a `Complete` Ozow status becomes `payment.completed`. Other recognized statuses are published as `payment.status_updated`; they must not be interpreted as a successful payment.
+## Local network and trust boundaries
 
-## Trust boundaries
+Compose places services on the `pulsehive-mesh` bridge network. Containers use service names such as `db:4003`, while browsers use published localhost ports.
 
-- The gateway validates business-user JWTs and creates trusted user/tenant context.
-- Internal service endpoints require `INTERNAL_SERVICE_KEY`; access authorization uses the separate internal access guard.
-- Customer identities use a customer JWT path distinct from the admin/business-user JWT.
-- The database is accessed through the DB service by the gateway and other services. Orders also uses Prisma for domain writes and reads.
-- The Orders HTTP controllers are guarded by the internal service key; the gateway is the intended public entry point for admin traffic.
+- Business-user JWTs are validated at the gateway/Auth boundaries.
+- Internal endpoints use `INTERNAL_SERVICE_KEY`.
+- Tenant authorization is enforced for protected order/payment operations.
+- Customer identity is separate from business-user identity.
+- PostgreSQL is accessed through the DB service and Orders Prisma client.
+- RabbitMQ is used for payment domain events.
 
-See [Services and HTTP routes](services.md), [Data model and authorization](data-model.md), and [Docker and Compose](docker.md) for implementation details.
+See [Applications](apps.md), [Backend services](services.md), [Data model](data-model.md), and [Docker and Compose](docker.md).
