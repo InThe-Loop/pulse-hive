@@ -9,6 +9,7 @@ import { TenantsModule } from './tenants/tenants.module';
 import { IdentityModule } from './identity/identity.module';
 import { AccessModule } from './access/access.module';
 import { CustomersModule } from './customers/customers.module';
+import { WhatsAppModule } from './whatsapp/whatsapp.module';
 
 @Module({
     imports: [
@@ -34,6 +35,7 @@ import { CustomersModule } from './customers/customers.module';
         IdentityModule,
         AccessModule,
         CustomersModule,
+        WhatsAppModule,
     ],
 })
 
