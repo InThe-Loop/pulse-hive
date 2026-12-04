@@ -3,18 +3,29 @@
 import { useMemo, useState } from "react";
 import {
     ArrowUpRight,
-    CalendarDays,
+    ArrowDownUp,
     Check,
-    ChevronDown,
     ChevronRight,
     MessageCircle,
     Plus,
-    Search,
     ShoppingBag,
     UserRound,
     Users,
     X,
 } from "lucide-react";
+
+
+
+import {
+    Button,
+    DataTable,
+    EmptyState,
+    IconButton,
+    MetricCard,
+    SearchField,
+    SelectField,
+    StatusBadge,
+} from "@/components/ui";
 
 type CustomerStatus = "NEW" | "RETURNING" | "VIP" | "INACTIVE";
 
@@ -266,15 +277,12 @@ function initials(name: string) {
         .toUpperCase();
 }
 
-function customerStatusClass(status: CustomerStatus) {
-    return `customers-status customers-status-${status.toLowerCase()}`;
-}
-
 export default function Customers() {
     const [customers, setCustomers] =
         useState<Customer[]>(initialCustomers);
     const [activeFilter, setActiveFilter] = useState("ALL");
     const [search, setSearch] = useState("");
+    const [sortBy, setSortBy] = useState("recent");
     const [selectedCustomer, setSelectedCustomer] =
         useState<Customer | null>(null);
     const [createOpen, setCreateOpen] = useState(false);
@@ -304,6 +312,30 @@ export default function Customers() {
             return matchesFilter && matchesSearch;
         });
     }, [customers, activeFilter, search]);
+
+    const sortedCustomers = useMemo(() => {
+        const getActivityRank = (value: string) => {
+            if (value === "Today") return 0;
+            if (value === "Yesterday") return 1;
+            const days = Number(value.match(/\d+/)?.[0] ?? 0);
+            return days + (value.includes("month") ? 30 : 0);
+        };
+
+        return [...filteredCustomers].sort((a, b) => {
+            switch (sortBy) {
+                case "oldest":
+                    return getActivityRank(b.lastActive) - getActivityRank(a.lastActive);
+                case "spend-high":
+                    return b.totalSpend - a.totalSpend;
+                case "spend-low":
+                    return a.totalSpend - b.totalSpend;
+                case "orders-high":
+                    return b.orders - a.orders;
+                default:
+                    return getActivityRank(a.lastActive) - getActivityRank(b.lastActive);
+            }
+        });
+    }, [filteredCustomers, sortBy]);
 
     const totalSpend = customers.reduce(
         (total, customer) => total + customer.totalSpend,
@@ -436,59 +468,16 @@ export default function Customers() {
                     </p>
                 </div>
 
-                <button
-                    className="customers-primary-button"
-                    onClick={() => setCreateOpen(true)}
-                >
-                    <Plus size={18} />
+                <Button onClick={() => setCreateOpen(true)} icon={<Plus size={18} />}>
                     Add customer
-                </button>
+                </Button>
             </div>
 
             <div className="customers-metrics">
-                <div className="customers-metric-card">
-                    <div className="customers-metric-top">
-                        <span>Total customers</span>
-                        <span className="customers-metric-icon purple">
-                            <Users size={18} />
-                        </span>
-                    </div>
-                    <strong>{customers.length}</strong>
-                    <small>Customer profiles</small>
-                </div>
-
-                <div className="customers-metric-card">
-                    <div className="customers-metric-top">
-                        <span>Returning customers</span>
-                        <span className="customers-metric-icon green">
-                            <ArrowUpRight size={18} />
-                        </span>
-                    </div>
-                    <strong>{returningCount}</strong>
-                    <small>Customers with previous purchases</small>
-                </div>
-
-                <div className="customers-metric-card">
-                    <div className="customers-metric-top">
-                        <span>New customers</span>
-                        <span className="customers-metric-icon blue">
-                            <UserRound size={18} />
-                        </span>
-                    </div>
-                    <strong>{newCount}</strong>
-                    <small>Newly added profiles</small>
-                </div>
-
-                <div className="customers-metric-card">
-                    <div className="customers-metric-top">
-                        <span>Customer lifetime spend</span>
-                        <span className="customers-metric-icon orange">
-                            <ShoppingBag size={18} />
-                        </span>
-                    </div>
-                    <strong>{formatCurrency(totalSpend)}</strong>
-                    <small>{vipCount} VIP customers</small>
-                </div>
+                <MetricCard label="Total customers" value={customers.length} supportingText="Customer profiles" icon={<Users size={18} />} variant="purple" />
+                <MetricCard label="Returning customers" value={returningCount} supportingText="Customers with previous purchases" icon={<ArrowUpRight size={18} />} variant="green" />
+                <MetricCard label="New customers" value={newCount} supportingText="Newly added profiles" icon={<UserRound size={18} />} variant="blue" />
+                <MetricCard label="Customer lifetime spend" value={formatCurrency(totalSpend)} supportingText={`${vipCount} VIP customers`} icon={<ShoppingBag size={18} />} variant="orange" />
             </div>
 
             <section className="customers-list-section">
@@ -497,68 +486,67 @@ export default function Customers() {
                         <h2>Customer directory</h2>
                         <p>All your customer relationships in one place.</p>
                     </div>
-                    <div className="customers-directory-count">
-                        <Users size={16} />
-                        {customers.length} profiles
+                    <div className="customers-sort-control">
+                        <ArrowDownUp className="customers-sort-icon" size={15} aria-hidden="true" />
+                        <span className="sr-only">Sort customers</span>
+                        <SelectField
+                            value={sortBy}
+                            onChange={(event) => setSortBy(event.target.value)}
+                            aria-label="Sort customers"
+                            controlSize="small"
+                        >
+                            <option value="recent">Recently active</option>
+                            <option value="oldest">Least recently active</option>
+                            <option value="spend-high">Highest spend</option>
+                            <option value="spend-low">Lowest spend</option>
+                            <option value="orders-high">Most orders</option>
+                        </SelectField>
                     </div>
                 </div>
 
-                <div className="customers-toolbar">
-                    <div className="customers-search">
-                        <Search size={17} />
-                        <input
-                            type="search"
-                            placeholder="Search name, phone or email..."
-                            value={search}
-                            onChange={(event) =>
-                                setSearch(event.target.value)
-                            }
-                        />
-                        {search && (
-                            <button
-                                aria-label="Clear search"
-                                onClick={() => setSearch("")}
-                            >
-                                <X size={15} />
-                            </button>
-                        )}
-                    </div>
-                    <div className="customers-sort">
-                        <CalendarDays size={16} />
-                        <span>Recently active</span>
-                        <ChevronDown size={15} />
-                    </div>
-                </div>
+                <DataTable
+                    className="customers-table"
+                    wrapperClassName="customers-table-wrap"
+                    toolbar={
+                        <>
+                            <div className="customers-table-filters">
+                                <div className="customers-tabs">
+                                    {filters.map((filter) => {
+                                        const count =
+                                            filter.value === "ALL"
+                                                ? customers.length
+                                                : customers.filter(
+                                                      (customer) =>
+                                                          customer.status === filter.value,
+                                                  ).length;
 
-                <div className="customers-tabs">
-                    {filters.map((filter) => {
-                        const count =
-                            filter.value === "ALL"
-                                ? customers.length
-                                : customers.filter(
-                                      (customer) =>
-                                          customer.status === filter.value,
-                                  ).length;
-
-                        return (
-                            <button
-                                key={filter.value}
-                                className={
-                                    activeFilter === filter.value
-                                        ? "customers-tab customers-tab-active"
-                                        : "customers-tab"
-                                }
-                                onClick={() => setActiveFilter(filter.value)}
-                            >
-                                {filter.label}
-                                <span>{count}</span>
-                            </button>
-                        );
-                    })}
-                </div>
-
-                <div className="customers-table-wrap">
-                    <table className="customers-table">
+                                        return (
+                                            <button
+                                                key={filter.value}
+                                                className={
+                                                    activeFilter === filter.value
+                                                        ? "customers-tab customers-tab-active"
+                                                        : "customers-tab"
+                                                }
+                                                onClick={() => setActiveFilter(filter.value)}
+                                            >
+                                                {filter.label}
+                                                <span>{count}</span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                            <SearchField
+                                value={search}
+                                onChange={setSearch}
+                                placeholder="Search name, phone or email..."
+                                aria-label="Search name, phone or email"
+                            />
+                        </>
+                    }
+                    toolbarClassName="customers-table-toolbar"
+                >
                         <thead>
                             <tr>
                                 <th>Customer</th>
@@ -567,18 +555,17 @@ export default function Customers() {
                                 <th>Orders</th>
                                 <th>Total spend</th>
                                 <th>Last active</th>
-                                <th aria-label="View" />
+                                <th>OPEN</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {filteredCustomers.map((customer) => (
+                            {sortedCustomers.map((customer) => (
                                 <tr
                                     key={customer.id}
-                                    onClick={() =>
-                                        setSelectedCustomer(customer)
-                                    }
+                                    data-clickable="true"
+                                    onClick={() => setSelectedCustomer(customer)}
                                 >
-                                    <td>
+                                    <td data-label="Customer">
                                         <div className="customers-name-cell">
                                             <div className="customers-avatar">
                                                 {initials(customer.name)}
@@ -591,7 +578,7 @@ export default function Customers() {
                                             </div>
                                         </div>
                                     </td>
-                                    <td>
+                                    <td data-label="Contact">
                                         <div className="customers-contact-cell">
                                             <strong>{customer.phone}</strong>
                                             <span>
@@ -600,77 +587,53 @@ export default function Customers() {
                                             </span>
                                         </div>
                                     </td>
-                                    <td>
-                                        <span
-                                            className={customerStatusClass(
-                                                customer.status,
-                                            )}
-                                        >
-                                            {statusLabels[customer.status]}
-                                        </span>
+                                    <td data-label="Customer type">
+                                        <StatusBadge label={statusLabels[customer.status]} tone={customer.status === "NEW" ? "new" : customer.status === "RETURNING" ? "success" : customer.status === "VIP" ? "active" : "neutral"} />
                                     </td>
-                                    <td>
+                                    <td data-label="Orders">
                                         <strong className="customers-order-count">
                                             {customer.orders}
                                         </strong>
                                     </td>
-                                    <td>
+                                    <td data-label="Total spend">
                                         <strong className="customers-spend">
                                             {formatCurrency(
                                                 customer.totalSpend,
                                             )}
                                         </strong>
                                     </td>
-                                    <td>
+                                    <td data-label="Last active">
                                         <span className="customers-last-active">
                                             {customer.lastActive}
                                         </span>
                                     </td>
-                                    <td>
-                                        <button
-                                            className="customers-row-action"
+                                    <td data-label="OPEN">
+                                        <IconButton
                                             aria-label={`View ${customer.name}`}
                                             onClick={(event) => {
                                                 event.stopPropagation();
                                                 setSelectedCustomer(customer);
                                             }}
                                         >
-                                            <ChevronRight size={18} />
-                                        </button>
+                                            <ChevronRight size={19} />
+                                        </IconButton>
                                     </td>
                                 </tr>
                             ))}
                         </tbody>
-                    </table>
-
-                    {filteredCustomers.length === 0 && (
-                        <div className="customers-empty-state">
-                            <div className="customers-empty-icon">
-                                <Users size={24} />
-                            </div>
-                            <h3>No customers found</h3>
-                            <p>
-                                Try another search or change your customer
-                                filter.
-                            </p>
-                            <button
-                                onClick={() => {
-                                    setSearch("");
-                                    setActiveFilter("ALL");
-                                }}
-                            >
-                                Clear filters
-                            </button>
-                        </div>
-                    )}
-                </div>
+                    </DataTable>
+                {sortedCustomers.length === 0 && (
+                    <div className="customers-empty-state">
+                        <EmptyState icon={<Users size={24} />} title="No customers found" description="Try another search or change your customer filter." />
+                        <Button variant="secondary" size="small" onClick={() => { setSearch(""); setActiveFilter("ALL"); }}>Clear filters</Button>
+                    </div>
+                )}
 
                 <div className="customers-table-footer">
                     <span>
-                        Showing {filteredCustomers.length} of{" "}
+                        Showing {sortedCustomers.length} of{" "}
                         {customers.length} customers
                     </span>
-                    <span>Demo data · Changes are stored in this session</span>
                 </div>
             </section>
 
@@ -790,19 +753,8 @@ export default function Customers() {
                         </div>
 
                         <div className="customers-drawer-footer">
-                            <button
-                                className="customers-secondary-button"
-                                onClick={closeCreate}
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                className="customers-primary-button"
-                                onClick={createCustomer}
-                            >
-                                Add customer
-                                <Plus size={17} />
-                            </button>
+                            <Button variant="secondary" onClick={closeCreate}>Cancel</Button>
+                            <Button onClick={createCustomer} icon={<Plus size={17} />} iconPosition="right">Add customer</Button>
                         </div>
                     </aside>
                 </div>
@@ -843,13 +795,7 @@ export default function Customers() {
                                     {initials(selectedCustomer.name)}
                                 </div>
                                 <h3>{selectedCustomer.name}</h3>
-                                <span
-                                    className={customerStatusClass(
-                                        selectedCustomer.status,
-                                    )}
-                                >
-                                    {statusLabels[selectedCustomer.status]}
-                                </span>
+                                <StatusBadge label={statusLabels[selectedCustomer.status]} tone={selectedCustomer.status === "NEW" ? "new" : selectedCustomer.status === "RETURNING" ? "success" : selectedCustomer.status === "VIP" ? "active" : "neutral"} />
                                 <div className="customers-profile-contact">
                                     <span>
                                         <MessageCircle size={15} />
@@ -888,7 +834,7 @@ export default function Customers() {
                                     <h3>Customer type</h3>
                                 </div>
                                 <label className="customers-field">
-                                    <select
+                                    <SelectField
                                         value={selectedCustomer.status}
                                         onChange={(event) =>
                                             changeStatus(
@@ -906,7 +852,7 @@ export default function Customers() {
                                         <option value="INACTIVE">
                                             Inactive
                                         </option>
-                                    </select>
+                                    </SelectField>
                                 </label>
                             </section>
 
@@ -997,19 +943,16 @@ export default function Customers() {
                         </div>
 
                         <div className="customers-drawer-footer">
-                            <button
-                                className="customers-secondary-button"
-                                onClick={() => setSelectedCustomer(null)}
-                            >
-                                Close
-                            </button>
-                            <button
-                                className="customers-primary-button"
-                                onClick={() => setSelectedCustomer(null)}
+                            <Button variant="secondary" onClick={() => setSelectedCustomer(null)}>Close</Button>
+                            <a
+                                className="customers-whatsapp-action"
+                                href={`https://wa.me/${selectedCustomer.phone.replace(/\D/g, "")}`}
+                                target="_blank"
+                                rel="noreferrer"
                             >
                                 <MessageCircle size={16} />
                                 Open conversation
-                            </button>
+                            </a>
                         </div>
                     </aside>
                 </div>

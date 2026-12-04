@@ -21,6 +21,7 @@ import {
     Store,
     UserRound,
 } from "lucide-react";
+import { SelectField } from "@/components/ui";
 import "./auth-screen.css";
 
 type AuthScreenProps = {
@@ -554,14 +555,6 @@ export default function AuthScreen({ mode }: AuthScreenProps) {
                         continue setting up your workspace.
                     </p>
 
-                    <div className="auth-demo-notice">
-                        <strong>Development preview</strong>
-                        <span>
-                            Email delivery is not connected yet. Use the button
-                            below to preview the next step.
-                        </span>
-                    </div>
-
                     <button
                         className="auth-submit"
                         onClick={handleVerification}
@@ -627,7 +620,7 @@ export default function AuthScreen({ mode }: AuthScreenProps) {
 
                         <label className="auth-field">
                             <span>What best describes your business?</span>
-                            <select
+                            <SelectField
                                 value={businessType}
                                 onChange={(event) =>
                                     setBusinessType(event.target.value)
@@ -641,13 +634,13 @@ export default function AuthScreen({ mode }: AuthScreenProps) {
                                 <option>Reseller</option>
                                 <option>Creator or influencer</option>
                                 <option>Other</option>
-                            </select>
+                            </SelectField>
                         </label>
 
                         <div className="auth-two-column">
                             <label className="auth-field">
                                 <span>Country</span>
-                                <select
+                                <SelectField
                                     value={country}
                                     onChange={(event) => {
                                         setCountry(event.target.value);
@@ -664,12 +657,12 @@ export default function AuthScreen({ mode }: AuthScreenProps) {
                                     <option>United Kingdom</option>
                                     <option>United States</option>
                                     <option>Other</option>
-                                </select>
+                                </SelectField>
                             </label>
 
                             <label className="auth-field">
                                 <span>Currency</span>
-                                <select
+                                <SelectField
                                     value={currency}
                                     onChange={(event) =>
                                         setCurrency(event.target.value)
@@ -681,7 +674,7 @@ export default function AuthScreen({ mode }: AuthScreenProps) {
                                     <option value="GBP">GBP — Pound</option>
                                     <option value="USD">USD — Dollar</option>
                                     <option value="EUR">EUR — Euro</option>
-                                </select>
+                                </SelectField>
                             </label>
                         </div>
 

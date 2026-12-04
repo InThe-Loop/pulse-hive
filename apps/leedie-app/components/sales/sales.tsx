@@ -12,19 +12,151 @@ import {
     Flag,
     CheckCircle2,
     ChevronDown,
+    ChevronLeft,
     ChevronRight,
     Clock3,
     FileText,
     MessageCircle,
-    MoreHorizontal,
     Package,
     Plus,
-    Search,
     ShoppingBag,
     SlidersHorizontal,
     X,
     XCircle,
 } from "lucide-react";
+
+
+
+import {
+    Avatar,
+    Button,
+    DataTable,
+    EmptyState,
+    FormField,
+    IconButton,
+    MetricCard,
+    SearchField,
+    SelectField,
+    SideDrawer,
+    StatusBadge,
+} from "@/components/ui";
+
+type FollowUpDateTimePickerProps = {
+    value: string;
+    onChange: (value: string) => void;
+};
+
+function FollowUpDateTimePicker({ value, onChange }: FollowUpDateTimePickerProps) {
+    const [open, setOpen] = useState(false);
+    const selectedDate = value ? new Date(value) : new Date();
+    const [visibleMonth, setVisibleMonth] = useState(
+        new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1),
+    );
+    const pickerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!open) return;
+        const handlePointerDown = (event: MouseEvent) => {
+            if (pickerRef.current && !pickerRef.current.contains(event.target as Node)) {
+                setOpen(false);
+            }
+        };
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") setOpen(false);
+        };
+        document.addEventListener("mousedown", handlePointerDown);
+        document.addEventListener("keydown", handleKeyDown);
+        return () => {
+            document.removeEventListener("mousedown", handlePointerDown);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [open]);
+
+    const year = visibleMonth.getFullYear();
+    const month = visibleMonth.getMonth();
+    const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const timeValue = value ? value.slice(11, 16) : "09:00";
+    const dateValue = value ? value.slice(0, 10) : "";
+    const monthLabel = visibleMonth.toLocaleDateString("en-ZA", {
+        month: "long",
+        year: "numeric",
+    });
+    const formattedValue = value
+        ? selectedDate.toLocaleString("en-ZA", {
+            day: "numeric", month: "short", year: "numeric",
+            hour: "2-digit", minute: "2-digit", hour12: false,
+        })
+        : "Choose date and time";
+
+    const updateDate = (day: number) => {
+        const date = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        onChange(`${date}T${timeValue}`);
+    };
+
+    const updateTime = (nextTime: string) => {
+        const date = dateValue || `${year}-${String(month + 1).padStart(2, "0")}-${String(selectedDate.getDate()).padStart(2, "0")}`;
+        onChange(`${date}T${nextTime}`);
+    };
+
+    return (
+        <div className="sales-datetime-picker" ref={pickerRef}>
+            <button
+                type="button"
+                className={`sales-datetime-trigger ${open ? "sales-datetime-trigger-open" : ""}`}
+                onClick={() => setOpen((current) => !current)}
+                aria-expanded={open}
+                aria-haspopup="dialog"
+            >
+                <CalendarClock size={16} />
+                <span>{formattedValue}</span>
+                <ChevronDown size={15} />
+            </button>
+            {open && (
+                <div className="sales-calendar-popover" role="dialog" aria-label="Choose follow-up date and time">
+                    <div className="sales-calendar-header">
+                        <button type="button" aria-label="Previous month" onClick={() => setVisibleMonth(new Date(year, month - 1, 1))}>
+                            <ChevronLeft size={16} />
+                        </button>
+                        <strong>{monthLabel}</strong>
+                        <button type="button" aria-label="Next month" onClick={() => setVisibleMonth(new Date(year, month + 1, 1))}>
+                            <ChevronRight size={16} />
+                        </button>
+                    </div>
+                    <div className="sales-calendar-grid sales-calendar-weekdays">
+                        { ["M", "T", "W", "T", "F", "S", "S"].map((day, index) => <span key={`${day}-${index}`}>{day}</span>) }
+                    </div>
+                    <div className="sales-calendar-grid">
+                        {Array.from({ length: firstWeekday }, (_, index) => <span key={`empty-${index}`} />)}
+                        {Array.from({ length: daysInMonth }, (_, index) => {
+                            const day = index + 1;
+                            const dayValue = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                            return (
+                                <button
+                                    type="button"
+                                    key={dayValue}
+                                    className={dayValue === dateValue ? "sales-calendar-day sales-calendar-day-selected" : "sales-calendar-day"}
+                                    onClick={() => updateDate(day)}
+                                    aria-pressed={dayValue === dateValue}
+                                >
+                                    {day}
+                                </button>
+                            );
+                        })}
+                    </div>
+                    <div className="sales-calendar-time">
+                        <label htmlFor="sales-followup-time">Time</label>
+                        <input id="sales-followup-time" type="time" value={timeValue} onChange={(event) => updateTime(event.target.value)} />
+                    </div>
+                    <div className="sales-calendar-footer">
+                        <button type="button" onClick={() => { onChange(""); setOpen(false); }}>Clear</button>
+                        <button type="button" onClick={() => setOpen(false)}>Done</button>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
 
 type RequestStatus =
     | "NEW"
@@ -96,7 +228,7 @@ const products: Product[] = [
     { id: "p5", name: "Night Cream + Glow Capsules Combo", price: 350 },
 ];
 
-function getDemoDateTimeOffset(dayOffset: number, hour: number, minute: number) {
+function getDateTimeOffset(dayOffset: number, hour: number, minute: number) {
     const date = new Date();
     date.setDate(date.getDate() + dayOffset);
     date.setHours(hour, minute, 0, 0);
@@ -124,7 +256,7 @@ const initialRequests: SalesRequest[] = [
         paymentReference: "GLV-1048",
         notes: "Customer sent proof of payment via WhatsApp.",
         createdAt: "17 Nov 2026",
-        followUpAt: getDemoDateTimeOffset(0, 20, 30),
+        followUpAt: getDateTimeOffset(0, 20, 30),
         followUpPriority: "HIGH",
         followUpNote: "Verify the submitted payment against the bank transaction.",
         activity: [
@@ -170,7 +302,7 @@ const initialRequests: SalesRequest[] = [
         paymentReference: "GLV-1047",
         notes: "Customer requested EFT payment details.",
         createdAt: "17 Nov 2026",
-        followUpAt: getDemoDateTimeOffset(-2, 16, 0),
+        followUpAt: getDateTimeOffset(-2, 16, 0),
         followUpPriority: "HIGH",
         followUpNote: "Check whether the customer has completed the EFT.",
         activity: [
@@ -210,7 +342,7 @@ const initialRequests: SalesRequest[] = [
         paymentReference: "GLV-1046",
         notes: "Payment checked against bank statement.",
         createdAt: "16 Nov 2026",
-        followUpAt: getDemoDateTimeOffset(0, 17, 0),
+        followUpAt: getDateTimeOffset(0, 17, 0),
         followUpPriority: "NORMAL",
         followUpNote: "Convert the verified request into an order.",
         activity: [
@@ -250,7 +382,7 @@ const initialRequests: SalesRequest[] = [
         paymentReference: "GLV-1045",
         notes: "",
         createdAt: "16 Nov 2026",
-        followUpAt: getDemoDateTimeOffset(1, 10, 0),
+        followUpAt: getDateTimeOffset(1, 10, 0),
         followUpPriority: "NORMAL",
         followUpNote: "Check in with the customer and confirm product selection.",
         activity: [
@@ -283,7 +415,7 @@ const initialRequests: SalesRequest[] = [
         paymentReference: "GLV-1044",
         notes: "The submitted proof does not show a completed transaction.",
         createdAt: "15 Nov 2026",
-        followUpAt: getDemoDateTimeOffset(-1, 14, 0),
+        followUpAt: getDateTimeOffset(-1, 14, 0),
         followUpPriority: "HIGH",
         followUpNote: "Explain why the proof was rejected and request valid evidence.",
         activity: [
@@ -323,10 +455,10 @@ const initialRequests: SalesRequest[] = [
         paymentReference: "GLV-1043",
         notes: "Converted to order after payment verification.",
         createdAt: "14 Nov 2026",
-        followUpAt: getDemoDateTimeOffset(-10, 12, 30),
+        followUpAt: getDateTimeOffset(-10, 12, 30),
         followUpPriority: "LOW",
         followUpNote: "Order has been created successfully.",
-        followUpCompletedAt: getDemoDateTimeOffset(-10, 12, 10),
+        followUpCompletedAt: getDateTimeOffset(-10, 12, 10),
         activity: [
             {
                 id: "a10",
@@ -405,12 +537,42 @@ function getRequestTotal(request: SalesRequest) {
     );
 }
 
-function getStatusClass(status: RequestStatus) {
-    return `sales-status sales-status-${status.toLowerCase().replaceAll("_", "-")}`;
+function getStatusTone(status: RequestStatus) {
+    switch (status) {
+        case "NEW":
+        case "CANCELLED":
+            return "neutral";
+        case "AWAITING_PAYMENT":
+            return "pending";
+        case "PAYMENT_REVIEW":
+        case "CONVERTED":
+            return "review";
+        case "PAYMENT_ISSUE":
+            return "danger";
+        case "READY_FOR_ORDER":
+            return "success";
+        default:
+            return "neutral";
+    }
 }
 
-function getPaymentClass(status: PaymentStatus) {
-    return `sales-payment sales-payment-${status.toLowerCase().replaceAll("_", "-")}`;
+function getPaymentTone(status: PaymentStatus) {
+    switch (status) {
+        case "NOT_SUBMITTED":
+            return "neutral";
+        case "SUBMITTED":
+        case "UNDER_REVIEW":
+        case "REFUNDED":
+            return "review";
+        case "VERIFIED":
+            return "success";
+        case "REJECTED":
+            return "danger";
+        case "PARTIALLY_PAID":
+            return "pending";
+        default:
+            return "neutral";
+    }
 }
 
 function getInitials(name: string) {
@@ -1133,62 +1295,52 @@ export default function Sales() {
                     </p>
                 </div>
 
-                <button
-                    className="sales-primary-button"
+                <Button
+                    variant="primary"
+                    icon={<Plus size={18} />}
                     onClick={() => setCreateOpen(true)}
                 >
-                    <Plus size={18} />
                     Create request
-                </button>
+                </Button>
             </div>
 
             <div className="sales-metrics">
-                <div className="sales-metric-card">
-                    <div className="sales-metric-top">
-                        <span>Total request value</span>
-                        <span className="sales-metric-icon purple">
-                            <ShoppingBag size={18} />
-                        </span>
-                    </div>
-                    <strong>{formatCurrency(totalValue)}</strong>
-                    <small>
-                        <ArrowUpRight size={14} />
-                        Across {requests.length} requests
-                    </small>
-                </div>
+                <MetricCard
+                    label="Total request value"
+                    value={formatCurrency(totalValue)}
+                    supportingText={
+                        <>
+                            <ArrowUpRight size={14} />
+                            Across {requests.length} requests
+                        </>
+                    }
+                    icon={<ShoppingBag size={18} />}
+                    variant="purple"
+                />
 
-                <div className="sales-metric-card">
-                    <div className="sales-metric-top">
-                        <span>Awaiting payment</span>
-                        <span className="sales-metric-icon orange">
-                            <Clock3 size={18} />
-                        </span>
-                    </div>
-                    <strong>{awaitingPayment}</strong>
-                    <small>Requests waiting for payment</small>
-                </div>
+                <MetricCard
+                    label="Awaiting payment"
+                    value={awaitingPayment}
+                    supportingText="Requests waiting for payment"
+                    icon={<Clock3 size={18} />}
+                    variant="orange"
+                />
 
-                <div className="sales-metric-card">
-                    <div className="sales-metric-top">
-                        <span>Payment review</span>
-                        <span className="sales-metric-icon blue">
-                            <FileText size={18} />
-                        </span>
-                    </div>
-                    <strong>{paymentReviews}</strong>
-                    <small>Evidence requiring your attention</small>
-                </div>
+                <MetricCard
+                    label="Payment review"
+                    value={paymentReviews}
+                    supportingText="Evidence requiring your attention"
+                    icon={<FileText size={18} />}
+                    variant="blue"
+                />
 
-                <div className="sales-metric-card">
-                    <div className="sales-metric-top">
-                        <span>Ready for order</span>
-                        <span className="sales-metric-icon green">
-                            <CheckCircle2 size={18} />
-                        </span>
-                    </div>
-                    <strong>{readyToConvert}</strong>
-                    <small>Verified and ready to convert</small>
-                </div>
+                <MetricCard
+                    label="Ready for order"
+                    value={readyToConvert}
+                    supportingText="Verified and ready to convert"
+                    icon={<CheckCircle2 size={18} />}
+                    variant="green"
+                />
             </div>
 
             <section className="sales-followup-section" aria-labelledby="sales-followup-title">
@@ -1270,15 +1422,35 @@ export default function Sales() {
                                         <span className={`sales-followup-due ${isOverdue ? "sales-followup-due-overdue" : isCompleted ? "sales-followup-due-completed" : ""}`}>
                                             {isCompleted ? "Completed" : getFollowUpTiming(request.followUpAt)}
                                         </span>
-                                        <button type="button" className="sales-followup-open" onClick={() => setSelectedRequest(request)}>
-                                            Open request <ChevronRight size={15} />
-                                        </button>
+                                        <Button
+                                            variant="ghost"
+                                            size="small"
+                                            className="sales-followup-open"
+                                            icon={<ChevronRight size={15} />}
+                                            iconPosition="right"
+                                            onClick={() => setSelectedRequest(request)}
+                                        >
+                                            Open request
+                                        </Button>
                                         {isCompleted ? (
-                                            <button type="button" className="sales-followup-complete" onClick={() => reopenFollowUp(request)}>Reopen</button>
+                                            <Button
+                                                variant="secondary"
+                                                size="small"
+                                                className="sales-followup-complete"
+                                                onClick={() => reopenFollowUp(request)}
+                                            >
+                                                Reopen
+                                            </Button>
                                         ) : (
-                                            <button type="button" className="sales-followup-complete" onClick={() => completeFollowUp(request)}>
-                                                <Check size={14} /> Done
-                                            </button>
+                                            <Button
+                                                variant="secondary"
+                                                size="small"
+                                                className="sales-followup-complete"
+                                                icon={<Check size={14} />}
+                                                onClick={() => completeFollowUp(request)}
+                                            >
+                                                Done
+                                            </Button>
                                         )}
                                     </div>
                                 </article>
@@ -1286,13 +1458,12 @@ export default function Sales() {
                         })}
                     </div>
                 ) : (
-                    <div className="sales-followup-empty">
-                        <CircleCheck size={22} />
-                        <div>
-                            <strong>{followUpFilter === "COMPLETED" ? "No completed follow-ups yet" : "You're all caught up"}</strong>
-                            <p>{followUpFilter === "COMPLETED" ? "Completed customer follow-ups will appear here." : "There are no follow-ups in this view. Schedule one from a request to keep it on your radar."}</p>
-                        </div>
-                    </div>
+                    <EmptyState
+                        className="sales-followup-empty"
+                        icon={<CircleCheck size={22} />}
+                        title={followUpFilter === "COMPLETED" ? "No completed follow-ups yet" : "You're all caught up"}
+                        description={followUpFilter === "COMPLETED" ? "Completed customer follow-ups will appear here." : "There are no follow-ups in this view. Schedule one from a request to keep it on your radar."}
+                    />
                 )}
             </section>
 
@@ -1303,30 +1474,72 @@ export default function Sales() {
                         <p>Manage every sale from first enquiry to order.</p>
                     </div>
 
-                    <div className="sales-list-heading-actions">
-                        <button
-                            className="sales-export-button"
-                            onClick={exportRequests}
-                            disabled={filteredRequests.length === 0}
-                            title="Export the currently filtered requests as CSV"
-                        >
-                            <Download size={15} />
-                            <span>Export</span>
-                        </button>
-                        <button
+                    <div className="sales-list-heading-controls">
+                        <Button
+                            variant="secondary"
+                            size="small"
                             className={`sales-filter-button ${filtersOpen ? "sales-filter-button-active" : ""}`}
+                            icon={<SlidersHorizontal size={16} />}
                             onClick={() => setFiltersOpen((current) => !current)}
                             aria-expanded={filtersOpen}
                             aria-controls="sales-advanced-filters"
                         >
-                            <SlidersHorizontal size={16} />
-                            <span>Filters</span>
+                            Filters
                             {activeAdvancedFilterCount > 0 && (
                                 <span className="sales-filter-count">
                                     {activeAdvancedFilterCount}
                                 </span>
                             )}
-                        </button>
+                        </Button>
+
+                        <div className="ui-sort-control" ref={sortControlRef}>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                size="small"
+                                className="ui-sort-trigger"
+                                icon={<ArrowDownUp size={15} />}
+                                onClick={() => setSortOpen((current) => !current)}
+                                aria-expanded={sortOpen}
+                                aria-haspopup="menu"
+                            >
+                                {sortOptions.find((option) => option.value === sortBy)?.label}
+                                <ChevronDown size={15} />
+                            </Button>
+
+                            {sortOpen && (
+                                <div className="ui-sort-menu" role="menu">
+                                    {sortOptions.map((option) => (
+                                        <button
+                                            type="button"
+                                            key={option.value}
+                                            role="menuitemradio"
+                                            aria-checked={sortBy === option.value}
+                                            className={`ui-sort-option ${sortBy === option.value ? "ui-sort-option-active" : ""}`}
+                                            onClick={() => {
+                                                setSortBy(option.value);
+                                                setSortOpen(false);
+                                            }}
+                                        >
+                                            <span>{option.label}</span>
+                                            {sortBy === option.value && <Check size={14} />}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+
+                        <Button
+                            variant="secondary"
+                            size="small"
+                            className="sales-export-button"
+                            icon={<Download size={15} />}
+                            onClick={exportRequests}
+                            disabled={filteredRequests.length === 0}
+                            title="Export the currently filtered requests as CSV"
+                        >
+                            Export
+                        </Button>
                     </div>
                 </div>
 
@@ -1336,9 +1549,8 @@ export default function Sales() {
                         id="sales-advanced-filters"
                         aria-label="Advanced request filters"
                     >
-                        <label className="sales-filter-field">
-                            <span>Payment status</span>
-                            <select
+                        <FormField label="Payment status">
+                            <SelectField
                                 value={paymentFilter}
                                 onChange={(event) =>
                                     setPaymentFilter(
@@ -1354,12 +1566,11 @@ export default function Sales() {
                                         </option>
                                     ),
                                 )}
-                            </select>
-                        </label>
+                            </SelectField>
+                        </FormField>
 
-                        <label className="sales-filter-field">
-                            <span>Created</span>
-                            <select
+                        <FormField label="Created">
+                            <SelectField
                                 value={dateRangeFilter}
                                 onChange={(event) =>
                                     setDateRangeFilter(
@@ -1371,11 +1582,10 @@ export default function Sales() {
                                 <option value="LAST_7_DAYS">Last 7 days</option>
                                 <option value="LAST_30_DAYS">Last 30 days</option>
                                 <option value="THIS_MONTH">This month</option>
-                            </select>
-                        </label>
+                            </SelectField>
+                        </FormField>
 
-                        <label className="sales-filter-field">
-                            <span>Minimum amount (R)</span>
+                        <FormField label="Minimum amount (R)">
                             <input
                                 type="number"
                                 min="0"
@@ -1384,10 +1594,9 @@ export default function Sales() {
                                 value={minAmount}
                                 onChange={(event) => setMinAmount(event.target.value)}
                             />
-                        </label>
+                        </FormField>
 
-                        <label className="sales-filter-field">
-                            <span>Maximum amount (R)</span>
+                        <FormField label="Maximum amount (R)">
                             <input
                                 type="number"
                                 min="0"
@@ -1396,7 +1605,7 @@ export default function Sales() {
                                 value={maxAmount}
                                 onChange={(event) => setMaxAmount(event.target.value)}
                             />
-                        </label>
+                        </FormField>
 
                         <div className="sales-filter-panel-footer">
                             <span>
@@ -1404,8 +1613,10 @@ export default function Sales() {
                                     ? "No additional filters applied"
                                     : `${activeAdvancedFilterCount} additional ${activeAdvancedFilterCount === 1 ? "filter" : "filters"} applied`}
                             </span>
-                            <button
+                            <Button
                                 type="button"
+                                variant="ghost"
+                                size="small"
                                 onClick={clearAllFilters}
                                 disabled={
                                     activeAdvancedFilterCount === 0 &&
@@ -1414,260 +1625,190 @@ export default function Sales() {
                                 }
                             >
                                 Clear all filters
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 )}
 
-                <div className="sales-toolbar">
-                    <div className="sales-search">
-                        <Search size={17} />
-                        <input
-                            type="search"
-                            placeholder="Search requests, customers or products..."
-                            value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                        />
-                        {search && (
-                            <button
-                                aria-label="Clear search"
-                                onClick={() => setSearch("")}
-                            >
-                                <X size={15} />
-                            </button>
-                        )}
-                    </div>
+                <DataTable
+                    toolbar={
+                        <>
+                            <div className="ui-data-table-toolbar-filters sales-tabs">
+                                {statusFilters.map((filter) => {
+                                    const count =
+                                        filter.value === "ALL"
+                                            ? requests.length
+                                            : requests.filter(
+                                                  (request) =>
+                                                      request.status === filter.value,
+                                              ).length;
 
-                    <div className="sales-sort-control" ref={sortControlRef}>
-                        <button
-                            type="button"
-                            className="sales-sort-label"
-                            onClick={() => setSortOpen((current) => !current)}
-                            aria-expanded={sortOpen}
-                            aria-haspopup="menu"
-                        >
-                            <ArrowDownUp size={15} />
-                            <span>
-                                {sortOptions.find((option) => option.value === sortBy)?.label}
-                            </span>
-                            <ChevronDown size={15} />
-                        </button>
-
-                        {sortOpen && (
-                            <div className="sales-sort-menu" role="menu">
-                                {sortOptions.map((option) => (
-                                    <button
-                                        type="button"
-                                        key={option.value}
-                                        role="menuitemradio"
-                                        aria-checked={sortBy === option.value}
-                                        className={
-                                            sortBy === option.value
-                                                ? "sales-sort-option sales-sort-option-active"
-                                                : "sales-sort-option"
-                                        }
-                                        onClick={() => {
-                                            setSortBy(option.value);
-                                            setSortOpen(false);
-                                        }}
-                                    >
-                                        <span>{option.label}</span>
-                                        {sortBy === option.value && (
-                                            <Check size={15} />
-                                        )}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                </div>
-
-                <div className="sales-tabs">
-                    {statusFilters.map((filter) => {
-                        const count =
-                            filter.value === "ALL"
-                                ? requests.length
-                                : requests.filter(
-                                      (request) =>
-                                          request.status === filter.value,
-                                  ).length;
-
-                        return (
-                            <button
-                                key={filter.value}
-                                className={
-                                    activeFilter === filter.value
-                                        ? "sales-tab sales-tab-active"
-                                        : "sales-tab"
-                                }
-                                onClick={() => setActiveFilter(filter.value)}
-                            >
-                                {filter.label}
-                                <span>{count}</span>
-                            </button>
-                        );
-                    })}
-                </div>
-
-                <div className="sales-table-wrap">
-                    <table className="sales-table">
-                        <thead>
-                            <tr>
-                                <th>Request</th>
-                                <th>Customer</th>
-                                <th>Items</th>
-                                <th>Request status</th>
-                                <th>Payment</th>
-                                <th>Amount</th>
-                                <th aria-label="Actions" />
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {filteredRequests.map((request) => (
-                                <tr
-                                    key={request.id}
-                                    onClick={() =>
-                                        setSelectedRequest(request)
-                                    }
-                                >
-                                    <td>
-                                        <div className="sales-reference">
-                                            <strong>{request.reference}</strong>
-                                            <span>{request.createdAt}</span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div className="sales-customer-cell">
-                                            <div className="sales-customer-avatar">
-                                                {getInitials(request.customer)}
-                                            </div>
-                                            <div>
-                                                <strong>{request.customer}</strong>
-                                                <span>{request.phone}</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div className="sales-items-cell">
-                                            <strong>
-                                                {request.items.length}{" "}
-                                                {request.items.length === 1
-                                                    ? "item"
-                                                    : "items"}
-                                            </strong>
-                                            <span>
-                                                {request.items
-                                                    .map((item) => item.name)
-                                                    .join(", ")}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span
-                                            className={getStatusClass(
-                                                request.status,
-                                            )}
-                                        >
-                                            {requestStatusLabels[
-                                                request.status
-                                            ]}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span
-                                            className={getPaymentClass(
-                                                request.paymentStatus,
-                                            )}
-                                        >
-                                            {paymentStatusLabels[
-                                                request.paymentStatus
-                                            ]}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <strong className="sales-amount">
-                                            {formatCurrency(
-                                                getRequestTotal(request),
-                                            )}
-                                        </strong>
-                                    </td>
-                                    <td>
+                                    return (
                                         <button
-                                            className="sales-row-action"
-                                            aria-label={`View ${request.reference}`}
-                                            onClick={(event) => {
-                                                event.stopPropagation();
-                                                setSelectedRequest(request);
-                                            }}
+                                            key={filter.value}
+                                            className={
+                                                activeFilter === filter.value
+                                                    ? "sales-tab sales-tab-active"
+                                                    : "sales-tab"
+                                            }
+                                            onClick={() => setActiveFilter(filter.value)}
                                         >
-                                            <ChevronRight size={18} />
+                                            {filter.label}
+                                            <span>{count}</span>
                                         </button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-
-                    {filteredRequests.length === 0 && (
-                        <div className="sales-empty-state">
-                            <div className="sales-empty-icon">
-                                <ShoppingBag size={24} />
+                                    );
+                                })}
                             </div>
-                            <h3>No requests found</h3>
-                            <p>
-                                Try another search or change your status
-                                filter.
-                            </p>
-                            <button
+                            <div className="ui-data-table-toolbar-search">
+                                <SearchField
+                                    value={search}
+                                    onChange={setSearch}
+                                    placeholder="Search requests, customers or products..."
+                                    aria-label="Search requests, customers or products"
+                                    size="small"
+                                />
+                            </div>
+                        </>
+                    }
+                    toolbarClassName="sales-data-table-toolbar"
+                    className="sales-data-table"
+                    wrapperClassName="sales-data-table-wrap"
+                    empty={filteredRequests.length === 0}
+                    emptyState={
+                        <div className="sales-request-empty-content">
+                            <EmptyState
+                                className="sales-request-empty"
+                                icon={<ShoppingBag size={24} />}
+                                title="No requests found"
+                                description="Try another search or change your status filter."
+                            />
+                            <Button
+                                variant="ghost"
+                                size="small"
                                 onClick={() => {
                                     setSearch("");
                                     setActiveFilter("ALL");
                                 }}
                             >
                                 Clear filters
-                            </button>
+                            </Button>
                         </div>
-                    )}
-                </div>
-
-                <div className="sales-table-footer">
-                    <span>
-                        Showing {filteredRequests.length} of {requests.length}{" "}
-                        requests
-                    </span>
-                </div>
+                    }
+                    footer={
+                        <span>
+                            Showing {filteredRequests.length} of {requests.length} requests
+                        </span>
+                    }
+                >
+                    <thead>
+                        <tr>
+                            <th>Request</th>
+                            <th>Customer</th>
+                            <th>Items</th>
+                            <th>Request status</th>
+                            <th>Payment</th>
+                            <th>Amount</th>
+                            <th aria-label="Actions" />
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {filteredRequests.map((request) => (
+                            <tr
+                                key={request.id}
+                                data-clickable="true"
+                                onClick={() => setSelectedRequest(request)}
+                            >
+                                <td data-label="Request">
+                                    <div className="sales-reference">
+                                        <strong>{request.reference}</strong>
+                                        <span>{request.createdAt}</span>
+                                    </div>
+                                </td>
+                                <td data-label="Customer">
+                                    <div className="sales-customer-cell">
+                                        <Avatar
+                                            initials={getInitials(request.customer)}
+                                            tone="purple"
+                                            size="small"
+                                            className="sales-customer-avatar"
+                                        />
+                                        <div>
+                                            <strong>{request.customer}</strong>
+                                            <span>{request.phone}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td data-label="Items">
+                                    <div className="sales-items-cell">
+                                        <strong>
+                                            {request.items.length}{" "}
+                                            {request.items.length === 1 ? "item" : "items"}
+                                        </strong>
+                                        <span>
+                                            {request.items.map((item) => item.name).join(", ")}
+                                        </span>
+                                    </div>
+                                </td>
+                                <td data-label="Request status">
+                                    <StatusBadge
+                                        label={requestStatusLabels[request.status]}
+                                        tone={getStatusTone(request.status)}
+                                        variant="pill"
+                                    />
+                                </td>
+                                <td data-label="Payment">
+                                    <StatusBadge
+                                        label={paymentStatusLabels[request.paymentStatus]}
+                                        tone={getPaymentTone(request.paymentStatus)}
+                                        variant="pill"
+                                    />
+                                </td>
+                                <td data-label="Amount">
+                                    <strong className="sales-amount">
+                                        {formatCurrency(getRequestTotal(request))}
+                                    </strong>
+                                </td>
+                                <td data-label="Open">
+                                    <IconButton
+                                        className="sales-row-action"
+                                        aria-label={`View ${request.reference}`}
+                                        onClick={(event) => {
+                                            event.stopPropagation();
+                                            setSelectedRequest(request);
+                                        }}
+                                    >
+                                        <ChevronRight size={18} />
+                                    </IconButton>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </DataTable>
             </div>
 
             {createOpen && (
-                <div
-                    className="sales-drawer-backdrop"
-                    onMouseDown={(event) => {
-                        if (event.target === event.currentTarget) {
-                            closeCreate();
-                        }
-                    }}
-                >
-                    <aside className="sales-drawer">
-                        <div className="sales-drawer-header">
-                            <div>
-                                <span className="sales-drawer-eyebrow">
-                                    NEW SALE
-                                </span>
-                                <h2>Create request</h2>
-                                <p>
-                                    Capture what your customer wants to buy.
-                                </p>
-                            </div>
-                            <button
-                                className="sales-icon-button"
-                                onClick={closeCreate}
-                                aria-label="Close drawer"
+                <SideDrawer
+                    open={createOpen}
+                    onClose={closeCreate}
+                    eyebrow="NEW SALE"
+                    title="Create request"
+                    description="Capture what your customer wants to buy."
+                    footer={
+                        <div className="sales-create-footer">
+                            <Button variant="secondary" onClick={closeCreate}>
+                                Cancel
+                            </Button>
+                            <Button
+                                variant="primary"
+                                icon={<ArrowRight size={17} />}
+                                iconPosition="right"
+                                onClick={createRequest}
                             >
-                                <X size={20} />
-                            </button>
+                                Create request
+                            </Button>
                         </div>
-
-                        <div className="sales-drawer-body">
+                    }
+                >
                             <section className="sales-form-section">
                                 <div className="sales-form-section-title">
                                     <span className="sales-section-number">
@@ -1679,8 +1820,7 @@ export default function Sales() {
                                     </div>
                                 </div>
 
-                                <label className="sales-field">
-                                    <span>Customer name *</span>
+                                <FormField label="Customer name *">
                                     <input
                                         value={customer}
                                         onChange={(event) =>
@@ -1688,10 +1828,9 @@ export default function Sales() {
                                         }
                                         placeholder="e.g. Thandi Mokoena"
                                     />
-                                </label>
+                                </FormField>
 
-                                <label className="sales-field">
-                                    <span>WhatsApp number *</span>
+                                <FormField label="WhatsApp number *">
                                     <input
                                         value={phone}
                                         onChange={(event) =>
@@ -1699,10 +1838,9 @@ export default function Sales() {
                                         }
                                         placeholder="+27 82 000 0000"
                                     />
-                                </label>
+                                </FormField>
 
-                                <label className="sales-field">
-                                    <span>Email address</span>
+                                <FormField label="Email address">
                                     <input
                                         type="email"
                                         value={email}
@@ -1711,7 +1849,7 @@ export default function Sales() {
                                         }
                                         placeholder="customer@example.com"
                                     />
-                                </label>
+                                </FormField>
                             </section>
 
                             <section className="sales-form-section">
@@ -1726,9 +1864,8 @@ export default function Sales() {
                                 </div>
 
                                 <div className="sales-product-picker">
-                                    <label className="sales-field">
-                                        <span>Product</span>
-                                        <select
+                                    <FormField label="Product">
+                                        <SelectField
                                             value={selectedProduct}
                                             onChange={(event) =>
                                                 setSelectedProduct(
@@ -1747,12 +1884,11 @@ export default function Sales() {
                                                     )}
                                                 </option>
                                             ))}
-                                        </select>
-                                    </label>
+                                        </SelectField>
+                                    </FormField>
 
                                     <div className="sales-quantity-field">
-                                        <label className="sales-field">
-                                            <span>Qty</span>
+                                        <FormField label="Qty">
                                             <input
                                                 type="number"
                                                 min="1"
@@ -1769,15 +1905,16 @@ export default function Sales() {
                                                     )
                                                 }
                                             />
-                                        </label>
+                                        </FormField>
                                     </div>
 
-                                    <button
+                                    <IconButton
                                         className="sales-add-item-button"
                                         onClick={addItem}
+                                        aria-label="Add product to request"
                                     >
                                         <Plus size={17} />
-                                    </button>
+                                    </IconButton>
                                 </div>
 
                                 {items.length > 0 ? (
@@ -1805,14 +1942,13 @@ export default function Sales() {
                                                             item.price,
                                                     )}
                                                 </strong>
-                                                <button
-                                                    onClick={() =>
-                                                        removeItem(item.id)
-                                                    }
+                                                <IconButton
+                                                    className="sales-remove-item-button"
+                                                    onClick={() => removeItem(item.id)}
                                                     aria-label={`Remove ${item.name}`}
                                                 >
                                                     <X size={15} />
-                                                </button>
+                                                </IconButton>
                                             </div>
                                         ))}
                                     </div>
@@ -1834,8 +1970,7 @@ export default function Sales() {
                                     </div>
                                 </div>
 
-                                <label className="sales-field">
-                                    <span>Delivery fee (R)</span>
+                                <FormField label="Delivery fee (R)">
                                     <input
                                         type="number"
                                         min="0"
@@ -1844,10 +1979,9 @@ export default function Sales() {
                                             setDeliveryFee(event.target.value)
                                         }
                                     />
-                                </label>
+                                </FormField>
 
-                                <label className="sales-field">
-                                    <span>Internal notes</span>
+                                <FormField label="Internal notes">
                                     <textarea
                                         rows={3}
                                         value={notes}
@@ -1856,7 +1990,7 @@ export default function Sales() {
                                         }
                                         placeholder="Anything useful to remember about this request..."
                                     />
-                                </label>
+                                </FormField>
                             </section>
 
                             <div className="sales-create-summary">
@@ -1899,98 +2033,127 @@ export default function Sales() {
                                     {formError}
                                 </div>
                             )}
-                        </div>
 
-                        <div className="sales-drawer-footer sales-create-footer">
-                            <button
-                                className="sales-secondary-button"
-                                onClick={closeCreate}
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                className="sales-primary-button"
-                                onClick={createRequest}
-                            >
-                                Create request
-                                <ArrowRight size={17} />
-                            </button>
-                        </div>
-                    </aside>
-                </div>
+                </SideDrawer>
             )}
 
             {selectedRequest && (
-                <div
-                    className="sales-drawer-backdrop"
-                    onMouseDown={(event) => {
-                        if (event.target === event.currentTarget) {
-                            setSelectedRequest(null);
-                        }
-                    }}
-                >
-                    <aside className="sales-drawer">
-                        <div className="sales-drawer-header">
-                            <div>
-                                <span className="sales-drawer-eyebrow">
-                                    {selectedRequest.reference}
-                                </span>
-                                <h2>Request details</h2>
-                                <p>
-                                    Created {selectedRequest.createdAt}
-                                </p>
-                            </div>
-                            <button
-                                className="sales-icon-button"
-                                onClick={() => setSelectedRequest(null)}
-                                aria-label="Close drawer"
-                            >
-                                <X size={20} />
-                            </button>
-                        </div>
+                <SideDrawer
+                    open={Boolean(selectedRequest)}
+                    onClose={() => setSelectedRequest(null)}
+                    eyebrow={selectedRequest.reference}
+                    title="Request details"
+                    description={`Created ${selectedRequest.createdAt}`}
+                    footer={
+                        <div className="sales-detail-actions">
+                            {selectedRequest.status === "NEW" && (
+                                <Button
+                                    variant="primary"
+                                    icon={<ArrowRight size={17} />}
+                                    iconPosition="right"
+                                    onClick={() => markAwaitingPayment(selectedRequest)}
+                                >
+                                    Mark awaiting payment
+                                </Button>
+                            )}
 
-                        <div className="sales-drawer-body">
+                            {selectedRequest.status ===
+                                "AWAITING_PAYMENT" && (
+                                <Button
+                                    variant="primary"
+                                    icon={<FileText size={17} />}
+                                    onClick={() => markEvidenceReceived(selectedRequest)}
+                                >
+                                    Mark POP received
+                                </Button>
+                            )}
+
+                            {selectedRequest.status === "PAYMENT_REVIEW" && (
+                                <>
+                                    <Button
+                                        variant="danger"
+                                        icon={<XCircle size={16} />}
+                                        onClick={() => rejectPayment(selectedRequest)}
+                                    >
+                                        Reject
+                                    </Button>
+                                    <Button
+                                        variant="primary"
+                                        icon={<Check size={17} />}
+                                        onClick={() => verifyPayment(selectedRequest)}
+                                    >
+                                        Verify
+                                    </Button>
+                                </>
+                            )}
+
+                            {selectedRequest.status === "PAYMENT_ISSUE" && (
+                                <Button
+                                    variant="primary"
+                                    icon={<FileText size={17} />}
+                                    onClick={() => markEvidenceReceived(selectedRequest)}
+                                >
+                                    Review new evidence
+                                </Button>
+                            )}
+
+                            {selectedRequest.status === "READY_FOR_ORDER" && (
+                                <Button
+                                    variant="primary"
+                                    icon={<ShoppingBag size={17} />}
+                                    onClick={() => convertToOrder(selectedRequest)}
+                                >
+                                    Convert to order
+                                </Button>
+                            )}
+
+                            {(selectedRequest.status === "CONVERTED" ||
+                                selectedRequest.status === "CANCELLED") && (
+                                <Button
+                                    variant="secondary"
+                                    className="sales-close-action"
+                                    onClick={() => setSelectedRequest(null)}
+                                >
+                                    Close
+                                </Button>
+                            )}
+
+                            {selectedRequest.status !== "CONVERTED" &&
+                                selectedRequest.status !== "CANCELLED" && (
+                                    <Button
+                                        variant="danger"
+                                        size="small"
+                                        className="sales-cancel-request-button"
+                                        icon={<XCircle size={15} />}
+                                        onClick={() => cancelRequest(selectedRequest)}
+                                    >
+                                        Cancel
+                                    </Button>
+                                )}
+                        </div>
+                    }
+                >
                             <div className="sales-detail-statuses">
-                                <span
-                                    className={getStatusClass(
-                                        selectedRequest.status,
-                                    )}
-                                >
-                                    {requestStatusLabels[
-                                        selectedRequest.status
-                                    ]}
-                                </span>
-                                <span
-                                    className={getPaymentClass(
-                                        selectedRequest.paymentStatus,
-                                    )}
-                                >
-                                    {paymentStatusLabels[
-                                        selectedRequest.paymentStatus
-                                    ]}
-                                </span>
+                                <StatusBadge label={requestStatusLabels[selectedRequest.status]} tone={getStatusTone(selectedRequest.status)} variant="pill" />
+                                <StatusBadge label={paymentStatusLabels[selectedRequest.paymentStatus]} tone={getPaymentTone(selectedRequest.paymentStatus)} variant="pill" />
                             </div>
 
                             <section className="sales-detail-section">
                                 <div className="sales-detail-section-heading">
                                     <h3>Customer</h3>
-                                    <button
+                                    <Button
+                                        variant="ghost"
+                                        size="small"
                                         className="sales-text-action"
-                                        onClick={() => {
-                                            setSelectedRequest(null);
-                                        }}
+                                        icon={<MessageCircle size={15} />}
+                                        onClick={() => setSelectedRequest(null)}
                                     >
-                                        <MessageCircle size={15} />
                                         Conversation
-                                    </button>
+                                    </Button>
                                 </div>
 
                                 <div className="sales-detail-customer">
-                                    <div className="sales-customer-avatar sales-customer-avatar-large">
-                                        {getInitials(
-                                            selectedRequest.customer,
-                                        )}
-                                    </div>
+                                    <Avatar initials={getInitials(selectedRequest.customer)} tone="purple" size="large" className="sales-customer-avatar sales-customer-avatar-large" />
                                     <div>
                                         <strong>
                                             {selectedRequest.customer}
@@ -2077,18 +2240,10 @@ export default function Sales() {
                                 </div>
                             </section>
 
-                            <section className="sales-detail-section">
+                            <section className="sales-detail-section sales-payment-section">
                                 <div className="sales-detail-section-heading">
                                     <h3>Payment</h3>
-                                    <span
-                                        className={getPaymentClass(
-                                            selectedRequest.paymentStatus,
-                                        )}
-                                    >
-                                        {paymentStatusLabels[
-                                            selectedRequest.paymentStatus
-                                        ]}
-                                    </span>
+                                    <StatusBadge label={paymentStatusLabels[selectedRequest.paymentStatus]} tone={getPaymentTone(selectedRequest.paymentStatus)} variant="pill" />
                                 </div>
 
                                 <div className="sales-payment-reference">
@@ -2129,47 +2284,64 @@ export default function Sales() {
                                     {selectedRequest.followUpCompletedAt && <span className="sales-followup-completed-label">Completed</span>}
                                 </div>
 
-                                <label className="sales-field">
-                                    <span>Follow-up date & time</span>
-                                    <input
-                                        type="datetime-local"
+                                <FormField label="Follow-up date & time">
+                                    <FollowUpDateTimePicker
                                         value={followUpAtDraft}
-                                        onChange={(event) => setFollowUpAtDraft(event.target.value)}
+                                        onChange={setFollowUpAtDraft}
                                     />
-                                </label>
+                                </FormField>
 
                                 <div className="sales-followup-editor-grid">
-                                    <label className="sales-field">
-                                        <span>Priority</span>
-                                        <select
+                                    <FormField label="Priority">
+                                        <SelectField
                                             value={followUpPriorityDraft}
                                             onChange={(event) => setFollowUpPriorityDraft(event.target.value as FollowUpPriority)}
                                         >
                                             <option value="LOW">Low</option>
                                             <option value="NORMAL">Normal</option>
                                             <option value="HIGH">High</option>
-                                        </select>
-                                    </label>
-                                    <label className="sales-field">
-                                        <span>Reminder note</span>
+                                        </SelectField>
+                                    </FormField>
+                                    <FormField label="Reminder note">
                                         <input
                                             value={followUpNoteDraft}
                                             onChange={(event) => setFollowUpNoteDraft(event.target.value)}
                                             placeholder="What needs to happen next?"
                                         />
-                                    </label>
+                                    </FormField>
                                 </div>
 
                                 <div className="sales-followup-editor-actions">
-                                    <button type="button" className="sales-secondary-button" onClick={() => saveFollowUp(selectedRequest)}>
-                                        <CalendarClock size={15} /> Save follow-up
-                                    </button>
+                                    <Button
+                                        type="button"
+                                        variant="secondary"
+                                        size="small"
+                                        icon={<CalendarClock size={15} />}
+                                        onClick={() => saveFollowUp(selectedRequest)}
+                                    >
+                                        Save follow-up
+                                    </Button>
                                     {selectedRequest.followUpCompletedAt ? (
-                                        <button type="button" className="sales-text-action" onClick={() => reopenFollowUp(selectedRequest)}>Reopen follow-up</button>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="small"
+                                            className="sales-text-action"
+                                            onClick={() => reopenFollowUp(selectedRequest)}
+                                        >
+                                            Reopen follow-up
+                                        </Button>
                                     ) : (
-                                        <button type="button" className="sales-text-action" onClick={() => completeFollowUp(selectedRequest)}>
-                                            <Check size={15} /> Mark complete
-                                        </button>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="small"
+                                            className="sales-text-action"
+                                            icon={<Check size={15} />}
+                                            onClick={() => completeFollowUp(selectedRequest)}
+                                        >
+                                            Mark complete
+                                        </Button>
                                     )}
                                 </div>
                             </section>
@@ -2221,106 +2393,8 @@ export default function Sales() {
                                     )}
                                 </div>
                             </section>
-                        </div>
 
-                        <div className="sales-drawer-footer sales-detail-actions">
-                            {selectedRequest.status === "NEW" && (
-                                <button
-                                    className="sales-primary-button"
-                                    onClick={() =>
-                                        markAwaitingPayment(selectedRequest)
-                                    }
-                                >
-                                    Mark awaiting payment
-                                    <ArrowRight size={17} />
-                                </button>
-                            )}
-
-                            {selectedRequest.status ===
-                                "AWAITING_PAYMENT" && (
-                                <button
-                                    className="sales-primary-button"
-                                    onClick={() =>
-                                        markEvidenceReceived(selectedRequest)
-                                    }
-                                >
-                                    <FileText size={17} />
-                                    Mark POP received
-                                </button>
-                            )}
-
-                            {selectedRequest.status === "PAYMENT_REVIEW" && (
-                                <>
-                                    <button
-                                        className="sales-secondary-button sales-reject-button"
-                                        onClick={() =>
-                                            rejectPayment(selectedRequest)
-                                        }
-                                    >
-                                        <XCircle size={16} />
-                                        Reject evidence
-                                    </button>
-                                    <button
-                                        className="sales-primary-button"
-                                        onClick={() =>
-                                            verifyPayment(selectedRequest)
-                                        }
-                                    >
-                                        <Check size={17} />
-                                        Verify payment
-                                    </button>
-                                </>
-                            )}
-
-                            {selectedRequest.status === "PAYMENT_ISSUE" && (
-                                <button
-                                    className="sales-primary-button"
-                                    onClick={() =>
-                                        markEvidenceReceived(selectedRequest)
-                                    }
-                                >
-                                    <FileText size={17} />
-                                    Review new evidence
-                                </button>
-                            )}
-
-                            {selectedRequest.status === "READY_FOR_ORDER" && (
-                                <button
-                                    className="sales-primary-button"
-                                    onClick={() =>
-                                        convertToOrder(selectedRequest)
-                                    }
-                                >
-                                    <ShoppingBag size={17} />
-                                    Convert to order
-                                </button>
-                            )}
-
-                            {(selectedRequest.status === "CONVERTED" ||
-                                selectedRequest.status === "CANCELLED") && (
-                                <button
-                                    className="sales-secondary-button sales-close-action"
-                                    onClick={() => setSelectedRequest(null)}
-                                >
-                                    Close
-                                </button>
-                            )}
-
-                            {selectedRequest.status !== "CONVERTED" &&
-                                selectedRequest.status !== "CANCELLED" && (
-                                    <button
-                                        className="sales-icon-button sales-more-action"
-                                        title="Cancel request"
-                                        onClick={() =>
-                                            cancelRequest(selectedRequest)
-                                        }
-                                    >
-                                        <MoreHorizontal size={19} />
-                                    </button>
-                                )}
-                        </div>
-                    </aside>
-                </div>
+                </SideDrawer>
             )}
         </div>
     );

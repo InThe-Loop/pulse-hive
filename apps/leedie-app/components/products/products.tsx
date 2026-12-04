@@ -4,17 +4,28 @@ import { useMemo, useState } from "react";
 import {
     Archive,
     Check,
-    ChevronDown,
+    ChevronRight,
     Edit3,
-    MoreHorizontal,
     Package,
     Plus,
-    Search,
     SlidersHorizontal,
     Tag,
     Trash2,
-    X,
 } from "lucide-react";
+
+
+
+import {
+    Button,
+    DataTable,
+    EmptyState,
+    FormField,
+    MetricCard,
+    SearchField,
+    SelectField,
+    SideDrawer,
+    StatusBadge,
+} from "@/components/ui";
 
 type ProductStatus = "Active" | "Draft" | "Out of stock";
 
@@ -139,6 +150,11 @@ export default function Products() {
     const [products, setProducts] = useState<Product[]>(initialProducts);
     const [search, setSearch] = useState("");
     const [filter, setFilter] = useState("All products");
+    const [categoryFilter, setCategoryFilter] = useState("All categories");
+    const [inventoryFilter, setInventoryFilter] = useState("All inventory");
+    const [categoryDraft, setCategoryDraft] = useState("All categories");
+    const [inventoryDraft, setInventoryDraft] = useState("All inventory");
+    const [filtersOpen, setFiltersOpen] = useState(false);
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -155,19 +171,37 @@ export default function Products() {
                 product.sku.toLowerCase().includes(term) ||
                 product.category.toLowerCase().includes(term);
 
-            const matchesFilter =
+            const matchesStatus =
                 filter === "All products" ||
                 (filter === "Active" && product.status === "Active") ||
                 (filter === "Draft" && product.status === "Draft") ||
                 (filter === "Out of stock" && product.status === "Out of stock");
+            const matchesCategory =
+                categoryFilter === "All categories" || product.category === categoryFilter;
+            const matchesInventory =
+                inventoryFilter === "All inventory" ||
+                (inventoryFilter === "Tracked" && product.trackStock) ||
+                (inventoryFilter === "Not tracked" && !product.trackStock) ||
+                (inventoryFilter === "Low stock" && product.trackStock && product.stock > 0 && product.stock <= 5);
 
-            return matchesSearch && matchesFilter;
+            return matchesSearch && matchesStatus && matchesCategory && matchesInventory;
         });
-    }, [products, search, filter]);
+    }, [products, search, filter, categoryFilter, inventoryFilter]);
 
     const activeCount = products.filter((product) => product.status === "Active").length;
     const draftCount = products.filter((product) => product.status === "Draft").length;
     const outOfStockCount = products.filter((product) => product.status === "Out of stock").length;
+    const activeAdvancedFilters =
+        Number(categoryFilter !== "All categories") +
+        Number(inventoryFilter !== "All inventory");
+    const clearFilters = () => {
+        setFilter("All products");
+        setCategoryFilter("All categories");
+        setInventoryFilter("All inventory");
+        setCategoryDraft("All categories");
+        setInventoryDraft("All inventory");
+        setSearch("");
+    };
     const inventoryValue = products.reduce(
         (total, product) =>
             total + (product.trackStock ? product.price * product.stock : 0),
@@ -311,9 +345,6 @@ export default function Products() {
         );
     };
 
-    const statusClass = (status: ProductStatus) =>
-        status.toLowerCase().replaceAll(" ", "-");
-
     return (
         <div className="products-page">
             <div className="products-heading">
@@ -323,45 +354,44 @@ export default function Products() {
                     <p>Manage the products and offers you share with customers.</p>
                 </div>
 
-                <button className="products-primary-button" onClick={openCreateDrawer}>
-                    <Plus size={18} />
+                <Button
+                    variant="primary"
+                    icon={<Plus size={18} />}
+                    onClick={openCreateDrawer}
+                >
                     Add product
-                </button>
+                </Button>
             </div>
 
             <div className="products-metrics">
-                <div className="products-metric-card">
-                    <div className="products-metric-icon purple">
-                        <Package size={19} />
-                    </div>
-                    <span>Total products</span>
-                    <strong>{products.length}</strong>
-                    <small>Across your catalogue</small>
-                </div>
-                <div className="products-metric-card">
-                    <div className="products-metric-icon green">
-                        <Check size={19} />
-                    </div>
-                    <span>Active products</span>
-                    <strong>{activeCount}</strong>
-                    <small>Available to sell</small>
-                </div>
-                <div className="products-metric-card">
-                    <div className="products-metric-icon amber">
-                        <Archive size={19} />
-                    </div>
-                    <span>Out of stock</span>
-                    <strong>{outOfStockCount}</strong>
-                    <small>Needs replenishment</small>
-                </div>
-                <div className="products-metric-card">
-                    <div className="products-metric-icon blue">
-                        <Tag size={19} />
-                    </div>
-                    <span>Inventory value</span>
-                    <strong>{currency(inventoryValue)}</strong>
-                    <small>Based on tracked stock</small>
-                </div>
+                <MetricCard
+                    label="Total products"
+                    value={products.length}
+                    supportingText="Across your catalogue"
+                    icon={<Package size={18} />}
+                    variant="purple"
+                />
+                <MetricCard
+                    label="Active products"
+                    value={activeCount}
+                    supportingText="Available to sell"
+                    icon={<Check size={18} />}
+                    variant="green"
+                />
+                <MetricCard
+                    label="Out of stock"
+                    value={outOfStockCount}
+                    supportingText="Needs replenishment"
+                    icon={<Archive size={18} />}
+                    variant="orange"
+                />
+                <MetricCard
+                    label="Inventory value"
+                    value={currency(inventoryValue)}
+                    supportingText="Based on tracked stock"
+                    icon={<Tag size={18} />}
+                    variant="blue"
+                />
             </div>
 
             <section className="products-catalogue">
@@ -370,339 +400,450 @@ export default function Products() {
                         <h2>All products</h2>
                         <p>{products.length} products in your catalogue</p>
                     </div>
-                    <button className="products-secondary-button" onClick={() => setFilter("All products")}>
-                        <SlidersHorizontal size={16} />
-                        Filters
-                        <ChevronDown size={15} />
-                    </button>
+
+                    <div className="products-heading-controls">
+                        <Button
+                            type="button"
+                            variant="secondary"
+                            size="small"
+                            className={`products-filter-button ${filtersOpen ? "products-filter-button-active" : ""}`}
+                            icon={<SlidersHorizontal size={16} />}
+                            onClick={() => {
+                                setCategoryDraft(categoryFilter);
+                                setInventoryDraft(inventoryFilter);
+                                setFiltersOpen((open) => !open);
+                            }}
+                            aria-expanded={filtersOpen}
+                            aria-controls="products-advanced-filters"
+                        >
+                            Filters
+                            {activeAdvancedFilters > 0 && (
+                                <span className="products-filter-count">
+                                    {activeAdvancedFilters}
+                                </span>
+                            )}
+                        </Button>
+                    </div>
                 </div>
 
-                <div className="products-toolbar">
-                    <div className="products-search">
-                        <Search size={17} />
-                        <input
-                            value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Search products or SKU..."
-                        />
-                        {search && (
-                            <button onClick={() => setSearch("")} aria-label="Clear search">
-                                <X size={15} />
-                            </button>
+                {filtersOpen && (
+                    <div
+                        className="products-advanced-filters"
+                        id="products-advanced-filters"
+                        aria-label="Advanced product filters"
+                    >
+                        <FormField label="Category">
+                            <SelectField
+                                value={categoryDraft}
+                                onChange={(event) => setCategoryDraft(event.target.value)}
+                            >
+                                <option>All categories</option>
+                                <option>Skincare</option>
+                                <option>Makeup</option>
+                                <option>Haircare</option>
+                                <option>Supplements</option>
+                                <option>Combos & Specials</option>
+                                <option>Other</option>
+                            </SelectField>
+                        </FormField>
+
+                        <FormField label="Inventory">
+                            <SelectField
+                                value={inventoryDraft}
+                                onChange={(event) => setInventoryDraft(event.target.value)}
+                            >
+                                <option>All inventory</option>
+                                <option>Tracked</option>
+                                <option>Not tracked</option>
+                                <option>Low stock</option>
+                            </SelectField>
+                        </FormField>
+
+                        <div className="products-filter-panel-footer">
+                            <span>
+                                {activeAdvancedFilters === 0
+                                    ? "No additional filters applied"
+                                    : `${activeAdvancedFilters} additional ${activeAdvancedFilters === 1 ? "filter" : "filters"} applied`}
+                            </span>
+                            <div>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="small"
+                                    onClick={clearFilters}
+                                    disabled={
+                                        activeAdvancedFilters === 0 &&
+                                        filter === "All products" &&
+                                        !search.trim()
+                                    }
+                                >
+                                    Clear all filters
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="primary"
+                                    size="small"
+                                    onClick={() => {
+                                        setCategoryFilter(categoryDraft);
+                                        setInventoryFilter(inventoryDraft);
+                                        setFiltersOpen(false);
+                                    }}
+                                >
+                                    Apply filters
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                <DataTable
+                    toolbar={
+                        <>
+                            <div className="ui-data-table-toolbar-filters products-tabs">
+                                {["All products", "Active", "Draft", "Out of stock"].map((item) => {
+                                    const count =
+                                        item === "All products"
+                                            ? products.length
+                                            : products.filter((product) => product.status === item).length;
+
+                                    return (
+                                        <button
+                                            type="button"
+                                            key={item}
+                                            className={
+                                                filter === item
+                                                    ? "products-tab products-tab-active"
+                                                    : "products-tab"
+                                            }
+                                            aria-pressed={filter === item}
+                                            onClick={() => setFilter(item)}
+                                        >
+                                            {item}
+                                            <span>{count}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            <div className="ui-data-table-toolbar-search">
+                                <SearchField
+                                    value={search}
+                                    onChange={setSearch}
+                                    placeholder="Search products or SKU..."
+                                    aria-label="Search products or SKU"
+                                    size="small"
+                                />
+                            </div>
+                        </>
+                    }
+                    toolbarClassName="products-data-table-toolbar"
+                    className="products-data-table"
+                    wrapperClassName="products-data-table-wrap"
+                    empty={filteredProducts.length === 0}
+                    emptyState={(
+                        <div className="products-empty-content">
+                            <EmptyState
+                                icon={<Package size={23} strokeWidth={1.8} />}
+                                title="No products found"
+                                description="Try another search or change your filters."
+                            />
+                            <Button
+                                variant="ghost"
+                                size="small"
+                                onClick={() => {
+                                    clearFilters();
+                                }}
+                            >
+                                Clear filters
+                            </Button>
+                        </div>
+                    )}
+                    footer={(
+                        <span>
+                            Showing {filteredProducts.length} of {products.length} products
+                        </span>
+                    )}
+                >
+                    <thead>
+                        <tr>
+                            <th>PRODUCT</th>
+                            <th>SKU</th>
+                            <th>CATEGORY</th>
+                            <th>PRICE</th>
+                            <th>STOCK</th>
+                            <th>STATUS</th>
+                            <th aria-label="View product"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {filteredProducts.map((product) => (
+                            <tr
+                                key={product.id}
+                                tabIndex={0}
+                                aria-label={`View ${product.name}`}
+                                className="products-table-row"
+                                onClick={() => setSelectedProduct(product)}
+                                onKeyDown={(event) => {
+                                    if (event.key === "Enter" || event.key === " ") {
+                                        event.preventDefault();
+                                        setSelectedProduct(product);
+                                    }
+                                }}
+                            >
+                                <td data-label="Product">
+                                    <span className="products-product-cell">
+                                        <span className="products-product-icon">
+                                            <Package size={18} strokeWidth={1.8} />
+                                        </span>
+                                        <span className="products-product-copy">
+                                            <strong>{product.name}</strong>
+                                            <small>Added {product.createdAt}</small>
+                                        </span>
+                                    </span>
+                                </td>
+                                <td data-label="SKU">
+                                    <span>{product.sku}</span>
+                                </td>
+                                <td data-label="Category">{product.category}</td>
+                                <td data-label="Price"><strong>{currency(product.price)}</strong></td>
+                                <td data-label="Stock">
+                                    <StatusBadge
+                                        label={product.trackStock ? `${product.stock} units` : "Not tracked"}
+                                        variant="pill"
+                                        tone={!product.trackStock ? "neutral" : product.stock === 0 ? "danger" : product.stock <= 5 ? "warning" : "success"}
+                                    />
+                                </td>
+                                <td data-label="Status">
+                                    <StatusBadge
+                                        label={product.status}
+                                        variant="pill"
+                                        tone={product.status === "Active" ? "success" : product.status === "Draft" ? "neutral" : "danger"}
+                                    />
+                                </td>
+                                <td data-label="View" className="products-view-cell">
+                                    <ChevronRight size={18} strokeWidth={1.8} aria-hidden="true" />
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </DataTable>
+            </section>
+
+            <SideDrawer
+                open={Boolean(selectedProduct)}
+                onClose={() => setSelectedProduct(null)}
+                eyebrow="PRODUCT DETAILS"
+                title="Product overview"
+                footer={selectedProduct ? (
+                    <>
+                        <Button
+                            variant="danger"
+                            icon={<Trash2 size={16} />}
+                            onClick={() => deleteProduct(selectedProduct)}
+                        >
+                            Delete
+                        </Button>
+                        <Button
+                            variant="primary"
+                            icon={<Edit3 size={16} />}
+                            onClick={() => openEditDrawer(selectedProduct)}
+                        >
+                            Edit product
+                        </Button>
+                    </>
+                ) : null}
+            >
+                {selectedProduct && (
+                    <div className="products-detail-content">
+                        <div className="products-detail-hero">
+                            <div className="products-detail-image"><Package size={34} /></div>
+                            <div>
+                                <h3>{selectedProduct.name}</h3>
+                                <span>{selectedProduct.sku}</span>
+                            </div>
+                        </div>
+
+                        <div className="products-detail-status">
+                            <StatusBadge
+                                label={selectedProduct.status}
+                                variant="pill"
+                                tone={selectedProduct.status === "Active" ? "success" : selectedProduct.status === "Draft" ? "neutral" : "danger"}
+                            />
+                            <span>{selectedProduct.category}</span>
+                        </div>
+
+                        <div className="products-detail-price">
+                            <span>SELLING PRICE</span>
+                            <strong>{currency(selectedProduct.price)}</strong>
+                        </div>
+
+                        <div className="products-detail-grid">
+                            <div>
+                                <span>Stock on hand</span>
+                                <strong>{selectedProduct.trackStock ? `${selectedProduct.stock} units` : "Not tracked"}</strong>
+                            </div>
+                            <div>
+                                <span>Category</span>
+                                <strong>{selectedProduct.category}</strong>
+                            </div>
+                        </div>
+
+                        <div className="products-detail-section">
+                            <h4>Description</h4>
+                            <p>{selectedProduct.description || "No product description has been added."}</p>
+                        </div>
+
+                        <div className="products-detail-section">
+                            <h4>Product availability</h4>
+                            <div className="products-availability-actions">
+                                {(["Active", "Draft", "Out of stock"] as ProductStatus[]).map((status) => (
+                                    <Button
+                                        key={status}
+                                        size="small"
+                                        variant={selectedProduct.status === status ? "primary" : "secondary"}
+                                        onClick={() => changeStatus(selectedProduct, status)}
+                                    >
+                                        {status}
+                                        {selectedProduct.status === status && <Check size={14} />}
+                                    </Button>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </SideDrawer>
+
+            <SideDrawer
+                open={drawerOpen}
+                onClose={closeDrawer}
+                eyebrow="PRODUCT CATALOGUE"
+                title={editingId === null ? "Add a product" : "Edit product"}
+                description={editingId === null ? "Add something new to your catalogue." : "Update your product information."}
+                footer={(
+                    <>
+                        <Button variant="secondary" onClick={closeDrawer}>
+                            Cancel
+                        </Button>
+                        <Button
+                            type="submit"
+                            form="products-form"
+                            variant="primary"
+                            icon={<Check size={16} />}
+                        >
+                            {editingId === null ? "Save product" : "Save changes"}
+                        </Button>
+                    </>
+                )}
+            >
+                <form id="products-form" className="products-form" onSubmit={saveProduct}>
+                    <div className="products-form-section">
+                        <h3>Product information</h3>
+                        <FormField label="Product name *">
+
+                            <input
+                                value={form.name}
+                                onChange={(event) => updateForm("name", event.target.value)}
+                                placeholder="e.g. Radiance Renewal Serum"
+                                required
+                            />
+                        </FormField>
+
+                        <div className="products-form-row">
+                            <FormField label="SKU *">
+
+                                <input
+                                    value={form.sku}
+                                    onChange={(event) => updateForm("sku", event.target.value)}
+                                    placeholder="GV-SER-001"
+                                    required
+                                />
+                            </FormField>
+                            <FormField label="Category">
+
+                                <SelectField value={form.category} onChange={(event) => updateForm("category", event.target.value)}>
+                                    <option>Skincare</option>
+                                    <option>Makeup</option>
+                                    <option>Haircare</option>
+                                    <option>Supplements</option>
+                                    <option>Combos & Specials</option>
+                                    <option>Other</option>
+                                </SelectField>
+                            </FormField>
+                        </div>
+
+                        <FormField label="Description">
+
+                            <textarea
+                                value={form.description}
+                                onChange={(event) => updateForm("description", event.target.value)}
+                                placeholder="Tell customers a little about this product..."
+                                rows={4}
+                            />
+                        </FormField>
+                    </div>
+
+                    <div className="products-form-section">
+                        <h3>Pricing & inventory</h3>
+                        <FormField label="Selling price (ZAR) *">
+
+                            <div className="products-price-input">
+                                <span>R</span>
+                                <input
+                                    type="number"
+                                    min="0.01"
+                                    step="0.01"
+                                    value={form.price}
+                                    onChange={(event) => updateForm("price", event.target.value)}
+                                    placeholder="0.00"
+                                    required
+                                />
+                            </div>
+                        </FormField>
+
+                        <label className="products-toggle-row">
+                            <span>
+                                <strong>Track inventory</strong>
+                                <small>Keep track of available stock for this product.</small>
+                            </span>
+                            <input
+                                type="checkbox"
+                                checked={form.trackStock}
+                                onChange={(event) => updateForm("trackStock", event.target.checked)}
+                            />
+                        </label>
+
+                        {form.trackStock && (
+                            <FormField label="Available quantity">
+
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="1"
+                                    value={form.stock}
+                                    onChange={(event) => updateForm("stock", event.target.value)}
+                                />
+                            </FormField>
                         )}
                     </div>
 
-                    <div className="products-filter-tabs">
-                        {["All products", "Active", "Draft", "Out of stock"].map((item) => (
-                            <button
-                                key={item}
-                                className={filter === item ? "active" : ""}
-                                onClick={() => setFilter(item)}
+                    <div className="products-form-section">
+                        <h3>Product status</h3>
+                        <FormField label="Visibility">
+
+                            <SelectField
+                                value={form.status}
+                                onChange={(event) => updateForm("status", event.target.value as ProductStatus)}
                             >
-                                {item}
-                                {item === "Draft" && <span>{draftCount}</span>}
-                            </button>
-                        ))}
+                                <option value="Active">Active</option>
+                                <option value="Draft">Draft</option>
+                                <option value="Out of stock">Out of stock</option>
+                            </SelectField>
+                        </FormField>
                     </div>
-                </div>
 
-                <div className="products-table-wrap">
-                    <table className="products-table">
-                        <thead>
-                            <tr>
-                                <th>PRODUCT</th>
-                                <th>SKU</th>
-                                <th>CATEGORY</th>
-                                <th>PRICE</th>
-                                <th>STOCK</th>
-                                <th>STATUS</th>
-                                <th aria-label="Actions" />
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {filteredProducts.map((product) => (
-                                <tr key={product.id}>
-                                    <td>
-                                        <button
-                                            className="products-product-cell"
-                                            onClick={() => setSelectedProduct(product)}
-                                        >
-                                            <div className="products-product-image">
-                                                <Package size={21} />
-                                            </div>
-                                            <span>
-                                                <strong>{product.name}</strong>
-                                                <small>Added {product.createdAt}</small>
-                                            </span>
-                                        </button>
-                                    </td>
-                                    <td><span className="products-sku">{product.sku}</span></td>
-                                    <td>{product.category}</td>
-                                    <td className="products-price">{currency(product.price)}</td>
-                                    <td>
-                                        {product.trackStock ? (
-                                            <span className={`products-stock ${product.stock === 0 ? "empty" : product.stock <= 5 ? "low" : ""}`}>
-                                                {product.stock} units
-                                            </span>
-                                        ) : (
-                                            <span className="products-untracked">Not tracked</span>
-                                        )}
-                                    </td>
-                                    <td>
-                                        <span className={`products-status ${statusClass(product.status)}`}>
-                                            <i />
-                                            {product.status}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <button
-                                            className="products-row-action"
-                                            aria-label={`Edit ${product.name}`}
-                                            onClick={() => openEditDrawer(product)}
-                                        >
-                                            <MoreHorizontal size={19} />
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-
-                    {filteredProducts.length === 0 && (
-                        <div className="products-empty">
-                            <div><Package size={25} /></div>
-                            <strong>No products found</strong>
-                            <p>Try another search or change your filters.</p>
-                            <button onClick={() => { setSearch(""); setFilter("All products"); }}>
-                                Clear filters
-                            </button>
-                        </div>
-                    )}
-                </div>
-
-                <div className="products-table-footer">
-                    <span>Showing {filteredProducts.length} of {products.length} products</span>
-                    <span className="products-demo-label">DEMO CATALOGUE</span>
-                </div>
-            </section>
-
-            {selectedProduct && (
-                <div className="products-overlay" onMouseDown={() => setSelectedProduct(null)}>
-                    <aside className="products-drawer" onMouseDown={(event) => event.stopPropagation()}>
-                        <div className="products-drawer-header">
-                            <div>
-                                <span className="products-drawer-eyebrow">PRODUCT DETAILS</span>
-                                <h2>Product overview</h2>
-                            </div>
-                            <button className="products-close-button" onClick={() => setSelectedProduct(null)} aria-label="Close">
-                                <X size={20} />
-                            </button>
-                        </div>
-
-                        <div className="products-drawer-body">
-                            <div className="products-detail-hero">
-                                <div className="products-detail-image"><Package size={34} /></div>
-                                <div>
-                                    <h3>{selectedProduct.name}</h3>
-                                    <span>{selectedProduct.sku}</span>
-                                </div>
-                            </div>
-
-                            <div className="products-detail-status">
-                                <span className={`products-status ${statusClass(selectedProduct.status)}`}>
-                                    <i />
-                                    {selectedProduct.status}
-                                </span>
-                                <span>{selectedProduct.category}</span>
-                            </div>
-
-                            <div className="products-detail-price">
-                                <span>SELLING PRICE</span>
-                                <strong>{currency(selectedProduct.price)}</strong>
-                            </div>
-
-                            <div className="products-detail-grid">
-                                <div>
-                                    <span>Stock on hand</span>
-                                    <strong>{selectedProduct.trackStock ? `${selectedProduct.stock} units` : "Not tracked"}</strong>
-                                </div>
-                                <div>
-                                    <span>Category</span>
-                                    <strong>{selectedProduct.category}</strong>
-                                </div>
-                            </div>
-
-                            <div className="products-detail-section">
-                                <h4>Description</h4>
-                                <p>{selectedProduct.description || "No product description has been added."}</p>
-                            </div>
-
-                            <div className="products-detail-section">
-                                <h4>Product availability</h4>
-                                <div className="products-availability-actions">
-                                    {(["Active", "Draft", "Out of stock"] as ProductStatus[]).map((status) => (
-                                        <button
-                                            key={status}
-                                            className={selectedProduct.status === status ? "selected" : ""}
-                                            onClick={() => changeStatus(selectedProduct, status)}
-                                        >
-                                            {status}
-                                            {selectedProduct.status === status && <Check size={14} />}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="products-drawer-footer">
-                            <button className="products-delete-button" onClick={() => deleteProduct(selectedProduct)}>
-                                <Trash2 size={16} />
-                                Delete
-                            </button>
-                            <button className="products-primary-button" onClick={() => openEditDrawer(selectedProduct)}>
-                                <Edit3 size={16} />
-                                Edit product
-                            </button>
-                        </div>
-                    </aside>
-                </div>
-            )}
-
-            {drawerOpen && (
-                <div className="products-overlay" onMouseDown={closeDrawer}>
-                    <aside className="products-drawer" onMouseDown={(event) => event.stopPropagation()}>
-                        <form className="products-form" onSubmit={saveProduct}>
-                            <div className="products-drawer-header">
-                                <div>
-                                    <span className="products-drawer-eyebrow">PRODUCT CATALOGUE</span>
-                                    <h2>{editingId === null ? "Add a product" : "Edit product"}</h2>
-                                    <p>{editingId === null ? "Add something new to your catalogue." : "Update your product information."}</p>
-                                </div>
-                                <button type="button" className="products-close-button" onClick={closeDrawer} aria-label="Close">
-                                    <X size={20} />
-                                </button>
-                            </div>
-
-                            <div className="products-drawer-body">
-                                <div className="products-form-section">
-                                    <h3>Product information</h3>
-                                    <label className="products-field">
-                                        <span>Product name <b>*</b></span>
-                                        <input
-                                            value={form.name}
-                                            onChange={(event) => updateForm("name", event.target.value)}
-                                            placeholder="e.g. Radiance Renewal Serum"
-                                            required
-                                        />
-                                    </label>
-
-                                    <div className="products-form-row">
-                                        <label className="products-field">
-                                            <span>SKU <b>*</b></span>
-                                            <input
-                                                value={form.sku}
-                                                onChange={(event) => updateForm("sku", event.target.value)}
-                                                placeholder="GV-SER-001"
-                                                required
-                                            />
-                                        </label>
-                                        <label className="products-field">
-                                            <span>Category</span>
-                                            <select value={form.category} onChange={(event) => updateForm("category", event.target.value)}>
-                                                <option>Skincare</option>
-                                                <option>Makeup</option>
-                                                <option>Haircare</option>
-                                                <option>Supplements</option>
-                                                <option>Combos & Specials</option>
-                                                <option>Other</option>
-                                            </select>
-                                        </label>
-                                    </div>
-
-                                    <label className="products-field">
-                                        <span>Description</span>
-                                        <textarea
-                                            value={form.description}
-                                            onChange={(event) => updateForm("description", event.target.value)}
-                                            placeholder="Tell customers a little about this product..."
-                                            rows={4}
-                                        />
-                                    </label>
-                                </div>
-
-                                <div className="products-form-section">
-                                    <h3>Pricing & inventory</h3>
-                                    <label className="products-field">
-                                        <span>Selling price (ZAR) <b>*</b></span>
-                                        <div className="products-price-input">
-                                            <span>R</span>
-                                            <input
-                                                type="number"
-                                                min="0.01"
-                                                step="0.01"
-                                                value={form.price}
-                                                onChange={(event) => updateForm("price", event.target.value)}
-                                                placeholder="0.00"
-                                                required
-                                            />
-                                        </div>
-                                    </label>
-
-                                    <label className="products-toggle-row">
-                                        <span>
-                                            <strong>Track inventory</strong>
-                                            <small>Keep track of available stock for this product.</small>
-                                        </span>
-                                        <input
-                                            type="checkbox"
-                                            checked={form.trackStock}
-                                            onChange={(event) => updateForm("trackStock", event.target.checked)}
-                                        />
-                                    </label>
-
-                                    {form.trackStock && (
-                                        <label className="products-field">
-                                            <span>Available quantity</span>
-                                            <input
-                                                type="number"
-                                                min="0"
-                                                step="1"
-                                                value={form.stock}
-                                                onChange={(event) => updateForm("stock", event.target.value)}
-                                            />
-                                        </label>
-                                    )}
-                                </div>
-
-                                <div className="products-form-section">
-                                    <h3>Product status</h3>
-                                    <label className="products-field">
-                                        <span>Visibility</span>
-                                        <select
-                                            value={form.status}
-                                            onChange={(event) => updateForm("status", event.target.value as ProductStatus)}
-                                        >
-                                            <option value="Active">Active</option>
-                                            <option value="Draft">Draft</option>
-                                            <option value="Out of stock">Out of stock</option>
-                                        </select>
-                                    </label>
-                                </div>
-
-                                {formError && <div className="products-form-error">{formError}</div>}
-                            </div>
-
-                            <div className="products-drawer-footer">
-                                <button type="button" className="products-cancel-button" onClick={closeDrawer}>Cancel</button>
-                                <button type="submit" className="products-primary-button">
-                                    <Check size={16} />
-                                    {editingId === null ? "Save product" : "Save changes"}
-                                </button>
-                            </div>
-                        </form>
-                    </aside>
-                </div>
-            )}
+                    {formError && <div className="products-form-error">{formError}</div>}
+                </form>
+            </SideDrawer>
         </div>
     );
 }

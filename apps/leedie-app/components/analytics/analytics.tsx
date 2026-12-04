@@ -2,10 +2,8 @@
 
 import { useMemo, useState } from "react";
 import {
-    ArrowDownRight,
     ArrowUpRight,
     BarChart3,
-    CalendarDays,
     Download,
     MessageCircle,
     ShoppingBag,
@@ -24,6 +22,8 @@ import {
     XAxis,
     YAxis,
 } from "recharts";
+
+import { Button, DataTable, MetricCard } from "@/components/ui";
 
 type Period = "7 days" | "30 days" | "90 days";
 
@@ -97,41 +97,6 @@ const currency = (amount: number) =>
 const compactCurrency = (amount: number) =>
     amount >= 1000 ? `R${(amount / 1000).toFixed(0)}k` : `R${amount}`;
 
-function MetricCard({
-    icon: Icon,
-    label,
-    value,
-    change,
-    positive,
-    note,
-    tone,
-}: {
-    icon: typeof Wallet;
-    label: string;
-    value: string;
-    change: string;
-    positive: boolean;
-    note: string;
-    tone: string;
-}) {
-    return (
-        <div className="analytics-metric-card">
-            <div className={`analytics-metric-icon ${tone}`}>
-                <Icon size={19} />
-            </div>
-            <span className="analytics-metric-label">{label}</span>
-            <strong className="analytics-metric-value">{value}</strong>
-            <div className="analytics-metric-bottom">
-                <span className={`analytics-change ${positive ? "positive" : "negative"}`}>
-                    {positive ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
-                    {change}
-                </span>
-                <span>{note}</span>
-            </div>
-        </div>
-    );
-}
-
 export default function Analytics() {
     const [period, setPeriod] = useState<Period>("30 days");
     const [showOrders, setShowOrders] = useState(false);
@@ -170,67 +135,56 @@ export default function Analytics() {
                     <p>Understand what is working and where your business is growing.</p>
                 </div>
 
-                <div className="analytics-heading-actions">
-                    <div className="analytics-period-control">
-                        <CalendarDays size={16} />
-                        {(["7 days", "30 days", "90 days"] as Period[]).map((item) => (
-                            <button
-                                key={item}
-                                className={period === item ? "active" : ""}
-                                onClick={() => setPeriod(item)}
-                            >
-                                {item}
-                            </button>
-                        ))}
-                    </div>
-                    <button className="analytics-export-button" onClick={exportReport}>
-                        <Download size={16} />
-                        Export
-                    </button>
-                </div>
-            </div>
-
-            <div className="analytics-demo-notice">
-                <BarChart3 size={15} />
-                Demo analytics · Sample business data
             </div>
 
             <div className="analytics-metrics">
                 <MetricCard
-                    icon={Wallet}
                     label="Total revenue"
                     value={currency(totalRevenue)}
-                    change="+18.6%"
-                    positive
-                    note="vs previous period"
-                    tone="purple"
+                    supportingText={
+                        <>
+                            <ArrowUpRight size={14} />
+                            +18.6% vs previous period
+                        </>
+                    }
+                    icon={<Wallet size={18} />}
+                    variant="purple"
                 />
                 <MetricCard
-                    icon={ShoppingBag}
                     label="Orders received"
                     value={totalOrders.toLocaleString("en-ZA")}
-                    change="+12.4%"
-                    positive
-                    note="vs previous period"
-                    tone="blue"
+                    supportingText={
+                        <>
+                            <ArrowUpRight size={14} />
+                            +12.4% vs previous period
+                        </>
+                    }
+                    icon={<ShoppingBag size={18} />}
+                    variant="blue"
                 />
                 <MetricCard
-                    icon={BarChart3}
                     label="Average order value"
                     value={currency(averageOrderValue)}
-                    change="+5.2%"
-                    positive
-                    note="vs previous period"
-                    tone="green"
+                    supportingText={
+                        <>
+                            <ArrowUpRight size={14} />
+                            +5.2% vs previous period
+                        </>
+                    }
+                    icon={<BarChart3 size={18} />}
+                    variant="green"
                 />
                 <MetricCard
-                    icon={Users}
                     label="New customers"
                     value={period === "7 days" ? "18" : period === "30 days" ? "64" : "182"}
-                    change="+9.8%"
-                    positive
-                    note="vs previous period"
-                    tone="orange"
+                    supportingText={
+                        <>
+                            <ArrowUpRight size={14} />
+                            +9.8% vs previous period
+                        </>
+                    }
+                    icon={<Users size={18} />}
+                    variant="orange"
                 />
             </div>
 
@@ -240,14 +194,45 @@ export default function Analytics() {
                         <h2>Revenue overview</h2>
                         <p>Revenue and order activity over time</p>
                     </div>
-                    <div className="analytics-chart-legend">
-                        <span><i className="revenue-dot" /> Revenue</span>
-                        <button
-                            className={showOrders ? "selected" : ""}
-                            onClick={() => setShowOrders(!showOrders)}
-                        >
-                            <i className="orders-dot" /> Orders
-                        </button>
+                    <div className="analytics-revenue-header-actions">
+                        <div className="analytics-revenue-heading-actions">
+                            <div className="analytics-period-control" aria-label="Filter analytics by period">
+                                {(["7 days", "30 days", "90 days"] as Period[]).map((item) => (
+                                    <Button
+                                        key={item}
+                                        type="button"
+                                        size="small"
+                                        variant={period === item ? "primary" : "secondary"}
+                                        onClick={() => setPeriod(item)}
+                                        aria-pressed={period === item}
+                                    >
+                                        {item}
+                                    </Button>
+                                ))}
+                            </div>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                size="small"
+                                icon={<Download size={15} />}
+                                onClick={exportReport}
+                            >
+                                Export
+                            </Button>
+                        </div>
+                        <div className="analytics-chart-legend">
+                            <span><i className="revenue-dot" /> Revenue</span>
+                            <Button
+                                type="button"
+                                variant={showOrders ? "primary" : "ghost"}
+                                size="small"
+                                onClick={() => setShowOrders((current) => !current)}
+                                aria-pressed={showOrders}
+                                icon={<i className="orders-dot" />}
+                            >
+                                Orders
+                            </Button>
+                        </div>
                     </div>
                 </div>
 
@@ -411,43 +396,49 @@ export default function Analytics() {
                         <h2>Top-performing products</h2>
                         <p>Your best sellers by revenue</p>
                     </div>
-                    <button className="analytics-text-action">View catalogue</button>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="small"
+                        icon={<ArrowUpRight size={14} />}
+                        onClick={() => window.dispatchEvent(new CustomEvent("leedie:navigate-page", { detail: "Products" }))}
+                    >
+                        View catalogue
+                    </Button>
                 </div>
 
-                <div className="analytics-products-table-wrap">
-                    <table className="analytics-products-table">
-                        <thead>
-                            <tr>
-                                <th>PRODUCT</th>
-                                <th>UNITS SOLD</th>
-                                <th>REVENUE</th>
-                                <th>PERFORMANCE</th>
+                <DataTable className="analytics-products-data-table" wrapperClassName="analytics-products-table-wrap">
+                    <thead>
+                        <tr>
+                            <th>PRODUCT</th>
+                            <th>UNITS SOLD</th>
+                            <th>REVENUE</th>
+                            <th>PERFORMANCE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {topProducts.map((product, index) => (
+                            <tr key={product.name}>
+                                <td data-label="Product">
+                                    <div className="analytics-product-name">
+                                        <span className="analytics-product-rank">{index + 1}</span>
+                                        <span>
+                                            <strong>{product.name}</strong>
+                                            <small>{product.category}</small>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td data-label="Units sold">{product.units}</td>
+                                <td data-label="Revenue" className="analytics-product-revenue">{currency(product.revenue)}</td>
+                                <td data-label="Performance">
+                                    <div className="analytics-performance" aria-label={`${product.share}% performance`}>
+                                        <span><i style={{ width: `${product.share}%` }} /></span>
+                                    </div>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            {topProducts.map((product, index) => (
-                                <tr key={product.name}>
-                                    <td>
-                                        <div className="analytics-product-name">
-                                            <span className="analytics-product-rank">{index + 1}</span>
-                                            <span>
-                                                <strong>{product.name}</strong>
-                                                <small>{product.category}</small>
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td>{product.units}</td>
-                                    <td className="analytics-product-revenue">{currency(product.revenue)}</td>
-                                    <td>
-                                        <div className="analytics-performance">
-                                            <span><i style={{ width: `${product.share}%` }} /></span>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                        ))}
+                    </tbody>
+                </DataTable>
             </section>
 
             <div className="analytics-insight">

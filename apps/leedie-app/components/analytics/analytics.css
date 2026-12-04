@@ -35,164 +35,11 @@
     font-size: 13px;
 }
 
-.analytics-heading-actions {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-}
-
-.analytics-period-control {
-    display: flex;
-    height: 39px;
-    align-items: center;
-    gap: 2px;
-    padding: 3px 5px;
-    border: 1px solid var(--border-color, #ecebf2);
-    border-radius: 9px;
-    background: var(--surface, #fff);
-    color: #92909e;
-}
-
-.analytics-period-control > svg {
-    margin: 0 5px;
-}
-
-.analytics-period-control button {
-    height: 30px;
-    padding: 0 9px;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: #858391;
-    font-size: 10px;
-    font-weight: 650;
-    cursor: pointer;
-}
-
-.analytics-period-control button.active {
-    background: #f0edff;
-    color: #705dd0;
-}
-
-.analytics-export-button {
-    display: inline-flex;
-    height: 39px;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 0 13px;
-    border: 1px solid var(--border-color, #ecebf2);
-    border-radius: 9px;
-    background: var(--surface, #fff);
-    color: #5e5b6b;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.analytics-export-button:hover {
-    border-color: #c9c2ef;
-    color: #705dd0;
-}
-
-.analytics-demo-notice {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    margin-bottom: 19px;
-    color: #a09eaa;
-    font-size: 10px;
-}
-
-.analytics-demo-notice svg {
-    color: #8b7be8;
-}
-
 .analytics-metrics {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 15px;
     margin-bottom: 20px;
-}
-
-.analytics-metric-card {
-    display: flex;
-    min-width: 0;
-    min-height: 153px;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 17px 19px;
-    border: 1px solid var(--border-color, #ecebf2);
-    border-radius: 13px;
-    background: var(--surface, #fff);
-}
-
-.analytics-metric-icon {
-    display: grid;
-    width: 35px;
-    height: 35px;
-    place-items: center;
-    margin-bottom: 12px;
-    border-radius: 10px;
-}
-
-.analytics-metric-icon.purple {
-    background: #f0edff;
-    color: #806de4;
-}
-
-.analytics-metric-icon.blue {
-    background: #eaf3ff;
-    color: #528bd4;
-}
-
-.analytics-metric-icon.green {
-    background: #e9f8f0;
-    color: #35a875;
-}
-
-.analytics-metric-icon.orange {
-    background: #fff1e7;
-    color: #dc9362;
-}
-
-.analytics-metric-label {
-    color: var(--text-secondary, #858493);
-    font-size: 11px;
-}
-
-.analytics-metric-value {
-    margin-top: 3px;
-    color: var(--text-primary, #242331);
-    font-size: 23px;
-    font-weight: 750;
-    letter-spacing: -0.7px;
-}
-
-.analytics-metric-bottom {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin-top: 8px;
-    color: #a09eaa;
-    font-size: 9px;
-}
-
-.analytics-change {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    font-size: 10px;
-    font-weight: 750;
-}
-
-.analytics-change.positive {
-    color: #36a174;
-}
-
-.analytics-change.negative {
-    color: #d16c69;
 }
 
 .analytics-chart-card {
@@ -227,29 +74,39 @@
     font-size: 10px;
 }
 
+.analytics-revenue-header-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.analytics-revenue-heading-actions,
+.analytics-period-control,
+.analytics-chart-legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.analytics-period-control {
+    gap: 6px;
+}
+
 .analytics-chart-legend {
     display: flex;
     align-items: center;
     gap: 15px;
 }
 
-.analytics-chart-legend span,
-.analytics-chart-legend button {
+.analytics-chart-legend span {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    border: 0;
-    background: transparent;
     color: #888694;
     font-size: 10px;
-}
-
-.analytics-chart-legend button {
-    cursor: pointer;
-}
-
-.analytics-chart-legend button.selected {
-    color: #d58c60;
 }
 
 .analytics-chart-legend i {
@@ -260,6 +117,46 @@
 
 .analytics-chart-legend .revenue-dot {
     background: #7967df;
+}
+
+
+/* Revenue controls stay grouped at the far right of the overview header. */
+.analytics-revenue-heading-actions {
+    margin-left: auto;
+}
+
+.analytics-period-control > button,
+.analytics-revenue-heading-actions > button {
+    flex: 0 0 auto;
+}
+
+/* Keep the table flush with its section; only the heading carries card padding. */
+.analytics-products-table-wrap {
+    padding: 14px 0 18px;
+}
+
+.ui-data-table.analytics-products-data-table {
+    width: 100%;
+}
+
+.ui-data-table.analytics-products-data-table tbody tr {
+    border-left: 0;
+}
+
+.ui-data-table.analytics-products-data-table th,
+.ui-data-table.analytics-products-data-table td {
+    padding-right: 10px;
+    padding-left: 10px;
+}
+
+.ui-data-table.analytics-products-data-table th:first-child,
+.ui-data-table.analytics-products-data-table td:first-child {
+    padding-left: 10px;
+}
+
+.ui-data-table.analytics-products-data-table th:last-child,
+.ui-data-table.analytics-products-data-table td:last-child {
+    padding-right: 10px;
 }
 
 .analytics-chart-legend .orders-dot {
@@ -421,52 +318,11 @@
 }
 
 .analytics-products-card {
-    padding: 21px 22px 8px;
+    padding: 0;
 }
 
-.analytics-text-action {
-    border: 0;
-    background: transparent;
-    color: #7664d6;
-    font-size: 10px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.analytics-products-table-wrap {
-    width: 100%;
-    overflow-x: auto;
-    margin-top: 19px;
-}
-
-.analytics-products-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-    white-space: nowrap;
-}
-
-.analytics-products-table th {
-    height: 38px;
-    padding: 0 12px;
-    border-bottom: 1px solid #efedf4;
-    color: #a09eaa;
-    font-size: 9px;
-    font-weight: 750;
-    letter-spacing: 0.6px;
-}
-
-.analytics-products-table th:first-child,
-.analytics-products-table td:first-child {
-    padding-left: 0;
-}
-
-.analytics-products-table td {
-    height: 60px;
-    padding: 8px 12px;
-    border-bottom: 1px solid #f2f1f5;
-    color: #777584;
-    font-size: 10px;
+.analytics-products-card > .analytics-card-heading {
+    padding: 21px 22px 17px;
 }
 
 .analytics-product-name {
@@ -518,6 +374,12 @@
     background: #f0eff5;
 }
 
+.analytics-performance span {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
 .analytics-performance i {
     display: block;
     height: 100%;
@@ -561,11 +423,6 @@
 }
 
 @media (max-width: 1150px) {
-    .analytics-page {
-        padding-right: 25px;
-        padding-left: 25px;
-    }
-
     .analytics-metrics {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -577,67 +434,90 @@
         flex-direction: column;
     }
 
-    .analytics-heading-actions {
-        width: 100%;
-        justify-content: space-between;
-    }
-
     .analytics-secondary-grid {
         grid-template-columns: 1fr;
     }
 }
 
 @media (max-width: 600px) {
-    .analytics-page {
-        padding: 23px 15px 35px;
-    }
-
     .analytics-heading h1 {
         font-size: 25px;
-    }
-
-    .analytics-heading-actions {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    .analytics-period-control {
-        justify-content: space-between;
-    }
-
-    .analytics-period-control button {
-        flex: 1;
-        padding: 0 5px;
-    }
-
-    .analytics-export-button {
-        width: 100%;
     }
 
     .analytics-metrics {
         gap: 9px;
     }
 
-    .analytics-metric-card {
-        min-height: 145px;
-        padding: 13px;
+    .analytics-card-heading {
+        align-items: flex-start;
+        flex-direction: column;
     }
 
-    .analytics-metric-value {
-        font-size: 19px;
+    .analytics-revenue-header-actions {
+        width: 100%;
+        align-items: flex-start;
     }
 
-    .analytics-metric-bottom {
-        gap: 3px;
-        font-size: 8px;
+    .analytics-revenue-heading-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .analytics-revenue-heading-actions {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 7px;
+        justify-content: stretch;
+        margin-left: 0;
+    }
+
+    .analytics-period-control {
+        display: contents;
+    }
+
+    .analytics-revenue-heading-actions > button,
+    .analytics-period-control > button {
+        width: 100%;
+        min-width: 0;
+        padding-right: 5px;
+        padding-left: 5px;
+        justify-content: center;
+        white-space: nowrap;
+    }
+
+    .analytics-products-table-wrap {
+        padding: 0 14px 18px;
+    }
+
+    .ui-data-table.analytics-products-data-table tbody {
+        gap: 12px;
+    }
+
+    .ui-data-table.analytics-products-data-table tbody tr {
+        padding: 9px 12px;
+        border: 1px solid #ebe9f1;
+        border-radius: 11px;
+    }
+
+    .ui-data-table.analytics-products-data-table td {
+        padding-right: 0;
+        padding-left: 0;
     }
 
     .analytics-revenue-card,
     .analytics-channel-card,
-    .analytics-orders-card,
-    .analytics-products-card {
+    .analytics-orders-card {
         padding-right: 14px;
         padding-left: 14px;
+    }
+
+    .analytics-products-card {
+        padding: 0;
+    }
+
+    .analytics-products-card > .analytics-card-heading {
+        padding: 17px 14px 14px;
     }
 
     .analytics-revenue-chart {
@@ -668,25 +548,12 @@
         font-size: 9px;
     }
 
-    .analytics-products-table th,
-    .analytics-products-table td {
-        padding-right: 9px;
-        padding-left: 9px;
-    }
-
     .analytics-performance {
         width: 75px;
     }
 }
 
 @media (max-width: 370px) {
-    .analytics-metric-card > span {
-        font-size: 10px;
-    }
-
-    .analytics-metric-value {
-        font-size: 17px;
-    }
 
     .analytics-channel-content {
         flex-direction: column;
@@ -695,19 +562,5 @@
 
     .analytics-channel-legend {
         max-width: none;
-    }
-}
-
-@media (max-width: 1150px) {
-    .analytics-page {
-        padding-right: 0;
-        padding-left: 0;
-    }
-}
-
-@media (max-width: 600px) {
-    .analytics-page {
-        padding-right: 0;
-        padding-left: 0;
     }
 }

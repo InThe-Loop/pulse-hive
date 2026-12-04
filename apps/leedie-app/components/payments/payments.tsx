@@ -1,20 +1,36 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
     ArrowDownLeft,
+    ArrowDownUp,
     Check,
     CheckCircle2,
     Clock3,
+    Copy,
+    Download,
     Eye,
     FileImage,
     Flag,
-    MoreHorizontal,
+    ChevronDown,
+    ChevronRight,
     Search,
     ShieldCheck,
     X,
     XCircle,
 } from "lucide-react";
+
+import {
+    Button,
+    DataTable,
+    EmptyState,
+    FormField,
+    IconButton,
+    MetricCard,
+    SearchField,
+    SideDrawer,
+    StatusBadge as SharedStatusBadge,
+} from "@/components/ui";
 
 import "./payments.css";
 
@@ -245,9 +261,18 @@ const filters = [
     "Awaiting review",
     "Under review",
     "Verified",
+    "Partial payments",
+    "Needs attention",
     "Rejected",
     "Flagged",
 ] as const;
+
+const metricVariants = {
+    amber: "orange",
+    blue: "blue",
+    green: "green",
+    purple: "purple",
+} as const;
 
 const currency = (amount: number) =>
     new Intl.NumberFormat("en-ZA", {
@@ -256,15 +281,16 @@ const currency = (amount: number) =>
         maximumFractionDigits: 2,
     }).format(amount);
 
-function StatusBadge({ status }: { status: PaymentStatus }) {
-    const className = status.toLowerCase().replaceAll(" ", "-");
+function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
+    const tone = {
+        "Awaiting review": "pending",
+        "Under review": "review",
+        Verified: "success",
+        Rejected: "danger",
+        Flagged: "warning",
+    }[status] as "pending" | "review" | "success" | "danger" | "warning";
 
-    return (
-        <span className={`payment-status payment-status-${className}`}>
-            <span />
-            {status}
-        </span>
-    );
+    return <SharedStatusBadge label={status} tone={tone} variant="pill" />;
 }
 
 export default function Payments() {
@@ -272,6 +298,9 @@ export default function Payments() {
     const [activeFilter, setActiveFilter] =
         useState<(typeof filters)[number]>("All payments");
     const [searchTerm, setSearchTerm] = useState("");
+    const [sortBy, setSortBy] = useState("newest");
+    const [sortOpen, setSortOpen] = useState(false);
+    const sortControlRef = useRef<HTMLDivElement>(null);
     const [selectedPaymentId, setSelectedPaymentId] = useState<string | null>(
         null
     );
@@ -279,6 +308,49 @@ export default function Payments() {
     const [showRejectForm, setShowRejectForm] = useState(false);
     const [showProof, setShowProof] = useState(false);
     const [notice, setNotice] = useState("");
+    const [reviewChecks, setReviewChecks] = useState({
+        amount: false,
+        reference: false,
+        recipient: false,
+    });
+
+    const reviewReady =
+        reviewChecks.amount && reviewChecks.reference && reviewChecks.recipient;
+
+    useEffect(() => {
+        if (!sortOpen) {
+            return;
+        }
+
+        const handlePointerDown = (event: PointerEvent) => {
+            if (!(event.target instanceof Node)) {
+                return;
+            }
+
+            if (!sortControlRef.current?.contains(event.target)) {
+                setSortOpen(false);
+            }
+        };
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setSortOpen(false);
+            }
+        };
+
+        document.addEventListener("pointerdown", handlePointerDown);
+        document.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            document.removeEventListener("pointerdown", handlePointerDown);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [sortOpen]);
+
+    const openPayment = (paymentId: string) => {
+        setReviewChecks({ amount: false, reference: false, recipient: false });
+        setSelectedPaymentId(paymentId);
+    };
 
     const selectedPayment =
         payments.find((payment) => payment.id === selectedPaymentId) ?? null;
@@ -289,7 +361,13 @@ export default function Payments() {
         return payments.filter((payment) => {
             const matchesFilter =
                 activeFilter === "All payments" ||
-                payment.status === activeFilter;
+                (activeFilter === "Partial payments"
+                    ? payment.amountSubmitted < payment.orderTotal
+                    : activeFilter === "Needs attention"
+                        ? payment.status === "Flagged" ||
+                          payment.status === "Rejected" ||
+                          payment.amountSubmitted < payment.orderTotal
+                        : payment.status === activeFilter);
 
             const matchesSearch =
                 !query ||
@@ -298,15 +376,29 @@ export default function Payments() {
                     payment.orderReference,
                     payment.customer,
                     payment.email,
+                    payment.method,
                     payment.transactionReference,
+                    payment.proofFile,
+                    payment.note,
                 ]
                     .join(" ")
                     .toLowerCase()
                     .includes(query);
 
             return matchesFilter && matchesSearch;
+        }).sort((a, b) => {
+            if (sortBy === "oldest") {
+                return new Date(a.submittedAt).getTime() - new Date(b.submittedAt).getTime();
+            }
+            if (sortBy === "highest") {
+                return b.amountSubmitted - a.amountSubmitted;
+            }
+            if (sortBy === "lowest") {
+                return a.amountSubmitted - b.amountSubmitted;
+            }
+            return new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime();
         });
-    }, [payments, activeFilter, searchTerm]);
+    }, [payments, activeFilter, searchTerm, sortBy]);
 
     const metrics = useMemo(() => {
         const awaiting = payments.filter(
@@ -440,6 +532,73 @@ export default function Payments() {
         );
     };
 
+    const startReview = () => {
+        if (!selectedPayment) return;
+
+        updatePayment(
+            selectedPayment.id,
+            "Under review",
+            "Review started",
+            "Payment was opened for manual review."
+        );
+    };
+
+    const exportPayments = () => {
+        const headers = [
+            "Payment reference",
+            "Order reference",
+            "Customer",
+            "Email",
+            "Submitted at",
+            "Payment method",
+            "Transaction reference",
+            "Order total (ZAR)",
+            "Amount submitted (ZAR)",
+            "Outstanding (ZAR)",
+            "Status",
+        ];
+        const rows = filteredPayments.map((payment) => [
+            payment.reference,
+            payment.orderReference,
+            payment.customer,
+            payment.email,
+            payment.submittedAt,
+            payment.method,
+            payment.transactionReference,
+            payment.orderTotal,
+            payment.amountSubmitted,
+            Math.max(payment.orderTotal - payment.amountSubmitted, 0),
+            payment.status,
+        ]);
+        const csv = [headers, ...rows]
+            .map((row) => row.map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`).join(","))
+            .join("\r\n");
+        const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `leedie-payment-report-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        setNotice(`Exported ${filteredPayments.length} payment records.`);
+    };
+
+    const copyTransactionReference = async () => {
+        if (!selectedPayment || !navigator.clipboard?.writeText) {
+            setNotice("Copy to clipboard is unavailable in this browser.");
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(selectedPayment.transactionReference);
+            setNotice(`Transaction reference copied: ${selectedPayment.transactionReference}`);
+        } catch {
+            setNotice("Could not copy the transaction reference.");
+        }
+    };
+
     const closeDrawer = () => {
         setSelectedPaymentId(null);
         setShowRejectForm(false);
@@ -464,30 +623,31 @@ export default function Payments() {
                 <div className="payments-notice" role="status">
                     <CheckCircle2 size={17} />
                     {notice}
-                    <button
+                    <IconButton
+                        className="payments-notice-dismiss"
                         onClick={() => setNotice("")}
                         aria-label="Dismiss notification"
                     >
                         <X size={16} />
-                    </button>
+                    </IconButton>
                 </div>
             )}
 
             <div className="payment-metrics">
                 {metrics.map((metric) => {
                     const Icon = metric.icon;
+                    const variant =
+                        metricVariants[metric.tone as keyof typeof metricVariants];
 
                     return (
-                        <div className="payment-metric-card" key={metric.label}>
-                            <div className="payment-metric-top">
-                                <span>{metric.label}</span>
-                                <span className={`payment-metric-icon ${metric.tone}`}>
-                                    <Icon size={18} />
-                                </span>
-                            </div>
-                            <strong>{metric.value}</strong>
-                            <small>{currency(metric.amount)} submitted</small>
-                        </div>
+                        <MetricCard
+                            key={metric.label}
+                            label={metric.label}
+                            value={metric.value}
+                            supportingText={`${currency(metric.amount)} submitted`}
+                            icon={<Icon size={18} />}
+                            variant={variant}
+                        />
                     );
                 })}
             </div>
@@ -501,63 +661,131 @@ export default function Payments() {
                             details.
                         </p>
                     </div>
-                    <span className="payments-record-count">
-                        {filteredPayments.length} records
-                    </span>
-                </div>
-
-                <div className="payments-toolbar">
-                    <div className="payments-tabs" role="tablist">
-                        {filters.map((filter) => (
-                            <button
-                                key={filter}
-                                className={
-                                    activeFilter === filter
-                                        ? "payment-tab active"
-                                        : "payment-tab"
-                                }
-                                onClick={() => setActiveFilter(filter)}
-                                role="tab"
-                                aria-selected={activeFilter === filter}
+                    <div className="payments-table-actions">
+                        <div className="ui-sort-control" ref={sortControlRef}>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                size="small"
+                                className="ui-sort-trigger"
+                                icon={<ArrowDownUp size={15} />}
+                                onClick={() => setSortOpen((current) => !current)}
+                                aria-expanded={sortOpen}
+                                aria-haspopup="menu"
+                                aria-label="Sort payments"
                             >
-                                {filter}
-                                {filter === "Awaiting review" && (
-                                    <span>
-                                        {
-                                            payments.filter(
-                                                (payment) =>
-                                                    payment.status ===
-                                                    "Awaiting review"
-                                            ).length
-                                        }
-                                    </span>
-                                )}
-                            </button>
-                        ))}
+                                {{
+                                    newest: "Newest first",
+                                    oldest: "Oldest first",
+                                    highest: "Highest amount",
+                                    lowest: "Lowest amount",
+                                }[sortBy]}
+                                <ChevronDown size={15} />
+                            </Button>
+
+                            {sortOpen && (
+                                <div className="ui-sort-menu" role="menu">
+                                    {[
+                                        { label: "Newest first", value: "newest" },
+                                        { label: "Oldest first", value: "oldest" },
+                                        { label: "Highest amount", value: "highest" },
+                                        { label: "Lowest amount", value: "lowest" },
+                                    ].map((option) => (
+                                        <button
+                                            type="button"
+                                            key={option.value}
+                                            role="menuitemradio"
+                                            aria-checked={sortBy === option.value}
+                                            className={`ui-sort-option ${sortBy === option.value ? "ui-sort-option-active" : ""}`}
+                                            onClick={() => {
+                                                setSortBy(option.value);
+                                                setSortOpen(false);
+                                            }}
+                                        >
+                                            <span>{option.label}</span>
+                                            {sortBy === option.value && <Check size={14} />}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                        <Button
+                            variant="secondary"
+                            size="small"
+                            icon={<Download size={15} />}
+                            onClick={exportPayments}
+                            disabled={filteredPayments.length === 0}
+                        >
+                            Export
+                        </Button>
                     </div>
-
-                    <label className="payments-search">
-                        <Search size={17} />
-                        <input
-                            value={searchTerm}
-                            onChange={(event) =>
-                                setSearchTerm(event.target.value)
-                            }
-                            placeholder="Search payments..."
-                        />
-                        {searchTerm && (
-                            <button
-                                onClick={() => setSearchTerm("")}
-                                aria-label="Clear search"
-                            >
-                                <X size={15} />
-                            </button>
-                        )}
-                    </label>
                 </div>
 
-                <div className="payments-table-wrap">
-                    <table className="payments-table">
+                <DataTable
+                    toolbar={
+                        <>
+
+                            <div className="ui-data-table-toolbar-filters payments-tabs" role="tablist" aria-label="Filter payments">
+                                {filters.map((filter) => {
+                                    const count = filter === "All payments"
+                                        ? payments.length
+                                        : filter === "Partial payments"
+                                            ? payments.filter((payment) => payment.amountSubmitted < payment.orderTotal).length
+                                            : filter === "Needs attention"
+                                                ? payments.filter((payment) =>
+                                                    payment.status === "Flagged" ||
+                                                    payment.status === "Rejected" ||
+                                                    payment.amountSubmitted < payment.orderTotal
+                                                ).length
+                                                : payments.filter((payment) => payment.status === filter).length;
+
+                                    return (
+                                        <button
+                                            key={filter}
+                                            className={
+                                                activeFilter === filter
+                                                    ? "payment-tab active"
+                                                    : "payment-tab"
+                                            }
+                                            onClick={() => setActiveFilter(filter)}
+                                            role="tab"
+                                            aria-selected={activeFilter === filter}
+                                        >
+                                            {filter}
+                                            <span>{count}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                            <div className="ui-data-table-toolbar-search">
+                                <SearchField
+                                    value={searchTerm}
+                                    onChange={setSearchTerm}
+                                    placeholder="Search payments..."
+                                    aria-label="Search payments"
+                                    size="small"
+                                />
+                            </div>
+                        </>
+                    }
+                    toolbarClassName="payments-toolbar"
+                    className="payments-table sales-data-table"
+                    wrapperClassName="payments-table-wrap"
+                    empty={filteredPayments.length === 0}
+                    emptyState={
+                        <EmptyState
+                            icon={<Search size={25} />}
+                            title="No payments found"
+                            description="Try changing your filters or search term."
+                            className="payments-empty"
+                        />
+                    }
+                    footer={
+                        <span>
+                            Showing {filteredPayments.length} of {payments.length} payments
+                        </span>
+                    }
+                >
                         <thead>
                             <tr>
                                 <th>Payment / order</th>
@@ -566,7 +794,7 @@ export default function Payments() {
                                 <th>Amount submitted</th>
                                 <th>Method</th>
                                 <th>Status</th>
-                                <th />
+                                <th>Open</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -578,103 +806,143 @@ export default function Payments() {
 
                                 return (
                                     <tr
+                                        data-clickable="true"
                                         key={payment.id}
                                         onClick={() =>
-                                            setSelectedPaymentId(payment.id)
+                                            openPayment(payment.id)
                                         }
                                     >
-                                        <td>
-                                            <strong>{payment.reference}</strong>
-                                            <small>{payment.orderReference}</small>
+                                        <td data-label="Payment / order">
+                                            <div className="payment-reference-cell">
+                                                <strong>{payment.reference}</strong>
+                                                <small>{payment.orderReference}</small>
+                                            </div>
                                         </td>
-                                        <td>
-                                            <strong>{payment.customer}</strong>
-                                            <small>{payment.email}</small>
+                                        <td data-label="Customer">
+                                            <div className="payment-customer-cell">
+                                                <strong>{payment.customer}</strong>
+                                                <small>{payment.email}</small>
+                                            </div>
                                         </td>
-                                        <td>
+                                        <td data-label="Submitted">
                                             <span>{payment.submittedAt}</span>
                                         </td>
-                                        <td>
-                                            <strong>
-                                                {currency(payment.amountSubmitted)}
-                                            </strong>
-                                            {outstanding > 0 && (
-                                                <small className="payment-outstanding">
-                                                    {currency(outstanding)} outstanding
-                                                </small>
-                                            )}
+                                        <td data-label="Amount submitted">
+                                            <div className="payment-amount-cell">
+                                                <strong>
+                                                    {currency(payment.amountSubmitted)}
+                                                </strong>
+                                                {outstanding > 0 && (
+                                                    <small className="payment-outstanding">
+                                                        {currency(outstanding)} outstanding
+                                                    </small>
+                                                )}
+                                            </div>
                                         </td>
-                                        <td>
+                                        <td data-label="Method">
                                             <span>{payment.method}</span>
                                         </td>
-                                        <td>
-                                            <StatusBadge status={payment.status} />
+                                        <td data-label="Status">
+                                            <PaymentStatusBadge status={payment.status} />
                                         </td>
-                                        <td>
-                                            <button
-                                                className="payment-row-action"
+                                        <td data-label="Open">
+                                            <IconButton
                                                 aria-label={`Review ${payment.reference}`}
                                                 onClick={(event) => {
                                                     event.stopPropagation();
-                                                    setSelectedPaymentId(payment.id);
+                                                    openPayment(payment.id);
                                                 }}
                                             >
-                                                <MoreHorizontal size={19} />
-                                            </button>
+                                                <ChevronRight size={19} />
+                                            </IconButton>
                                         </td>
                                     </tr>
                                 );
                             })}
                         </tbody>
-                    </table>
-
-                    {filteredPayments.length === 0 && (
-                        <div className="payments-empty">
-                            <Search size={25} />
-                            <strong>No payments found</strong>
-                            <span>
-                                Try changing your filters or search term.
-                            </span>
-                        </div>
-                    )}
-                </div>
+                </DataTable>
             </section>
 
-            {selectedPayment && (
-                <div
-                    className="payment-drawer-backdrop"
-                    onMouseDown={(event) => {
-                        if (event.target === event.currentTarget) closeDrawer();
-                    }}
-                >
-                    <aside
-                        className="payment-drawer"
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label={`Review payment ${selectedPayment.reference}`}
-                    >
-                        <div className="payment-drawer-header">
-                            <div>
-                                <span className="payments-eyebrow">
-                                    PAYMENT REVIEW
-                                </span>
-                                <h2>{selectedPayment.reference}</h2>
-                                <span className="payment-drawer-order">
-                                    Order {selectedPayment.orderReference}
-                                </span>
-                            </div>
-                            <button
-                                className="payment-drawer-close"
-                                onClick={closeDrawer}
-                                aria-label="Close payment details"
-                            >
-                                <X size={20} />
-                            </button>
-                        </div>
-
-                        <div className="payment-drawer-body">
+            <SideDrawer
+                open={!!selectedPayment}
+                onClose={closeDrawer}
+                eyebrow="PAYMENT REVIEW"
+                title={selectedPayment?.reference ?? ""}
+                description={selectedPayment ? `Order ${selectedPayment.orderReference}` : undefined}
+                width="500px"
+                className="payment-detail-drawer"
+                footer={selectedPayment ? (
+                    <div className="payment-drawer-actions">
+                        {showRejectForm ? (
+                            <>
+                                <Button
+                                    variant="secondary"
+                                    size="medium"
+                                    onClick={() => {
+                                        setShowRejectForm(false);
+                                        setRejectionReason("");
+                                    }}
+                                >
+                                    Cancel
+                                </Button>
+                                <Button
+                                    variant="danger"
+                                    size="medium"
+                                    icon={<XCircle size={16} />}
+                                    disabled={!rejectionReason.trim()}
+                                    onClick={rejectPayment}
+                                >
+                                    Confirm rejection
+                                </Button>
+                            </>
+                        ) : (
+                            <>
+                                {selectedPayment.status === "Awaiting review" && (
+                                    <Button
+                                        variant="secondary"
+                                        size="medium"
+                                        icon={<Eye size={16} />}
+                                        onClick={startReview}
+                                    >
+                                        Start review
+                                    </Button>
+                                )}
+                                <Button
+                                    variant="secondary"
+                                    size="medium"
+                                    icon={<Flag size={16} />}
+                                    onClick={flagPayment}
+                                    disabled={selectedPayment.status === "Flagged"}
+                                >
+                                    Flag
+                                </Button>
+                                <Button
+                                    variant="danger"
+                                    size="medium"
+                                    icon={<XCircle size={16} />}
+                                    onClick={() => setShowRejectForm(true)}
+                                    disabled={selectedPayment.status === "Rejected" || selectedPayment.status === "Verified"}
+                                >
+                                    Reject
+                                </Button>
+                                <Button
+                                    variant="primary"
+                                    size="medium"
+                                    icon={<Check size={16} />}
+                                    onClick={verifyPayment}
+                                    disabled={selectedPayment.status === "Verified" || !reviewReady}
+                                >
+                                    Verify
+                                </Button>
+                            </>
+                        )}
+                    </div>
+                ) : null}
+            >
+                {selectedPayment && (
+                    <>
                             <div className="payment-drawer-status">
-                                <StatusBadge status={selectedPayment.status} />
+                                <PaymentStatusBadge status={selectedPayment.status} />
                                 <span>Submitted {selectedPayment.submittedAt}</span>
                             </div>
 
@@ -682,6 +950,8 @@ export default function Payments() {
                                 <div className="payment-section-heading">
                                     <h3>Proof of payment</h3>
                                     <button
+                                        type="button"
+                                        className="payment-proof-toggle"
                                         onClick={() => setShowProof(!showProof)}
                                     >
                                         <Eye size={15} />
@@ -698,7 +968,7 @@ export default function Payments() {
                                     </span>
                                     <span className="payment-proof-copy">
                                         <strong>{selectedPayment.proofFile}</strong>
-                                        <small>Customer-submitted attachment · Demo preview</small>
+                                        <small>Customer-submitted attachment</small>
                                     </span>
                                     <Eye size={17} />
                                 </button>
@@ -738,10 +1008,6 @@ export default function Payments() {
                                                 <span>Submitted by</span>
                                                 <strong>{selectedPayment.customer}</strong>
                                             </div>
-                                        </div>
-                                        <div className="proof-preview-disclaimer">
-                                            Illustrative preview only. This is
-                                            not a bank-verified receipt.
                                         </div>
                                     </div>
                                 )}
@@ -815,8 +1081,72 @@ export default function Payments() {
                                 )}
                             </section>
 
+                            <section className="payment-detail-section payment-review-checklist">
+                                <div className="payment-section-heading">
+                                    <h3>Verification checklist</h3>
+                                    <span className={reviewReady ? "payment-checklist-complete" : "payment-checklist-progress"}>
+                                        {Object.values(reviewChecks).filter(Boolean).length}/3 complete
+                                    </span>
+                                </div>
+                                <p className="payment-checklist-hint">
+                                    Confirm each item against the actual bank transaction before verifying.
+                                </p>
+                                <label>
+                                    <input
+                                        type="checkbox"
+                                        checked={reviewChecks.amount}
+                                        onChange={(event) => setReviewChecks((current) => ({
+                                            ...current,
+                                            amount: event.target.checked,
+                                        }))}
+                                    />
+                                    <span>
+                                        <strong>Amount matches</strong>
+                                        <small>Confirm the received amount against the order balance.</small>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input
+                                        type="checkbox"
+                                        checked={reviewChecks.reference}
+                                        onChange={(event) => setReviewChecks((current) => ({
+                                            ...current,
+                                            reference: event.target.checked,
+                                        }))}
+                                    />
+                                    <span>
+                                        <strong>Reference matches</strong>
+                                        <small>Check the transaction reference in the bank record.</small>
+                                    </span>
+                                </label>
+                                <label>
+                                    <input
+                                        type="checkbox"
+                                        checked={reviewChecks.recipient}
+                                        onChange={(event) => setReviewChecks((current) => ({
+                                            ...current,
+                                            recipient: event.target.checked,
+                                        }))}
+                                    />
+                                    <span>
+                                        <strong>Recipient confirmed</strong>
+                                        <small>Confirm the payment reached the correct business account.</small>
+                                    </span>
+                                </label>
+                            </section>
+
                             <section className="payment-detail-section">
-                                <h3>Transaction details</h3>
+                                <div className="payment-section-heading">
+                                    <h3>Transaction details</h3>
+                                    <Button
+                                        variant="ghost"
+                                        size="small"
+                                        icon={<Copy size={14} />}
+                                        onClick={copyTransactionReference}
+                                    >
+                                        Copy reference
+                                    </Button>
+                                </div>
                                 <div className="payment-transaction-details">
                                     <div>
                                         <span>Customer</span>
@@ -872,86 +1202,26 @@ export default function Payments() {
 
                             {showRejectForm && (
                                 <section className="payment-rejection-form">
-                                    <label htmlFor="payment-rejection-reason">
-                                        Reason for rejection
-                                    </label>
-                                    <textarea
-                                        id="payment-rejection-reason"
-                                        value={rejectionReason}
-                                        onChange={(event) =>
-                                            setRejectionReason(event.target.value)
-                                        }
-                                        placeholder="Explain what needs to be corrected..."
-                                        rows={3}
-                                    />
+                                    <FormField label="Reason for rejection">
+                                        <textarea
+                                            id="payment-rejection-reason"
+                                            value={rejectionReason}
+                                            onChange={(event) =>
+                                                setRejectionReason(event.target.value)
+                                            }
+                                            placeholder="Explain what needs to be corrected..."
+                                            rows={3}
+                                        />
+                                    </FormField>
                                     <small>
                                         This reason will be included in the
                                         payment review history.
                                     </small>
                                 </section>
                             )}
-                        </div>
-
-                        <div className="payment-drawer-footer">
-                            {showRejectForm ? (
-                                <>
-                                    <button
-                                        className="payment-button secondary"
-                                        onClick={() => {
-                                            setShowRejectForm(false);
-                                            setRejectionReason("");
-                                        }}
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button
-                                        className="payment-button danger"
-                                        disabled={!rejectionReason.trim()}
-                                        onClick={rejectPayment}
-                                    >
-                                        <XCircle size={16} />
-                                        Confirm rejection
-                                    </button>
-                                </>
-                            ) : (
-                                <>
-                                    <button
-                                        className="payment-button secondary"
-                                        onClick={flagPayment}
-                                        disabled={
-                                            selectedPayment.status === "Flagged"
-                                        }
-                                    >
-                                        <Flag size={16} />
-                                        Flag
-                                    </button>
-                                    <button
-                                        className="payment-button reject"
-                                        onClick={() => setShowRejectForm(true)}
-                                        disabled={
-                                            selectedPayment.status === "Rejected" ||
-                                            selectedPayment.status === "Verified"
-                                        }
-                                    >
-                                        <XCircle size={16} />
-                                        Reject
-                                    </button>
-                                    <button
-                                        className="payment-button primary"
-                                        onClick={verifyPayment}
-                                        disabled={
-                                            selectedPayment.status === "Verified"
-                                        }
-                                    >
-                                        <Check size={16} />
-                                        Verify payment
-                                    </button>
-                                </>
-                            )}
-                        </div>
-                    </aside>
-                </div>
-            )}
+                    </>
+                )}
+            </SideDrawer>
         </div>
     );
 }

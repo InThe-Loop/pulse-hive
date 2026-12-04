@@ -15,7 +15,7 @@
     margin-bottom: 28px;
 }
 
-.sales-eyebrow, .sales-drawer-eyebrow {
+.sales-eyebrow{
     color: #9993b1;
     font-size: 10px;
     font-weight: 800;
@@ -36,44 +36,6 @@
     font-size: 13px;
 }
 
-.sales-primary-button, .sales-secondary-button {
-    display: inline-flex;
-    min-height: 43px;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    padding: 0 17px;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 160ms ease,
-        border-color 160ms ease,
-        transform 160ms ease;
-}
-
-.sales-primary-button {
-    background: #7659d6;
-    color: #fff;
-    box-shadow: 0 5px 13px rgba(118, 89, 214, 0.15);
-}
-
-.sales-primary-button:hover {
-    background: #684acb;
-    transform: translateY(-1px);
-}
-
-.sales-secondary-button {
-    border-color: #e8e6ef;
-    background: #fff;
-    color: #555263;
-}
-
-.sales-secondary-button:hover {
-    border-color: #cfc8e8;
-    background: #faf9fd;
-}
 
 .sales-metrics {
     display: grid;
@@ -82,77 +44,6 @@
     margin-bottom: 28px;
 }
 
-.sales-metric-card {
-    min-width: 0;
-    padding: 19px 20px 17px;
-    border: 1px solid #eeedf2;
-    border-radius: 13px;
-    background: #fff;
-}
-
-.sales-metric-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    color: #898795;
-    font-size: 12px;
-    font-weight: 550;
-}
-
-.sales-metric-icon {
-    display: grid;
-    width: 35px;
-    height: 35px;
-    flex: 0 0 auto;
-    place-items: center;
-    border-radius: 10px;
-}
-
-.sales-metric-icon.purple {
-    background: #f1edff;
-    color: #795bd8;
-}
-
-.sales-metric-icon.orange {
-    background: #fff3e8;
-    color: #df8c42;
-}
-
-.sales-metric-icon.blue {
-    background: #edf4ff;
-    color: #5885d2;
-}
-
-.sales-metric-icon.green {
-    background: #eaf8f0;
-    color: #4eaa77;
-}
-
-.sales-metric-card > strong {
-    display: block;
-    overflow: hidden;
-    margin-top: 12px;
-    color: #292735;
-    font-size: 25px;
-    font-weight: 750;
-    letter-spacing: -0.8px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.sales-metric-card > small {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin-top: 8px;
-    color: #9a98a5;
-    font-size: 10px;
-}
-
-.sales-metric-card > small svg {
-    color: #60ae81;
-}
 
 .sales-list-section {
     overflow: hidden;
@@ -167,13 +58,6 @@
     justify-content: space-between;
     gap: 16px;
     padding: 22px 23px 18px;
-}
-
-.sales-list-heading-actions {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 8px;
 }
 
 .sales-list-heading h2 {
@@ -260,41 +144,6 @@
     animation: sales-filter-panel-in 150ms ease-out;
 }
 
-.sales-filter-field {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 7px;
-}
-
-.sales-filter-field > span {
-    color: #777485;
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.sales-filter-field input, .sales-filter-field select {
-    width: 100%;
-    min-width: 0;
-    height: 37px;
-    padding: 0 10px;
-    border: 1px solid #e9e7ee;
-    border-radius: 8px;
-    outline: none;
-    background: #fff;
-    color: #494655;
-    font: inherit;
-    font-size: 10px;
-}
-
-.sales-filter-field input:focus, .sales-filter-field select:focus {
-    border-color: #b9a9ed;
-    box-shadow: 0 0 0 3px rgba(118, 89, 214, 0.07);
-}
-
-.sales-filter-field input::placeholder {
-    color: #aaa8b4;
-}
 
 .sales-filter-panel-footer {
     display: flex;
@@ -342,129 +191,19 @@
 
 .sales-toolbar {
     display: flex;
+    width: 100%;
+    min-width: 0;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 16px;
     padding: 0 23px 17px;
 }
 
-.sales-search {
-    display: flex;
-    width: min(430px, 100%);
-    height: 39px;
-    align-items: center;
-    gap: 9px;
-    padding: 0 11px;
-    border: 1px solid #eeedf2;
-    border-radius: 8px;
-    background: #fff;
-    color: #a19eae;
-}
-
-.sales-search:focus-within {
-    border-color: #b9a9ed;
-    box-shadow: 0 0 0 3px rgba(118, 89, 214, 0.07);
-}
-
-.sales-search input {
+.sales-toolbar .ui-search-field {
     width: 100%;
     min-width: 0;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    color: #353342;
-    font: inherit;
-    font-size: 11px;
 }
 
-.sales-search input::placeholder {
-    color: #aaa8b4;
-}
-
-.sales-search button {
-    display: grid;
-    width: 23px;
-    height: 23px;
-    flex: 0 0 auto;
-    place-items: center;
-    border: 0;
-    border-radius: 5px;
-    background: transparent;
-    color: #9693a2;
-    cursor: pointer;
-}
-
-.sales-search button:hover {
-    background: #f3f1f8;
-}
-
-.sales-sort-control {
-    position: relative;
-    flex: 0 0 auto;
-}
-
-.sales-sort-label {
-    display: inline-flex;
-    min-height: 37px;
-    align-items: center;
-    gap: 8px;
-    padding: 0 10px;
-    border: 1px solid #eae8ef;
-    border-radius: 8px;
-    background: #fff;
-    color: #898695;
-    font: inherit;
-    font-size: 11px;
-    cursor: pointer;
-}
-
-.sales-sort-label:hover, .sales-sort-label[aria-expanded="true"] {
-    border-color: #d8d0f0;
-    background: #faf9fd;
-    color: #7052cd;
-}
-
-.sales-sort-menu {
-    position: absolute;
-    z-index: 20;
-    top: calc(100% + 6px);
-    right: 0;
-    width: 190px;
-    padding: 6px;
-    border: 1px solid #eae8ef;
-    border-radius: 10px;
-    background: #fff;
-    box-shadow: 0 12px 30px rgba(38, 32, 57, 0.13);
-    animation: sales-filter-panel-in 130ms ease-out;
-}
-
-.sales-sort-option {
-    display: flex;
-    width: 100%;
-    min-height: 36px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 0 9px;
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    color: #686575;
-    font-size: 10px;
-    text-align: left;
-    cursor: pointer;
-}
-
-.sales-sort-option:hover {
-    background: #f8f6ff;
-    color: #7052cd;
-}
-
-.sales-sort-option-active {
-    background: #f4f1ff;
-    color: #7052cd;
-    font-weight: 750;
-}
 
 .sales-tabs {
     display: flex;
@@ -528,55 +267,6 @@
     color: #7659d6;
 }
 
-.sales-table-wrap {
-    overflow-x: auto;
-}
-
-.sales-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-    white-space: nowrap;
-}
-
-.sales-table thead {
-    background: #fbfafc;
-}
-
-.sales-table th {
-    height: 41px;
-    padding: 0 13px;
-    color: #9996a3;
-    font-size: 9px;
-    font-weight: 750;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-}
-
-.sales-table th:first-child, .sales-table td:first-child {
-    padding-left: 23px;
-}
-
-.sales-table th:last-child, .sales-table td:last-child {
-    padding-right: 18px;
-}
-
-.sales-table td {
-    height: 69px;
-    padding: 9px 13px;
-    border-top: 1px solid #f2f1f4;
-    color: #484654;
-    font-size: 11px;
-}
-
-.sales-table tbody tr {
-    cursor: pointer;
-    transition: background 130ms ease;
-}
-
-.sales-table tbody tr:hover {
-    background: #fcfbff;
-}
 
 .sales-reference, .sales-customer-cell, .sales-items-cell {
     display: flex;
@@ -635,88 +325,6 @@
     max-width: 165px;
 }
 
-.sales-status, .sales-payment {
-    display: inline-flex;
-    min-height: 23px;
-    align-items: center;
-    padding: 0 8px;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    font-size: 9px;
-    font-weight: 700;
-}
-
-.sales-status-new {
-    border-color: #e7e5ed;
-    background: #f5f4f7;
-    color: #777482;
-}
-
-.sales-status-awaiting-payment {
-    border-color: #f6e6c9;
-    background: #fff8eb;
-    color: #b98234;
-}
-
-.sales-status-payment-review {
-    border-color: #dce7fb;
-    background: #eff5ff;
-    color: #527fc2;
-}
-
-.sales-status-payment-issue {
-    border-color: #f5dada;
-    background: #fff0f0;
-    color: #c35c5c;
-}
-
-.sales-status-ready-for-order {
-    border-color: #d6eddf;
-    background: #ecf8f0;
-    color: #4b9c6b;
-}
-
-.sales-status-converted {
-    border-color: #e1dafa;
-    background: #f2efff;
-    color: #7559c9;
-}
-
-.sales-status-cancelled {
-    border-color: #e9e7ec;
-    background: #f4f3f5;
-    color: #9895a0;
-}
-
-.sales-payment-not-submitted {
-    background: #f5f4f7;
-    color: #888592;
-}
-
-.sales-payment-submitted, .sales-payment-under-review {
-    background: #eff5ff;
-    color: #527fc2;
-}
-
-.sales-payment-verified {
-    background: #ecf8f0;
-    color: #4b9c6b;
-}
-
-.sales-payment-rejected {
-    background: #fff0f0;
-    color: #c35c5c;
-}
-
-.sales-payment-partially-paid {
-    background: #fff8eb;
-    color: #b98234;
-}
-
-.sales-payment-refunded {
-    background: #f2efff;
-    color: #7559c9;
-}
 
 .sales-amount {
     color: #343240;
@@ -741,105 +349,9 @@
     color: #7559c9;
 }
 
-.sales-empty-state {
-    display: flex;
-    min-height: 240px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 25px;
-    text-align: center;
-}
-
-.sales-empty-icon {
-    display: grid;
-    width: 48px;
-    height: 48px;
-    place-items: center;
-    border-radius: 14px;
-    background: #f3f0ff;
-    color: #795bd8;
-}
-
-.sales-empty-state h3 {
-    margin: 14px 0 6px;
-    color: #383644;
-    font-size: 14px;
-}
-
-.sales-empty-state p {
-    margin: 0;
-    color: #9996a3;
-    font-size: 11px;
-}
-
-.sales-empty-state button {
-    margin-top: 15px;
-    border: 0;
-    background: transparent;
-    color: #7659d6;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.sales-table-footer {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 13px 23px;
-    border-top: 1px solid #f0eff3;
-    color: #a09daa;
-    font-size: 10px;
-}
 
 /* Drawers */
-.sales-drawer-backdrop {
-    position: fixed;
-    z-index: 1000;
-    inset: 0;
-    display: flex;
-    justify-content: flex-end;
-    background: rgba(28, 26, 39, 0.35);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
-    animation: sales-backdrop-in 160ms ease;
-}
 
-.sales-drawer {
-    display: flex;
-    width: min(100%, 500px);
-    height: 100%;
-    flex-direction: column;
-    background: #fff;
-    box-shadow: -15px 0 50px rgba(31, 26, 51, 0.12);
-    animation: sales-drawer-in 210ms ease;
-}
-
-.sales-drawer-header {
-    display: flex;
-    min-height: 104px;
-    flex: 0 0 auto;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 15px;
-    padding: 24px 25px 19px;
-    border-bottom: 1px solid #efedf3;
-}
-
-.sales-drawer-header h2 {
-    margin: 7px 0 5px;
-    color: #292735;
-    font-size: 19px;
-    font-weight: 750;
-    letter-spacing: -0.5px;
-}
-
-.sales-drawer-header p {
-    margin: 0;
-    color: #9996a3;
-    font-size: 11px;
-}
 
 .sales-icon-button {
     display: grid;
@@ -860,12 +372,6 @@
     color: #7659d6;
 }
 
-.sales-drawer-body {
-    overflow-y: auto;
-    flex: 1 1 auto;
-    padding: 23px 25px 30px;
-    scrollbar-width: thin;
-}
 
 .sales-form-section {
     padding-bottom: 23px;
@@ -911,48 +417,6 @@
     font-size: 10px;
 }
 
-.sales-field {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 7px;
-    margin-bottom: 13px;
-}
-
-.sales-field > span {
-    color: #686574;
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.sales-field input, .sales-field select, .sales-field textarea {
-    width: 100%;
-    min-height: 39px;
-    padding: 9px 11px;
-    border: 1px solid #e9e7ee;
-    border-radius: 8px;
-    outline: none;
-    background: #fff;
-    color: #373543;
-    font: inherit;
-    font-size: 11px;
-    transition: border-color 140ms ease,
-        box-shadow 140ms ease;
-}
-
-.sales-field input::placeholder, .sales-field textarea::placeholder {
-    color: #b1aeba;
-}
-
-.sales-field input:focus, .sales-field select:focus, .sales-field textarea:focus {
-    border-color: #b7a7e8;
-    box-shadow: 0 0 0 3px rgba(118, 89, 214, 0.07);
-}
-
-.sales-field textarea {
-    min-height: 76px;
-    resize: vertical;
-}
 
 .sales-product-picker {
     display: grid;
@@ -961,9 +425,6 @@
     gap: 8px;
 }
 
-.sales-product-picker .sales-field {
-    min-width: 0;
-}
 
 .sales-quantity-field {
     min-width: 0;
@@ -1126,21 +587,6 @@
     font-size: 10px;
 }
 
-.sales-drawer-footer {
-    display: flex;
-    min-height: 75px;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 9px;
-    padding: 14px 25px;
-    border-top: 1px solid #efedf3;
-    background: #fff;
-}
-
-.sales-drawer-footer .sales-primary-button {
-    min-width: 155px;
-}
 
 .sales-create-footer {
     display: grid;
@@ -1154,9 +600,6 @@
     min-width: 0;
 }
 
-.sales-create-footer .sales-primary-button {
-    min-width: 0;
-}
 
 .sales-detail-statuses {
     display: flex;
@@ -1274,50 +717,6 @@
     border-top: 1px solid #f0eff3;
 }
 
-.sales-payment-reference {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px;
-    border: 1px solid #eeedf3;
-    border-radius: 8px;
-}
-
-.sales-payment-reference span {
-    color: #92909d;
-    font-size: 10px;
-}
-
-.sales-payment-reference strong {
-    color: #6250ac;
-    font-size: 11px;
-    font-weight: 750;
-}
-
-.sales-payment-notice {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 12px;
-    margin-top: 10px;
-    border: 1px solid #f4e7cc;
-    border-radius: 8px;
-    background: #fffbf2;
-    color: #b18139;
-}
-
-.sales-payment-notice svg {
-    flex: 0 0 auto;
-    margin-top: 1px;
-}
-
-.sales-payment-notice p {
-    margin: 0;
-    color: #987a4c;
-    font-size: 10px;
-    line-height: 1.6;
-}
 
 .sales-detail-notes {
     margin: 0;
@@ -1395,19 +794,6 @@
     justify-content: flex-end;
 }
 
-.sales-detail-actions .sales-primary-button {
-    flex: 1;
-}
-
-.sales-detail-actions .sales-reject-button {
-    flex: 0 0 auto;
-    color: #bd5d5d;
-}
-
-.sales-detail-actions .sales-reject-button:hover {
-    border-color: #f1d4d4;
-    background: #fff6f6;
-}
 
 .sales-more-action {
     width: 39px;
@@ -1418,25 +804,6 @@
     flex: 1;
 }
 
-@keyframes sales-backdrop-in {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-}
-
-@keyframes sales-drawer-in {
-    from {
-        transform: translateX(25px);
-        opacity: 0.8;
-    }
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
-}
 
 /* Responsive */
 @media (max-width: 1100px) {
@@ -1447,7 +814,7 @@
 
 @media (max-width: 760px) {
     .sales-page {
-        padding: 25px 0 35px;
+        padding: 0 0 35px;
     }
     .sales-heading {
         align-items: flex-start;
@@ -1458,13 +825,11 @@
     .sales-metrics {
         gap: 10px;
     }
-    .sales-metric-card {
-        padding: 15px;
-    }
-    .sales-metric-card > strong {
-        font-size: 22px;
-    }
+    
+    
     .sales-list-heading {
+        flex-direction: column;
+        align-items: stretch;
         padding: 19px 17px 15px;
     }
     .sales-list-heading-actions {
@@ -1477,58 +842,31 @@
     }
     .sales-toolbar {
         align-items: stretch;
-        flex-direction: column;
         padding: 0 17px 14px;
-    }
-    .sales-search {
-        width: 100%;
-    }
-    .sales-sort-control {
-        align-self: flex-end;
-    }
-    .sales-sort-label {
-        justify-content: flex-end;
     }
     .sales-tabs {
         gap: 17px;
         padding: 0 17px;
     }
-    .sales-table {
-        min-width: 900px;
-    }
-    .sales-table-footer {
-        padding: 12px 17px;
-    }
+    
+    
 }
 
 @media (max-width: 480px) {
     .sales-page {
-        padding: 20px 0 30px;
+        padding: 0 0 30px;
     }
     .sales-heading {
         flex-direction: column;
         align-items: stretch;
         gap: 16px;
     }
-    .sales-heading .sales-primary-button {
-        align-self: flex-start;
-    }
-    .sales-metric-card {
-        padding: 13px;
-    }
-    .sales-metric-top {
-        font-size: 10px;
-    }
-    .sales-metric-icon {
-        width: 30px;
-        height: 30px;
-    }
-    .sales-metric-card > strong {
-        font-size: 19px;
-    }
-    .sales-metric-card > small {
-        font-size: 9px;
-    }
+    
+    
+    
+    
+    
+    
     .sales-list-heading h2 {
         font-size: 14px;
     }
@@ -1541,12 +879,17 @@
         height: 33px;
         padding: 0;
     }
-    .sales-export-button span {
+    .sales-export-button > .ui-button-label {
         display: none;
     }
-    .sales-list-heading-actions {
-        gap: 6px;
+
+    .sales-export-button > .ui-button-icon {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
     }
+    
     .sales-advanced-filters {
         grid-template-columns: minmax(0, 1fr);
         gap: 11px;
@@ -1555,30 +898,16 @@
     .sales-filter-panel-footer {
         align-items: flex-start;
     }
-    .sales-drawer {
-        width: 100%;
-    }
-    .sales-drawer-header {
-        min-height: 92px;
-        padding: 20px 18px 16px;
-    }
-    .sales-drawer-body {
-        padding: 19px 18px 25px;
-    }
-    .sales-drawer-footer {
-        padding: 12px 18px;
-    }
+    
+    
+    
+    
     .sales-create-footer {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 9px;
     }
-    .sales-drawer-footer .sales-primary-button {
-        min-width: 0;
-    }
-    .sales-table-footer {
-        flex-direction: column;
-        gap: 5px;
-    }
+    
+    
 }
 
 /* Sales follow-up centre */
@@ -1899,34 +1228,6 @@
     color: #a09dab;
 }
 
-.sales-followup-empty {
-    display: flex;
-    min-height: 100px;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    padding: 22px;
-    color: #8d89a0;
-}
-
-.sales-followup-empty > svg {
-    flex: 0 0 auto;
-    color: #8e79d2;
-}
-
-.sales-followup-empty strong {
-    display: block;
-    margin-bottom: 4px;
-    color: #403d4c;
-    font-size: 11px;
-}
-
-.sales-followup-empty p {
-    margin: 0;
-    color: #92909f;
-    font-size: 10px;
-    line-height: 1.5;
-}
 
 .sales-detail-followup .sales-detail-section-heading > div > p {
     margin: 4px 0 0;
@@ -1954,10 +1255,6 @@
     margin-top: 12px;
 }
 
-.sales-followup-editor-actions .sales-secondary-button {
-    min-height: 36px;
-    font-size: 10px;
-}
 
 .sales-followup-editor-actions .sales-text-action {
     display: inline-flex;
@@ -2057,9 +1354,7 @@
     margin-bottom: 30px;
 }
 
-.sales-eyebrow,
-.sales-drawer-eyebrow,
-.sales-followup-eyebrow {
+.sales-eyebrow, .sales-followup-eyebrow{
     color: #8f83b7;
 }
 
@@ -2068,80 +1363,20 @@
     letter-spacing: -1.25px;
 }
 
-.sales-primary-button,
-.sales-secondary-button,
-.sales-filter-button,
-.sales-export-button,
-.sales-sort-label,
-.sales-icon-button,
-.sales-followup-open,
-.sales-followup-complete {
+.sales-filter-button, .sales-export-button, .sales-icon-button, .sales-followup-open, .sales-followup-complete{
     transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
 
-.sales-primary-button {
-    background: linear-gradient(135deg, #8064df 0%, #7052cf 100%);
-    box-shadow: 0 5px 14px rgba(112, 82, 207, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
 
-.sales-primary-button:hover {
-    background: linear-gradient(135deg, #7659d6 0%, #6548c2 100%);
-    box-shadow: 0 8px 18px rgba(112, 82, 207, 0.22);
-    transform: translateY(-1px);
-}
-
-.sales-primary-button:active,
-.sales-secondary-button:active,
-.sales-followup-open:active,
-.sales-followup-complete:active {
+.sales-followup-open:active, .sales-followup-complete:active{
     transform: translateY(0);
 }
 
-.sales-secondary-button {
-    box-shadow: 0 1px 2px rgba(35, 31, 52, 0.025);
-}
 
-.sales-secondary-button:hover,
-.sales-filter-button:hover,
-.sales-export-button:hover:not(:disabled),
-.sales-icon-button:hover {
+.sales-filter-button:hover, .sales-export-button:hover:not(:disabled), .sales-icon-button:hover{
     box-shadow: 0 3px 9px rgba(42, 35, 67, 0.055);
 }
 
-.sales-metric-card {
-    position: relative;
-    overflow: hidden;
-    border-color: #ebe9f1;
-    border-radius: 14px;
-    box-shadow: 0 2px 8px rgba(35, 31, 52, 0.025);
-    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
-}
-
-.sales-metric-card::before {
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-    height: 2px;
-    background: linear-gradient(90deg, rgba(118, 89, 214, 0.55), rgba(118, 89, 214, 0));
-    content: "";
-    opacity: 0;
-    transition: opacity 180ms ease;
-}
-
-.sales-metric-card:hover {
-    border-color: #ded8ef;
-    box-shadow: 0 9px 22px rgba(47, 39, 76, 0.065);
-    transform: translateY(-2px);
-}
-
-.sales-metric-card:hover::before {
-    opacity: 1;
-}
-
-.sales-metric-icon {
-    border: 1px solid rgba(118, 89, 214, 0.055);
-}
 
 .sales-list-section,
 .sales-followup-section {
@@ -2165,8 +1400,7 @@
 }
 
 .sales-filter-button,
-.sales-export-button,
-.sales-sort-label {
+.sales-export-button {
     border-color: #e7e5ed;
 }
 
@@ -2174,17 +1408,6 @@
     border-color: #d4cbed;
     background: #f5f2ff;
     box-shadow: inset 0 0 0 1px rgba(118, 89, 214, 0.035);
-}
-
-.sales-search {
-    border-color: #e9e7ef;
-    transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
-}
-
-.sales-search:focus-within {
-    border-color: #ad9be4;
-    background: #fff;
-    box-shadow: 0 0 0 3px rgba(118, 89, 214, 0.085), 0 2px 6px rgba(42, 35, 67, 0.025);
 }
 
 .sales-tabs {
@@ -2200,27 +1423,6 @@
     background: linear-gradient(90deg, #8064df, #6e50cc);
 }
 
-.sales-table thead {
-    background: #faf9fc;
-}
-
-.sales-table th {
-    color: #918e9d;
-    letter-spacing: 0.65px;
-}
-
-.sales-table td {
-    border-top-color: #efedf3;
-}
-
-.sales-table tbody tr {
-    transition: background 140ms ease, box-shadow 140ms ease;
-}
-
-.sales-table tbody tr:hover {
-    background: #faf9fe;
-    box-shadow: inset 3px 0 0 #c8bbed;
-}
 
 .sales-reference strong {
     color: #6854b5;
@@ -2231,11 +1433,6 @@
     background: linear-gradient(145deg, #f4f1ff, #eeebf8);
 }
 
-.sales-status,
-.sales-payment {
-    border-radius: 7px;
-    letter-spacing: 0.05px;
-}
 
 .sales-row-action {
     transition: color 150ms ease, background 150ms ease, transform 150ms ease;
@@ -2245,58 +1442,20 @@
     transform: translateY(-1px);
 }
 
-.sales-empty-icon {
-    border: 1px solid #e9e3fa;
-    background: linear-gradient(145deg, #f7f4ff, #efebfb);
-}
-
-.sales-table-footer {
-    background: #fdfcfe;
-}
 
 /* Drawer refinement */
-.sales-drawer {
-    box-shadow: -18px 0 55px rgba(31, 26, 51, 0.16);
-}
 
-.sales-drawer-header {
-    border-bottom-color: #ebe9f0;
-    background: linear-gradient(180deg, #fff 0%, #fdfcff 100%);
-}
-
-.sales-drawer-header h2 {
-    letter-spacing: -0.65px;
-}
 
 .sales-icon-button {
     box-shadow: 0 1px 3px rgba(35, 31, 52, 0.035);
 }
 
-.sales-drawer-body {
-    scrollbar-color: #f4b183 transparent;
-    scrollbar-width: thin;
-}
 
 .sales-section-number {
     border: 1px solid #e9e3fa;
     background: linear-gradient(145deg, #f5f1ff, #efebfb);
 }
 
-.sales-field input,
-.sales-field select,
-.sales-field textarea {
-    border-color: #e7e5ed;
-    transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
-}
-
-.sales-field input:focus,
-.sales-field select:focus,
-.sales-field textarea:focus,
-.sales-filter-field input:focus,
-.sales-filter-field select:focus {
-    border-color: #ad9be4;
-    box-shadow: 0 0 0 3px rgba(118, 89, 214, 0.085);
-}
 
 .sales-add-item-button {
     background: linear-gradient(135deg, #8064df, #7052cf);
@@ -2325,15 +1484,6 @@
     background: linear-gradient(145deg, #fcfbff, #f9f7fd);
 }
 
-.sales-drawer-footer {
-    border-top-color: #ebe9f0;
-    box-shadow: 0 -5px 16px rgba(35, 31, 52, 0.025);
-}
-
-.sales-payment-reference {
-    border-color: #e9e6f0;
-    background: #fdfcff;
-}
 
 .sales-detail-notes {
     background: #f8f7fb;
@@ -2385,29 +1535,9 @@
     transform: translateY(-1px);
 }
 
-.sales-followup-empty {
-    background: #fdfcff;
-}
-
-.sales-followup-editor-actions .sales-secondary-button {
-    box-shadow: none;
-}
 
 /* Consistent keyboard focus */
-.sales-primary-button:focus-visible,
-.sales-secondary-button:focus-visible,
-.sales-filter-button:focus-visible,
-.sales-export-button:focus-visible,
-.sales-sort-label:focus-visible,
-.sales-sort-option:focus-visible,
-.sales-tab:focus-visible,
-.sales-row-action:focus-visible,
-.sales-icon-button:focus-visible,
-.sales-add-item-button:focus-visible,
-.sales-followup-tab:focus-visible,
-.sales-followup-open:focus-visible,
-.sales-followup-complete:focus-visible,
-.sales-text-action:focus-visible {
+.sales-filter-button:focus-visible, .sales-export-button:focus-visible, .sales-tab:focus-visible, .sales-row-action:focus-visible, .sales-icon-button:focus-visible, .sales-add-item-button:focus-visible, .sales-followup-tab:focus-visible, .sales-followup-open:focus-visible, .sales-followup-complete:focus-visible, .sales-text-action:focus-visible{
     outline: 3px solid rgba(118, 89, 214, 0.24);
     outline-offset: 2px;
 }
@@ -2432,19 +1562,13 @@
     .sales-heading h1 {
         letter-spacing: -0.9px;
     }
-    .sales-metric-card {
-        border-radius: 12px;
-    }
+    
     .sales-list-section,
     .sales-followup-section {
         border-radius: 12px;
     }
-    .sales-drawer {
-        box-shadow: none;
-    }
-    .sales-drawer-footer {
-        padding-bottom: max(12px, env(safe-area-inset-bottom));
-    }
+    
+    
 }
 
 /*
@@ -2467,39 +1591,766 @@
     }
 }
 
-.sales-empty-state:hover .sales-empty-icon,
-.sales-form-item:hover .sales-form-item-icon,
-.sales-detail-item:hover .sales-detail-item-icon,
-.sales-activity-item:hover .sales-activity-icon,
-.sales-followup-item:hover .sales-followup-indicator,
-.sales-followup-empty:hover > svg,
-.sales-followup-open:hover svg,
-.sales-followup-complete:hover svg {
+.sales-form-item:hover .sales-form-item-icon, .sales-detail-item:hover .sales-detail-item-icon, .sales-activity-item:hover .sales-activity-icon, .sales-followup-item:hover .sales-followup-indicator, .sales-followup-open:hover svg, .sales-followup-complete:hover svg{
     animation: sales-icon-bounce 600ms ease-in-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .sales-page,
-    .sales-primary-button,
-    .sales-secondary-button,
-    .sales-metric-card,
-    .sales-metric-card::before,
-    .sales-table tbody tr,
-    .sales-row-action,
-    .sales-drawer-backdrop,
-    .sales-drawer,
-    .sales-followup-item,
-    .sales-followup-open,
-    .sales-followup-complete,
-    .sales-empty-icon,
-    .sales-form-item-icon,
-    .sales-detail-item-icon,
-    .sales-activity-icon,
-    .sales-followup-indicator,
-    .sales-followup-empty > svg,
-    .sales-followup-open svg,
-    .sales-followup-complete svg {
+    .sales-page, .sales-row-action, .sales-followup-item, .sales-followup-open, .sales-followup-complete, .sales-form-item-icon, .sales-detail-item-icon, .sales-activity-icon, .sales-followup-indicator, .sales-followup-open svg, .sales-followup-complete svg{
         animation: none !important;
         transition: none !important;
+    }
+}
+
+
+.sales-product-picker .ui-form-field {
+    min-width: 0;
+}
+
+/* =========================================================
+   SHARED UI COMPONENT INTEGRATION
+   ========================================================= */
+
+
+.sales-create-footer {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    justify-content: stretch;
+    gap: 9px;
+}
+
+.sales-create-footer .ui-button {
+    width: 100%;
+    min-width: 0;
+}
+
+.sales-detail-actions {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+}
+
+.sales-detail-actions .ui-button-primary {
+    flex: 1 1 auto;
+}
+
+.sales-detail-actions .ui-button-danger {
+    flex: 0 0 auto;
+}
+
+.sales-detail-actions .ui-button-secondary {
+    flex: 1 1 auto;
+}
+
+
+.sales-row-action {
+    border: 0;
+}
+
+.sales-customer-avatar {
+    border-radius: 50%;
+    box-shadow: none;
+}
+
+.sales-customer-avatar-large {
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    font-size: 12px;
+}
+
+.sales-remove-item-button {
+    width: 25px;
+    height: 25px;
+    flex: 0 0 auto;
+    border: 0;
+    border-radius: 6px;
+    color: #aaa6b2;
+}
+
+.sales-remove-item-button:hover:not(:disabled) {
+    border-color: transparent;
+    background: #fff1f1;
+    color: #bd5d5d;
+    box-shadow: none;
+}
+
+.sales-request-empty-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.sales-request-empty {
+    gap: 8px;
+    padding: 20px 15px 8px;
+}
+
+
+.sales-request-empty strong {
+    color: #383644;
+    font-size: 14px;
+}
+
+.sales-request-empty > span {
+    color: #9996a3;
+    font-size: 11px;
+}
+
+.sales-followup-empty {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 100px;
+    padding: 22px;
+    text-align: left;
+    background: #fdfcff;
+}
+
+
+.sales-followup-empty strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #403d4c;
+    font-size: 11px;
+}
+
+.sales-followup-empty > span {
+    color: #92909f;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+
+.sales-followup-editor-actions .sales-text-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    background: transparent;
+    color: #6d59b0;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+
+@media (max-width: 480px) {
+    .sales-detail-actions .ui-button {
+        min-width: 0;
+    }
+}
+
+
+/* =========================================================
+   SALES REQUEST DRAWER — CLEAR ACTIONS & FOLLOW-UP CALENDAR
+   ========================================================= */
+
+.sales-cancel-request-button {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 10px;
+}
+
+
+.sales-datetime-picker {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+.sales-datetime-trigger {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+    border: 1px solid #e9e5eb;
+    border-radius: 10px;
+    background: #fdfcfd;
+    color: #49424d;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.sales-datetime-trigger > svg:first-child {
+    flex: 0 0 auto;
+    color: #8064df;
+}
+
+.sales-datetime-trigger > span {
+    flex: 1;
+    min-width: 0;
+}
+
+.sales-datetime-trigger > svg:last-child {
+    flex: 0 0 auto;
+    color: #9691a0;
+}
+
+.sales-datetime-trigger:hover,
+.sales-datetime-trigger-open {
+    border-color: #ad9be4;
+    background: #fff;
+}
+
+.sales-datetime-trigger-open {
+    box-shadow: 0 0 0 3px rgba(118, 89, 214, 0.085);
+}
+
+.sales-calendar-popover {
+    position: absolute;
+    z-index: 1500;
+    top: calc(100% + 9px);
+    left: 0;
+    width: min(100%, 320px);
+    min-width: 280px;
+    padding: 15px;
+    border: 1px solid #ebe7f3;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 15px 38px rgba(43, 35, 71, 0.16);
+    color: #393545;
+    font-family: inherit;
+    animation: sales-filter-panel-in 140ms ease-out;
+}
+
+.sales-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 13px;
+}
+
+.sales-calendar-header strong {
+    color: #302c3b;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.sales-calendar-header button,
+.sales-calendar-footer button {
+    display: inline-flex;
+    min-width: 30px;
+    min-height: 30px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #777184;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sales-calendar-header button:hover {
+    background: #f4f1ff;
+    color: #7659d6;
+}
+
+.sales-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.sales-calendar-weekdays {
+    margin-bottom: 5px;
+}
+
+.sales-calendar-weekdays span {
+    display: grid;
+    height: 25px;
+    place-items: center;
+    color: #aaa5b1;
+    font-size: 9px;
+    font-weight: 750;
+}
+
+.sales-calendar-day {
+    display: grid;
+    min-width: 0;
+    height: 34px;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: #514c5b;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 550;
+    cursor: pointer;
+    transition: background 130ms ease, color 130ms ease, border-color 130ms ease;
+}
+
+.sales-calendar-day:hover {
+    border-color: #e5def8;
+    background: #f5f2ff;
+    color: #7052cd;
+}
+
+.sales-calendar-day-selected {
+    border-color: #7659d6;
+    background: #7659d6;
+    color: #fff;
+    font-weight: 750;
+    box-shadow: 0 3px 8px rgba(118, 89, 214, 0.2);
+}
+
+.sales-calendar-day-selected:hover {
+    background: #684acb;
+    color: #fff;
+}
+
+.sales-calendar-time {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 13px;
+    padding-top: 12px;
+    border-top: 1px solid #f0edf5;
+}
+
+.sales-calendar-time label {
+    color: #777184;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.sales-calendar-time input {
+    width: 112px;
+    min-height: 34px;
+    padding: 0 8px;
+    border: 1px solid #e8e4ee;
+    border-radius: 8px;
+    outline: none;
+    background: #fdfcfe;
+    color: #494454;
+    font: inherit;
+    font-size: 11px;
+}
+
+.sales-calendar-time input:focus {
+    border-color: #ad9be4;
+    box-shadow: 0 0 0 3px rgba(118, 89, 214, 0.085);
+}
+
+.sales-calendar-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 7px;
+    margin-top: 11px;
+}
+
+.sales-calendar-footer button:last-child {
+    min-width: 58px;
+    background: #7659d6;
+    color: #fff;
+}
+
+.sales-calendar-footer button:last-child:hover {
+    background: #684acb;
+}
+
+/* Keep the expanded filters visually separate from search and sorting. */
+.sales-advanced-filters {
+    margin-bottom: 18px;
+    padding-bottom: 19px;
+    border-radius: 0 0 11px 11px;
+}
+
+.sales-toolbar {
+    margin-top: 2px;
+}
+
+@media (max-width: 480px) {
+    .sales-calendar-popover {
+        width: 100%;
+        min-width: 0;
+        padding: 13px;
+    }
+
+    .sales-datetime-trigger {
+        min-height: 46px;
+    }
+
+    .sales-cancel-request-button {
+        min-height: 36px;
+    }
+}
+
+
+/* =========================================================
+   SALES — PAYMENT PANEL, ACTION ORDER & TABLE SPACING
+   ========================================================= */
+
+.sales-payment-section {
+    padding: 17px;
+    border: 1px solid #eeebf4;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #fff 0%, #fcfbff 100%);
+    box-shadow: 0 3px 12px rgba(47, 39, 76, 0.035);
+}
+
+.sales-payment-section .sales-detail-section-heading {
+    margin-bottom: 16px;
+}
+
+.sales-payment-section .sales-detail-section-heading h3 {
+    color: #302d3b;
+    font-size: 13px;
+    letter-spacing: -0.2px;
+}
+
+.sales-payment-section .sales-detail-section-heading .ui-status-badge,
+.sales-payment-section .sales-detail-section-heading [class*="status-badge"] {
+    flex: 0 0 auto;
+}
+
+.sales-payment-reference {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 13px;
+    border: 1px solid #efedf4;
+    border-radius: 9px;
+    background: #f8f7fb;
+}
+
+.sales-payment-reference span {
+    color: #858190;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+.sales-payment-reference strong {
+    color: #6854b5;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.25px;
+    overflow-wrap: anywhere;
+}
+
+.sales-payment-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 13px;
+    margin-top: 11px;
+    border: 1px solid #f1e5c9;
+    border-radius: 9px;
+    background: #fffaf0;
+}
+
+.sales-payment-notice > svg {
+    flex: 0 0 auto;
+    margin-top: 1px;
+    color: #b58a3b;
+}
+
+.sales-payment-notice p {
+    margin: 0;
+    color: #76684f;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.65;
+}
+
+/* Primary/create actions lead; cancel actions stay at the far right. */
+.sales-create-footer .ui-button-primary {
+    order: 1;
+}
+
+.sales-create-footer .ui-button-secondary {
+    order: 2;
+}
+
+.sales-detail-actions .sales-cancel-request-button {
+    order: 2;
+    margin-left: auto;
+}
+
+.sales-detail-actions > .ui-button:not(.sales-cancel-request-button) {
+    order: 1;
+}
+
+/* Keep breathing room between the tab filters, table and pagination footer. */
+.sales-list-section .sales-data-table-wrap {
+    padding-top: 15px;
+}
+
+.sales-list-section .ui-data-table-footer {
+    margin-top: 14px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+}
+
+@media (max-width: 480px) {
+    .sales-export-button {
+        display: inline-flex;
+        width: 36px;
+        min-width: 36px;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .sales-export-button > .ui-button-icon {
+        display: inline-flex !important;
+        width: 15px;
+        height: 15px;
+        margin: 0;
+        visibility: visible;
+        opacity: 1;
+    }
+
+    .sales-payment-section {
+        padding: 14px;
+    }
+
+    .sales-payment-reference {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .sales-list-section .sales-data-table-wrap {
+        padding-top: 13px;
+    }
+
+    .sales-list-section .ui-data-table-footer {
+        margin-top: 12px;
+        padding: 15px 17px 17px;
+    }
+}
+
+
+/* Hide the native scrollbar on the request status filters.
+   Keep horizontal scrolling available when the tabs exceed the viewport. */
+.sales-tabs {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.sales-tabs::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+
+/* =========================================================
+   SALES — RESPONSIVE TOOLBAR, FOLLOW-UP & DRAWER ACTIONS
+   ========================================================= */
+
+/* Page layout only; the shared sort component is styled in globals.css. */
+.sales-list-heading-controls {
+    display: flex;
+    width: max-content;
+    max-width: 100%;
+    min-width: 0;
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Override SideDrawer's desktop 170px button minimum. Each action shares
+   the available footer width, whether there is one, two or three actions. */
+.ui-drawer-footer .sales-detail-actions {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 100%;
+    align-items: stretch;
+    justify-content: stretch;
+    gap: 8px;
+}
+
+.ui-drawer-footer .sales-detail-actions > .ui-button {
+    box-sizing: border-box;
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    max-width: 100%;
+    padding-right: 6px;
+    padding-left: 6px;
+    gap: 5px;
+    white-space: normal;
+}
+
+.sales-detail-actions .sales-cancel-request-button {
+    margin-left: 0;
+}
+
+/* Keep the follow-up calendar within the drawer's available content width. */
+.sales-calendar-popover {
+    width: 100%;
+    min-width: 0;
+}
+
+@media (max-width: 480px) {
+    /* Keep the sort field and action buttons tightly grouped on one row. */
+    .sales-list-heading-controls {
+        display: grid;
+        width: 100%;
+        max-width: 100%;
+        grid-template-columns: var(--ui-sort-control-width) minmax(0, 1fr);
+        justify-content: start;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .sales-list-heading-controls > :last-child {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .sales-list-heading-actions {
+        display: flex;
+        grid-column: 2;
+        grid-row: 1;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+    }
+
+    .sales-followup-item-actions {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .sales-followup-item-actions .sales-followup-due {
+        grid-column: 1 / -1;
+        width: 100%;
+        margin: 0 0 2px;
+    }
+
+    .sales-followup-item-actions .sales-followup-open,
+    .sales-followup-item-actions .sales-followup-complete {
+        width: 100%;
+        min-width: 0;
+        justify-content: center;
+    }
+
+    /* Save follow-up and Mark complete/Reopen stay side by side at 50/50. */
+    .sales-followup-editor-actions {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .sales-followup-editor-actions > .ui-button {
+        display: inline-flex;
+        width: 100%;
+        min-width: 0;
+        min-height: 36px;
+        justify-content: center;
+        padding-right: 6px;
+        padding-left: 6px;
+        gap: 5px;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .sales-detail-actions {
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    .ui-drawer-footer .sales-detail-actions > .ui-button {
+        flex: 1 1 0;
+        width: 0;
+        min-width: 0;
+        padding-right: 4px;
+        padding-left: 4px;
+        gap: 4px;
+        font-size: 10px;
+    }
+}
+
+
+/* Shared DataTable toolbar: status filters left, search right. */
+.sales-data-table-toolbar {
+    margin-top: 2px;
+}
+
+.sales-data-table-toolbar .ui-data-table-toolbar-search {
+    margin-right: 23px;
+}
+
+@media (max-width: 700px) {
+    .sales-data-table-toolbar .ui-data-table-toolbar-search {
+        width: auto;
+        margin: 0 17px 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .sales-list-section .sales-list-heading-controls {
+        display: flex !important;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 6px;
+    }
+
+    /* Support either the old wrapper or the updated direct-child markup. */
+    .sales-list-heading-controls > .sales-list-heading-actions {
+        display: contents;
+    }
+
+    .sales-list-heading-controls .sales-filter-button {
+        order: 1;
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .sales-list-heading-controls > .ui-sort-control,
+    .sales-list-heading-controls .ui-sort-control {
+        order: 2;
+        width: var(--ui-sort-control-width);
+        min-width: 0;
+        flex: 0 1 var(--ui-sort-control-width);
+    }
+
+    .sales-list-heading-controls .ui-sort-trigger {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .sales-list-heading-controls .sales-export-button {
+        order: 3;
+        flex: 0 0 36px;
+        width: 36px;
+        min-width: 36px;
     }
 }

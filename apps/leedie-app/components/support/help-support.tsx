@@ -14,6 +14,10 @@ import {
     LifeBuoy,
 } from "lucide-react";
 
+
+
+import { SearchField } from "@/components/ui";
+
 const helpTopics = [
     {
         category: "Getting started",
@@ -137,16 +141,15 @@ export default function HelpSupport() {
                         when you need it.
                     </p>
 
-                    <div className="help-search">
-                        <Search size={19} />
-                        <input
-                            value={searchTerm}
-                            onChange={(event) =>
-                                setSearchTerm(event.target.value)
-                            }
-                            placeholder="Search for answers..."
-                        />
-                    </div>
+                    <SearchField
+                        value={searchTerm}
+                        onChange={setSearchTerm}
+                        placeholder="Search for answers..."
+                        aria-label="Search for answers"
+                        size="large"
+                        clearable={false}
+                        containerStyle={{ width: "min(100%, 460px)", marginTop: 22 }}
+                    />
                 </div>
 
                 <div className="help-hero-decoration">
@@ -299,7 +302,7 @@ export default function HelpSupport() {
                             {submitted && (
                                 <div className="help-submit-success">
                                     <CheckCircle2 size={16} />
-                                    Message saved in this demo.
+                                    Message saved.
                                 </div>
                             )}
                         </form>

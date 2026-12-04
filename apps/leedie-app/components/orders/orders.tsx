@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
     ArrowDownToLine,
     ArrowUpRight,
@@ -13,12 +13,22 @@ import {
     MapPin,
     Package,
     Phone,
-    Search,
     Truck,
     UserRound,
     X,
     XCircle,
 } from "lucide-react";
+
+
+
+import {
+    Button,
+    DataTable,
+    MetricCard,
+    SearchField,
+    SideDrawer,
+    StatusBadge,
+} from "@/components/ui";
 
 type OrderStatus =
     | "Processing"
@@ -247,12 +257,6 @@ const money = (value: number) =>
         maximumFractionDigits: 0,
     }).format(value);
 
-const statusClass = (status: OrderStatus) =>
-    status.toLowerCase().replaceAll(" ", "-");
-
-const paymentClass = (status: PaymentStatus) =>
-    status.toLowerCase().replaceAll(" ", "-");
-
 const timestamp = () =>
     new Date().toLocaleString("en-ZA", {
         day: "2-digit",
@@ -272,22 +276,6 @@ export default function Orders() {
 
     const selectedOrder =
         orders.find((order) => order.id === selectedOrderId) ?? null;
-
-    useEffect(() => {
-        if (!selectedOrderId) {
-            return;
-        }
-
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
-                setSelectedOrderId(null);
-            }
-        };
-
-        window.addEventListener("keydown", handleKeyDown);
-
-        return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [selectedOrderId]);
 
     const visibleOrders = useMemo(() => {
         const query = search.trim().toLowerCase();
@@ -350,7 +338,7 @@ export default function Orders() {
             )
         );
 
-        setStatusMessage(`${eventTitle} · demo changes only`);
+        setStatusMessage(`${eventTitle}.`);
     };
 
     const handleStatusChange = (
@@ -471,117 +459,49 @@ export default function Orders() {
                     </p>
                 </div>
 
-                <button
+                <Button
+                    variant="secondary"
+                    size="small"
                     className="orders-export-button"
+                    icon={<ArrowDownToLine size={16} />}
                     onClick={exportOrders}
-                    type="button"
                 >
-                    <ArrowDownToLine size={16} />
                     Export
-                </button>
+                </Button>
             </div>
 
             <div className="orders-metrics">
-                <div className="orders-metric-card">
-                    <span className="orders-metric-icon orders-metric-purple">
-                        <Package size={18} />
-                    </span>
-                    <span className="orders-metric-label">Total orders</span>
-                    <strong>{orders.length}</strong>
-                    <small>Across all statuses</small>
-                </div>
-
-                <div className="orders-metric-card">
-                    <span className="orders-metric-icon orders-metric-green">
-                        <CreditCard size={18} />
-                    </span>
-                    <span className="orders-metric-label">Paid revenue</span>
-                    <strong>{money(totalRevenue)}</strong>
-                    <small>Confirmed paid orders</small>
-                </div>
-
-                <div className="orders-metric-card">
-                    <span className="orders-metric-icon orders-metric-orange">
-                        <Clock3 size={18} />
-                    </span>
-                    <span className="orders-metric-label">To fulfil</span>
-                    <strong>
-                        {
-                            orders.filter((order) =>
-                                ["Processing", "Ready to ship"].includes(
-                                    order.status
-                                )
-                            ).length
-                        }
-                    </strong>
-                    <small>Need your attention</small>
-                </div>
-
-                <div className="orders-metric-card">
-                    <span className="orders-metric-icon orders-metric-blue">
-                        <Truck size={18} />
-                    </span>
-                    <span className="orders-metric-label">In transit</span>
-                    <strong>
-                        {
-                            orders.filter(
-                                (order) => order.status === "In transit"
-                            ).length
-                        }
-                    </strong>
-                    <small>With the courier</small>
-                </div>
+                <MetricCard
+                    label="Total orders"
+                    value={orders.length}
+                    supportingText="Across all statuses"
+                    icon={<Package size={18} />}
+                    variant="purple"
+                />
+                <MetricCard
+                    label="Paid revenue"
+                    value={money(totalRevenue)}
+                    supportingText="Confirmed paid orders"
+                    icon={<CreditCard size={18} />}
+                    variant="green"
+                />
+                <MetricCard
+                    label="To fulfil"
+                    value={orders.filter((order) => ["Processing", "Ready to ship"].includes(order.status)).length}
+                    supportingText="Need your attention"
+                    icon={<Clock3 size={18} />}
+                    variant="orange"
+                />
+                <MetricCard
+                    label="In transit"
+                    value={orders.filter((order) => order.status === "In transit").length}
+                    supportingText="With the courier"
+                    icon={<Truck size={18} />}
+                    variant="blue"
+                />
             </div>
 
             <div className="orders-workspace">
-                <div className="orders-toolbar">
-                    <div className="orders-filter-list" aria-label="Filter orders">
-                        {filters.map((filter) => (
-                            <button
-                                key={filter}
-                                className={
-                                    activeFilter === filter
-                                        ? "orders-filter active"
-                                        : "orders-filter"
-                                }
-                                onClick={() => setActiveFilter(filter)}
-                                type="button"
-                                aria-pressed={activeFilter === filter}
-                            >
-                                {filter}
-                                {filter !== "All orders" && (
-                                    <span>
-                                        {
-                                            orders.filter(
-                                                (order) => order.status === filter
-                                            ).length
-                                        }
-                                    </span>
-                                )}
-                            </button>
-                        ))}
-                    </div>
-
-                    <label className="orders-search">
-                        <Search size={17} />
-                        <input
-                            value={search}
-                            onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Search orders or customers"
-                            aria-label="Search orders or customers"
-                        />
-                        {search && (
-                            <button
-                                onClick={() => setSearch("")}
-                                aria-label="Clear search"
-                                type="button"
-                            >
-                                <X size={15} />
-                            </button>
-                        )}
-                    </label>
-                </div>
-
                 {statusMessage && (
                     <div className="orders-feedback" role="status">
                         <CheckCircle2 size={15} />
@@ -596,186 +516,196 @@ export default function Orders() {
                     </div>
                 )}
 
-                <div className="orders-table-wrap">
-                    <table className="orders-table">
-                        <thead>
-                            <tr>
-                                <th>Order</th>
-                                <th>Customer</th>
-                                <th>Date</th>
-                                <th>Payment</th>
-                                <th>Fulfilment</th>
-                                <th>Total</th>
-                                <th>
-                                    <span className="sr-only">Open order</span>
-                                </th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {visibleOrders.map((order) => (
-                                <tr
-                                    key={order.id}
-                                    onClick={() => openOrder(order)}
-                                    onKeyDown={(event) => {
-                                        if (
-                                            event.key === "Enter" ||
-                                            event.key === " "
-                                        ) {
-                                            event.preventDefault();
-                                            openOrder(order);
-                                        }
-                                    }}
-                                    tabIndex={0}
-                                    aria-label={`View order ${order.id} for ${order.customer}`}
-                                >
-                                    <td data-label="Order">
-                                        <strong className="orders-id">
-                                            {order.id}
-                                        </strong>
-                                        <small>
-                                            {order.items.reduce(
-                                                (sum, item) =>
-                                                    sum + item.quantity,
-                                                0
-                                            )}{" "}
-                                            items
-                                        </small>
-                                    </td>
-
-                                    <td data-label="Customer">
-                                        <div className="orders-customer-cell">
-                                            <span className="orders-customer-avatar">
-                                                {order.initials}
-                                            </span>
+                <DataTable
+                    className="orders-table"
+                    wrapperClassName="orders-table-wrap"
+                    toolbarClassName="orders-toolbar"
+                    toolbar={(
+                        <>
+                            <div className="orders-filter-list" aria-label="Filter orders">
+                                {filters.map((filter) => (
+                                    <button
+                                        key={filter}
+                                        className={activeFilter === filter ? "orders-filter active" : "orders-filter"}
+                                        onClick={() => setActiveFilter(filter)}
+                                        type="button"
+                                        aria-pressed={activeFilter === filter}
+                                    >
+                                        {filter}
+                                        {filter !== "All orders" && (
                                             <span>
-                                                <strong>{order.customer}</strong>
-                                                <small>{order.phone}</small>
+                                                {orders.filter((order) => order.status === filter).length}
                                             </span>
-                                        </div>
-                                    </td>
-
-                                    <td
-                                        className="orders-date-cell"
-                                        data-label="Date"
-                                    >
-                                        {order.date}
-                                    </td>
-
-                                    <td data-label="Payment">
-                                        <span
-                                            className={`orders-payment-pill ${paymentClass(
-                                                order.paymentStatus
-                                            )}`}
-                                        >
-                                            {order.paymentStatus}
-                                        </span>
-                                    </td>
-
-                                    <td data-label="Fulfilment">
-                                        <span
-                                            className={`orders-status-pill ${statusClass(
-                                                order.status
-                                            )}`}
-                                        >
-                                            <i />
-                                            {order.status}
-                                        </span>
-                                    </td>
-
-                                    <td
-                                        className="orders-total-cell"
-                                        data-label="Total"
-                                    >
-                                        {money(order.total)}
-                                    </td>
-
-                                    <td className="orders-open-cell">
-                                        <button
-                                            className="orders-row-open"
-                                            aria-label={`View ${order.id}`}
-                                            onClick={(event) => {
-                                                event.stopPropagation();
-                                                openOrder(order);
-                                            }}
-                                            type="button"
-                                        >
-                                            <ArrowUpRight size={16} />
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-
-                    {visibleOrders.length === 0 && (
+                                        )}
+                                    </button>
+                                ))}
+                            </div>
+                            <SearchField
+                                value={search}
+                                onChange={setSearch}
+                                placeholder="Search orders or customers"
+                                aria-label="Search orders or customers"
+                                size="small"
+                            />
+                        </>
+                    )}
+                    footer={(
+                        <span className="orders-page-counter">
+                            Showing <strong>{visibleOrders.length}</strong> of <strong>{orders.length}</strong> orders
+                        </span>
+                    )}
+                    empty={visibleOrders.length === 0}
+                    emptyState={(
                         <div className="orders-empty">
-                            <span>
-                                <Package size={23} />
-                            </span>
+                            <span><Package size={23} /></span>
                             <strong>No orders found</strong>
-                            <p>
-                                Try another search or choose a different status
-                                filter.
-                            </p>
-                            <button onClick={clearFilters} type="button">
-                                Clear filters
-                            </button>
+                            <p>Try another search or choose a different status filter.</p>
+                            <Button variant="ghost" size="small" onClick={clearFilters}>Clear filters</Button>
                         </div>
                     )}
-                </div>
-
-                <div className="orders-table-footer">
-                    <span>
-                        Showing <strong>{visibleOrders.length}</strong> of{" "}
-                        <strong>{orders.length}</strong> orders
-                    </span>
-                </div>
+                >
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Payment</th>
+                            <th>Fulfilment</th>
+                            <th>Total</th>
+                            <th><span className="sr-only">Open order</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {visibleOrders.map((order) => (
+                            <tr
+                                key={order.id}
+                                onClick={() => openOrder(order)}
+                                onKeyDown={(event) => {
+                                    if (event.key === "Enter" || event.key === " ") {
+                                        event.preventDefault();
+                                        openOrder(order);
+                                    }
+                                }}
+                                tabIndex={0}
+                                aria-label={`View order ${order.id} for ${order.customer}`}
+                                data-clickable="true"
+                            >
+                                <td data-label="Order">
+                                    <strong className="orders-id">{order.id}</strong>
+                                    <small>{order.items.reduce((sum, item) => sum + item.quantity, 0)} items</small>
+                                </td>
+                                <td data-label="Customer">
+                                    <div className="orders-customer-cell">
+                                        <span className="orders-customer-avatar">{order.initials}</span>
+                                        <span>
+                                            <strong>{order.customer}</strong>
+                                            <small>{order.phone}</small>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td className="orders-date-cell" data-label="Date">{order.date}</td>
+                                <td data-label="Payment">
+                                    <StatusBadge
+                                        label={order.paymentStatus}
+                                        variant="pill"
+                                        tone={order.paymentStatus === "Paid" ? "success" : order.paymentStatus === "Partially paid" ? "warning" : "review"}
+                                        className="orders-payment-badge"
+                                    />
+                                </td>
+                                <td data-label="Fulfilment">
+                                    <StatusBadge
+                                        label={order.status}
+                                        variant="dot"
+                                        tone={order.status === "Delivered" ? "success" : order.status === "Cancelled" ? "danger" : order.status === "In transit" ? "active" : order.status === "Ready to ship" ? "new" : "pending"}
+                                        className="orders-fulfilment-badge"
+                                    />
+                                </td>
+                                <td className="orders-total-cell" data-label="Total">{money(order.total)}</td>
+                                <td className="orders-open-cell">
+                                    <button
+                                        className="orders-row-open"
+                                        aria-label={`View ${order.id}`}
+                                        onClick={(event) => {
+                                            event.stopPropagation();
+                                            openOrder(order);
+                                        }}
+                                        type="button"
+                                    >
+                                        <ArrowUpRight size={16} />
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </DataTable>
             </div>
 
             {selectedOrder && (
-                <div
-                    className="orders-drawer-backdrop"
-                    onMouseDown={(event) => {
-                        if (event.target === event.currentTarget) {
-                            setSelectedOrderId(null);
-                        }
-                    }}
-                >
-                    <aside
-                        className="orders-drawer"
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label={`Order ${selectedOrder.id}`}
-                    >
-                        <div className="orders-drawer-header">
-                            <div>
-                                <span className="orders-drawer-eyebrow">
-                                    ORDER DETAILS
-                                </span>
-                                <h2>{selectedOrder.id}</h2>
-                                <span
-                                    className={`orders-status-pill ${statusClass(
-                                        selectedOrder.status
-                                    )}`}
+                <SideDrawer
+                    open={Boolean(selectedOrder)}
+                    onClose={() => setSelectedOrderId(null)}
+                    eyebrow="ORDER DETAILS"
+                    title={selectedOrder.id}
+                    description={(
+                        <StatusBadge
+                            label={selectedOrder.status}
+                            variant="dot"
+                            tone={selectedOrder.status === "Delivered" ? "success" : selectedOrder.status === "Cancelled" ? "danger" : selectedOrder.status === "In transit" ? "active" : selectedOrder.status === "Ready to ship" ? "new" : "pending"}
+                        />
+                    )}
+                    width="500px"
+                    className="orders-side-drawer"
+                    footer={(
+                        <>
+                            {selectedOrder.status === "Processing" && (
+                                <Button
+                                    variant="primary"
+                                    className="orders-primary-action"
+                                    icon={<Package size={16} />}
+                                    onClick={() => handleStatusChange(selectedOrder, "Ready to ship")}
                                 >
-                                    <i />
-                                    {selectedOrder.status}
-                                </span>
-                            </div>
-
-                            <button
-                                className="orders-drawer-close"
-                                onClick={() => setSelectedOrderId(null)}
-                                aria-label="Close order details"
-                                type="button"
-                            >
-                                <X size={19} />
-                            </button>
-                        </div>
-
-                        <div className="orders-drawer-body">
-                            <section className="orders-detail-section">
+                                    Mark ready to ship
+                                </Button>
+                            )}
+                            {selectedOrder.status === "Ready to ship" && (
+                                <Button
+                                    variant="primary"
+                                    className="orders-primary-action"
+                                    icon={<Truck size={16} />}
+                                    onClick={() => handleDispatch(selectedOrder)}
+                                >
+                                    Dispatch order
+                                </Button>
+                            )}
+                            {selectedOrder.status === "In transit" && (
+                                <Button
+                                    variant="primary"
+                                    className="orders-primary-action"
+                                    icon={<Check size={16} />}
+                                    onClick={() => handleStatusChange(selectedOrder, "Delivered")}
+                                >
+                                    Mark as delivered
+                                </Button>
+                            )}
+                            {(selectedOrder.status === "Delivered" || selectedOrder.status === "Cancelled") && (
+                                <div className="orders-complete-state">
+                                    {selectedOrder.status === "Delivered" ? <CheckCircle2 size={17} /> : <XCircle size={17} />}
+                                    This order is {selectedOrder.status.toLowerCase()}.
+                                </div>
+                            )}
+                            {allowedTransitions[selectedOrder.status].includes("Cancelled") && (
+                                <Button
+                                    variant="danger"
+                                    className="orders-cancel-action"
+                                    onClick={() => handleStatusChange(selectedOrder, "Cancelled")}
+                                >
+                                    Cancel order
+                                </Button>
+                            )}
+                        </>
+                    )}
+                >
+                    <section className="orders-detail-section">
                                 <div className="orders-section-heading">
                                     <h3>Customer</h3>
                                 </div>
@@ -860,13 +790,11 @@ export default function Orders() {
                             <section className="orders-detail-section">
                                 <div className="orders-section-heading">
                                     <h3>Payment</h3>
-                                    <span
-                                        className={`orders-payment-pill ${paymentClass(
-                                            selectedOrder.paymentStatus
-                                        )}`}
-                                    >
-                                        {selectedOrder.paymentStatus}
-                                    </span>
+                                    <StatusBadge
+                                        label={selectedOrder.paymentStatus}
+                                        variant="pill"
+                                        tone={selectedOrder.paymentStatus === "Paid" ? "success" : selectedOrder.paymentStatus === "Partially paid" ? "warning" : "review"}
+                                    />
                                 </div>
 
                                 <div className="orders-info-row">
@@ -950,17 +878,16 @@ export default function Orders() {
                                     selectedOrder.status !== "Cancelled" &&
                                     trackingInput.trim() !==
                                         selectedOrder.tracking && (
-                                        <button
+                                        <Button
+                                            variant="secondary"
+                                            size="small"
                                             className="orders-save-tracking"
-                                            onClick={() =>
-                                                handleTrackingSave(selectedOrder)
-                                            }
-                                            type="button"
+                                            icon={<Check size={14} />}
+                                            onClick={() => handleTrackingSave(selectedOrder)}
                                             disabled={!trackingInput.trim()}
                                         >
-                                            <Check size={14} />
                                             Save tracking reference
-                                        </button>
+                                        </Button>
                                     )}
                             </section>
 
@@ -1006,86 +933,7 @@ export default function Orders() {
                                     )}
                                 </div>
                             </section>
-                        </div>
-
-                        <div className="orders-drawer-footer">
-                            {selectedOrder.status === "Processing" && (
-                                <button
-                                    className="orders-primary-action"
-                                    onClick={() =>
-                                        handleStatusChange(
-                                            selectedOrder,
-                                            "Ready to ship"
-                                        )
-                                    }
-                                    type="button"
-                                >
-                                    <Package size={16} />
-                                    Mark ready to ship
-                                </button>
-                            )}
-
-                            {selectedOrder.status === "Ready to ship" && (
-                                <button
-                                    className="orders-primary-action"
-                                    onClick={() =>
-                                        handleDispatch(selectedOrder)
-                                    }
-                                    type="button"
-                                >
-                                    <Truck size={16} />
-                                    Dispatch order
-                                </button>
-                            )}
-
-                            {selectedOrder.status === "In transit" && (
-                                <button
-                                    className="orders-primary-action"
-                                    onClick={() =>
-                                        handleStatusChange(
-                                            selectedOrder,
-                                            "Delivered"
-                                        )
-                                    }
-                                    type="button"
-                                >
-                                    <Check size={16} />
-                                    Mark as delivered
-                                </button>
-                            )}
-
-                            {(selectedOrder.status === "Delivered" ||
-                                selectedOrder.status === "Cancelled") && (
-                                <div className="orders-complete-state">
-                                    {selectedOrder.status === "Delivered" ? (
-                                        <CheckCircle2 size={17} />
-                                    ) : (
-                                        <XCircle size={17} />
-                                    )}
-                                    This order is{" "}
-                                    {selectedOrder.status.toLowerCase()}.
-                                </div>
-                            )}
-
-                            {allowedTransitions[selectedOrder.status].includes(
-                                "Cancelled"
-                            ) && (
-                                <button
-                                    className="orders-cancel-action"
-                                    onClick={() =>
-                                        handleStatusChange(
-                                            selectedOrder,
-                                            "Cancelled"
-                                        )
-                                    }
-                                    type="button"
-                                >
-                                    Cancel order
-                                </button>
-                            )}
-                        </div>
-                    </aside>
-                </div>
+                </SideDrawer>
             )}
         </div>
     );

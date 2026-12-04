@@ -12,6 +12,7 @@
     --background: #f7f6f3;
     --sidebar-width: 270px;
     --sidebar-collapsed: 76px;
+    --ui-sort-control-width: 176px;
 }
 
 * {
@@ -808,5 +809,133 @@ button:focus-visible {
 
     .topbar-profile {
         flex: 0 0 auto;
+    }
+}
+
+/* Shared sort control — used by Sales, Payments and future pages */
+.ui-sort-control {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--ui-sort-control-width);
+    min-width: 0;
+    flex: 0 1 var(--ui-sort-control-width);
+}
+
+.ui-sort-trigger {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 37px;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 0 10px;
+    border: 1px solid #e7e5ed;
+    border-radius: 8px;
+    background: #fff;
+    color: #898695;
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition: color 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.ui-sort-trigger .ui-button-label {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    overflow: hidden;
+    text-align: left;
+}
+
+.ui-sort-trigger .ui-button-label > svg:last-child {
+    flex: 0 0 auto;
+    margin-left: auto;
+}
+
+.ui-sort-trigger:hover,
+.ui-sort-trigger[aria-expanded="true"] {
+    border-color: #d8d0f0;
+    background: #faf9fd;
+    color: #7052cd;
+}
+
+.ui-sort-menu {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 6px);
+    right: auto;
+    left: 0;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 6px;
+    border: 1px solid #eae8ef;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(38, 32, 57, 0.13);
+    animation: ui-sort-panel-in 130ms ease-out;
+}
+
+.ui-sort-option {
+    display: flex;
+    width: 100%;
+    min-height: 36px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #686575;
+    font: inherit;
+    font-size: 10px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ui-sort-option:hover {
+    background: #f8f6ff;
+    color: #7052cd;
+}
+
+.ui-sort-option-active {
+    background: #f4f1ff;
+    color: #7052cd;
+    font-weight: 750;
+}
+
+.ui-sort-trigger:focus-visible,
+.ui-sort-option:focus-visible {
+    outline: 3px solid rgba(118, 89, 214, 0.24);
+    outline-offset: 2px;
+}
+
+@keyframes ui-sort-panel-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 480px) {
+    .ui-sort-trigger {
+        gap: 5px;
+        padding-right: 7px;
+        padding-left: 7px;
+    }
+
+    .ui-sort-trigger .ui-button-label {
+        gap: 5px;
+        white-space: nowrap;
     }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useMemo, useState, type FormEvent } from "react";
 import {
     LayoutDashboard,
     MessageCircle,
@@ -80,6 +80,8 @@ const searchablePages = [
 ];
 
 type SettingsTab = "General" | "Profile" | "Team" | "Channels" | "Notifications" | "Billing";
+type Workspace = { id: string; name: string };
+const DEFAULT_WORKSPACES: Workspace[] = [{ id: "glowa-vee", name: "Glowa Vee" }];
 
 const initialNotifications = [
     {
@@ -122,6 +124,12 @@ export default function AppShell() {
         .map((part) => part.charAt(0).toUpperCase())
         .join("") || "U";
     const [workspaceOpen, setWorkspaceOpen] = useState(false);
+    const [workspaces, setWorkspaces] = useState<Workspace[]>(DEFAULT_WORKSPACES);
+    const [activeWorkspaceId, setActiveWorkspaceId] = useState("glowa-vee");
+    const [workspacesReady, setWorkspacesReady] = useState(false);
+    const [workspaceModalOpen, setWorkspaceModalOpen] = useState(false);
+    const [workspaceName, setWorkspaceName] = useState("");
+    const [workspaceError, setWorkspaceError] = useState("");
     const [profileOpen, setProfileOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
@@ -129,6 +137,74 @@ export default function AppShell() {
     const [notifications, setNotifications] = useState(initialNotifications);
 
     const router = useRouter();
+    const activeWorkspace = workspaces.find((workspace) => workspace.id === activeWorkspaceId) ?? workspaces[0] ?? DEFAULT_WORKSPACES[0];
+    const workspaceInitial = activeWorkspace.name.trim().charAt(0).toUpperCase() || "W";
+
+    useEffect(() => {
+        try {
+            const savedWorkspaces = window.localStorage.getItem("leedie_workspaces");
+            const savedActiveWorkspace = window.localStorage.getItem("leedie_active_workspace");
+            const parsed = savedWorkspaces ? JSON.parse(savedWorkspaces) : null;
+            const validWorkspaces = Array.isArray(parsed)
+                ? parsed.filter((item): item is Workspace =>
+                    item && typeof item.id === "string" && typeof item.name === "string" && item.name.trim().length > 0
+                )
+                : [];
+            const nextWorkspaces = validWorkspaces.length > 0 ? validWorkspaces : DEFAULT_WORKSPACES;
+            setWorkspaces(nextWorkspaces);
+            setActiveWorkspaceId(
+                nextWorkspaces.some((workspace) => workspace.id === savedActiveWorkspace)
+                    ? savedActiveWorkspace as string
+                    : nextWorkspaces[0].id
+            );
+        } catch {
+            setWorkspaces(DEFAULT_WORKSPACES);
+            setActiveWorkspaceId(DEFAULT_WORKSPACES[0].id);
+        } finally {
+            setWorkspacesReady(true);
+        }
+    }, []);
+
+    useEffect(() => {
+        if (!workspacesReady) return;
+        window.localStorage.setItem("leedie_workspaces", JSON.stringify(workspaces));
+        window.localStorage.setItem("leedie_active_workspace", activeWorkspaceId);
+    }, [workspaces, activeWorkspaceId, workspacesReady]);
+
+    const switchWorkspace = (workspaceId: string) => {
+        if (!workspaces.some((workspace) => workspace.id === workspaceId)) return;
+        setActiveWorkspaceId(workspaceId);
+        setWorkspaceOpen(false);
+        setPageHistory([]);
+        setActivePage("Dashboard");
+        setMobileOpen(false);
+    };
+
+    const createWorkspace = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const name = workspaceName.trim();
+
+        if (name.length < 2) {
+            setWorkspaceError("Enter a workspace name with at least 2 characters.");
+            return;
+        }
+
+        if (workspaces.some((workspace) => workspace.name.toLowerCase() === name.toLowerCase())) {
+            setWorkspaceError("A workspace with this name already exists.");
+            return;
+        }
+
+        const workspace = { id: `workspace-${Date.now()}`, name };
+        setWorkspaces((current) => [...current, workspace]);
+        setActiveWorkspaceId(workspace.id);
+        setWorkspaceName("");
+        setWorkspaceError("");
+        setWorkspaceModalOpen(false);
+        setWorkspaceOpen(false);
+        setPageHistory([]);
+        setActivePage("Dashboard");
+        setMobileOpen(false);
+    };
 
     const unreadNotifications = notifications.filter(
         (notification) => notification.unread
@@ -230,6 +306,14 @@ export default function AppShell() {
     };
 
     useEffect(() => {
+        const handleNavigatePage = (event: Event) => {
+            const page = (event as CustomEvent<string>).detail;
+
+            if (typeof page === "string" && page.trim()) {
+                selectPage(page);
+            }
+        };
+
         const handleKeyDown = (event: KeyboardEvent) => {
             if (
                 (event.metaKey || event.ctrlKey) &&
@@ -250,11 +334,13 @@ export default function AppShell() {
         };
 
         window.addEventListener("keydown", handleKeyDown);
+        window.addEventListener("leedie:navigate-page", handleNavigatePage);
 
         return () => {
             window.removeEventListener("keydown", handleKeyDown);
+            window.removeEventListener("leedie:navigate-page", handleNavigatePage);
         };
-    }, []);
+    }, [selectPage]);
 
     type FlyoutPosition = {
         top: number;
@@ -448,7 +534,7 @@ export default function AppShell() {
                         className="workspace-selector"
                         onClick={() => setWorkspaceOpen(!workspaceOpen)}
                     >
-                        <div className="workspace-avatar">G</div>
+                        <div className="workspace-avatar">{workspaceInitial}</div>
 
                         {!collapsed && (
                             <>
@@ -456,32 +542,45 @@ export default function AppShell() {
                                     <span className="workspace-label">
                                         WORKSPACE
                                     </span>
-                                    <strong>Glowa Vee</strong>
+                                    <strong>{activeWorkspace.name}</strong>
                                 </div>
                                 <ChevronDown size={16} />
                             </>
                         )}
                     </button>
 
-                    {workspaceOpen && !collapsed && (
+                    {workspaceOpen && (
                         <div className="workspace-dropdown">
                             <div className="dropdown-heading">
                                 Your workspace
                             </div>
 
-                            <button
-                                className="workspace-option"
-                                aria-current="true"
-                            >
-                                <span className="workspace-avatar">G</span>
-                                <span>Glowa Vee</span>
-                                <span
-                                    className="selected-workspace-dot"
-                                    aria-hidden="true"
-                                />
-                            </button>
+                            {workspaces.map((workspace) => (
+                                <button
+                                    key={workspace.id}
+                                    type="button"
+                                    className="workspace-option"
+                                    aria-current={workspace.id === activeWorkspaceId ? "true" : undefined}
+                                    onClick={() => switchWorkspace(workspace.id)}
+                                >
+                                    <span className="workspace-avatar">{workspace.name.trim().charAt(0).toUpperCase()}</span>
+                                    <span>{workspace.name}</span>
+                                    {workspace.id === activeWorkspaceId && (
+                                        <span className="selected-workspace-dot" aria-hidden="true" />
+                                    )}
+                                </button>
+                            ))}
 
-                            <button className="add-workspace">
+                            <button
+                                type="button"
+                                className="add-workspace"
+                                onClick={() => {
+                                    setWorkspaceName("");
+                                    setWorkspaceError("");
+                                    setWorkspaceOpen(false);
+                                    setWorkspaceModalOpen(true);
+                                }}
+                            >
                                 <Plus size={16} />
                                 Add workspace
                             </button>
@@ -886,6 +985,52 @@ export default function AppShell() {
                 </div>
                 <Footer />
             </main>
+
+            {workspaceModalOpen && (
+                <div
+                    className="workspace-modal-overlay"
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget) setWorkspaceModalOpen(false);
+                    }}
+                >
+                    <form
+                        className="workspace-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="workspace-modal-title"
+                        onSubmit={createWorkspace}
+                    >
+                        <div className="workspace-modal-heading">
+                            <div>
+                                <span>WORKSPACE SETUP</span>
+                                <h2 id="workspace-modal-title">Create a workspace</h2>
+                                <p>Give this workspace a name so you can keep its work organised.</p>
+                            </div>
+                            <button type="button" onClick={() => setWorkspaceModalOpen(false)} aria-label="Close dialog">
+                                <X size={18} />
+                            </button>
+                        </div>
+                        <label className="workspace-modal-field">
+                            <span>Workspace name</span>
+                            <input
+                                autoFocus
+                                value={workspaceName}
+                                onChange={(event) => {
+                                    setWorkspaceName(event.target.value);
+                                    setWorkspaceError("");
+                                }}
+                                placeholder="e.g. My business"
+                                maxLength={60}
+                            />
+                        </label>
+                        {workspaceError && <p className="workspace-modal-error" role="alert">{workspaceError}</p>}
+                        <div className="workspace-modal-actions">
+                            <button type="button" className="workspace-modal-cancel" onClick={() => setWorkspaceModalOpen(false)}>Cancel</button>
+                            <button type="submit" className="workspace-modal-create">Create workspace</button>
+                        </div>
+                    </form>
+                </div>
+            )}
 
             {searchOpen && (
                 <div
