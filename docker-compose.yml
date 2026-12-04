@@ -1,11 +1,15 @@
 networks:
   pulsehive-mesh:
     driver: bridge
+  glowavee-mesh:
+    driver: bridge
+  leedie-mesh:
+    driver: bridge
 
 services:
 
   # --------------------------------------------------
-  # RabbitMQ
+  # PulseHive Infrastructure
   # --------------------------------------------------
   rabbitmq:
     image: rabbitmq:3-management-alpine
@@ -28,9 +32,6 @@ services:
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
 
-  # --------------------------------------------------
-  # PostgreSQL
-  # --------------------------------------------------
   postgres:
     image: postgres:16-alpine
     container_name: pulsehive-postgres
@@ -56,7 +57,7 @@ services:
       - ./services/db/config/init.sql:/docker-entrypoint-initdb.d/init.sql
 
   # --------------------------------------------------
-  # DB Service
+  # PulseHive Backend Services
   # --------------------------------------------------
   db:
     build:
@@ -88,9 +89,6 @@ services:
         - path: ./services/db/pnpm-lock.yaml
           action: rebuild
 
-  # --------------------------------------------------
-  # Auth
-  # --------------------------------------------------
   auth:
     build:
       context: ./services/auth
@@ -130,9 +128,6 @@ services:
         - path: ./services/auth/pnpm-lock.yaml
           action: rebuild
 
-  # --------------------------------------------------
-  # Orders
-  # --------------------------------------------------
   orders:
     build:
       context: .
@@ -165,9 +160,6 @@ services:
         - path: ./services/orders/pnpm-lock.yaml
           action: rebuild
 
-  # --------------------------------------------------
-  # Events
-  # --------------------------------------------------
   events:
     build:
       context: ./services/events
@@ -196,8 +188,43 @@ services:
     networks:
       - pulsehive-mesh
 
+  whatsapp:
+    build:
+      context: ./services/whatsapp
+      dockerfile: Dockerfile
+    container_name: pulsehive-whatsapp
+    ports:
+      - "4004:4004"
+    environment:
+      NODE_ENV: ${NODE_ENV}
+      PORT: 4004
+      META_APP_ID: ${META_APP_ID}
+      META_APP_SECRET: ${META_APP_SECRET}
+      WHATSAPP_TOKEN_ENCRYPTION_KEY: ${WHATSAPP_TOKEN_ENCRYPTION_KEY}
+      META_WEBHOOK_VERIFY_TOKEN: ${META_WEBHOOK_VERIFY_TOKEN}
+      META_GRAPH_API_VERSION: ${META_GRAPH_API_VERSION:-v23.0}
+      DB_SERVICE_URL: ${PULSEHIVE_DB_SERVICE_URL}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
+    depends_on:
+      db:
+        condition: service_started
+    networks:
+      - pulsehive-mesh
+    develop:
+      watch:
+        - path: ./services/whatsapp
+          target: /app
+          action: sync
+          ignore:
+            - node_modules/
+            - dist/
+        - path: ./services/whatsapp/package.json
+          action: rebuild
+        - path: ./services/whatsapp/pnpm-lock.yaml
+          action: rebuild
+
   # --------------------------------------------------
-  # API
+  # PulseHive API Gateway
   # --------------------------------------------------
   api:
     build:
@@ -216,13 +243,18 @@ services:
       ORDER_SERVICE_URL: ${PULSEHIVE_ORDERS_SERVICE_URL}
       JWT_SECRET: ${JWT_SECRET}
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
+      WHATSAPP_SERVICE_URL: http://whatsapp:4004
     depends_on:
+      whatsapp:
+        condition: service_started
       auth:
         condition: service_started
       orders:
         condition: service_started
     networks:
       - pulsehive-mesh
+      - glowavee-mesh
+      - leedie-mesh
     develop:
       watch:
         - path: ./services/api
@@ -236,52 +268,7 @@ services:
           action: rebuild
 
   # --------------------------------------------------
-  # Web
-  # --------------------------------------------------
-  web:
-    build:
-      context: ./apps/pulsehive-glowavee
-      dockerfile: Dockerfile
-    container_name: pulsehive-web
-    ports:
-      - "3000:3000"
-    command: pnpm exec next dev -H 0.0.0.0
-    depends_on:
-      api:
-        condition: service_started
-    environment:
-      NODE_ENV: ${NODE_ENV}
-      PULSEHIVE_TENANT_CODE: ${PULSEHIVE_TENANT_CODE}
-      PULSEHIVE_DB_SERVICE_URL: ${PULSEHIVE_DB_SERVICE_URL}
-      PULSEHIVE_ORDERS_SERVICE_URL: ${PULSEHIVE_ORDERS_SERVICE_URL}
-      PULSEHIVE_EVENTS_SERVICE_URL: ${PULSEHIVE_EVENTS_SERVICE_URL}
-      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
-      CHOKIDAR_USEPOLLING: ${CHOKIDAR_USEPOLLING}
-      WATCHPACK_POLLING: ${WATCHPACK_POLLING}
-      NODE_OPTIONS: --max-old-space-size=4096
-      PNPM_DISABLE_CHECK_UPDATE: "true"
-      CI: "true"
-    networks:
-      - pulsehive-mesh
-    develop:
-      watch:
-        - path: ./apps/pulsehive-glowavee
-          target: /app
-          action: sync
-          ignore:
-            - node_modules/
-            - .next/
-            - pnpm-lock.yaml
-            - Dockerfile
-        - path: ./apps/pulsehive-glowavee/package.json
-          target: /app/package.json
-          action: rebuild
-        - path: ./apps/pulsehive-glowavee/pnpm-lock.yaml
-          target: /app/pnpm-lock.yaml
-          action: rebuild
-
-  # --------------------------------------------------
-  # Admin
+  # PulseHive Admin
   # --------------------------------------------------
   admin:
     build:
@@ -315,13 +302,58 @@ services:
           action: rebuild
 
   # --------------------------------------------------
-  # LEEDIE Commerce
+  # Glowa Vee Storefront
   # --------------------------------------------------
-  commerce:
+  glowavee-web:
+    build:
+      context: ./apps/pulsehive-glowavee
+      dockerfile: Dockerfile
+    container_name: pulsehive-glowavee
+    ports:
+      - "3000:3000"
+    command: pnpm exec next dev -H 0.0.0.0
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      NODE_ENV: ${NODE_ENV}
+      PULSEHIVE_TENANT_CODE: ${PULSEHIVE_TENANT_CODE}
+      PULSEHIVE_DB_SERVICE_URL: ${PULSEHIVE_DB_SERVICE_URL}
+      PULSEHIVE_ORDERS_SERVICE_URL: ${PULSEHIVE_ORDERS_SERVICE_URL}
+      PULSEHIVE_EVENTS_SERVICE_URL: ${PULSEHIVE_EVENTS_SERVICE_URL}
+      INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
+      CHOKIDAR_USEPOLLING: ${CHOKIDAR_USEPOLLING}
+      WATCHPACK_POLLING: ${WATCHPACK_POLLING}
+      NODE_OPTIONS: --max-old-space-size=4096
+      PNPM_DISABLE_CHECK_UPDATE: "true"
+      CI: "true"
+    networks:
+      - glowavee-mesh
+    develop:
+      watch:
+        - path: ./apps/pulsehive-glowavee
+          target: /app
+          action: sync
+          ignore:
+            - node_modules/
+            - .next/
+            - pnpm-lock.yaml
+            - Dockerfile
+        - path: ./apps/pulsehive-glowavee/package.json
+          target: /app/package.json
+          action: rebuild
+        - path: ./apps/pulsehive-glowavee/pnpm-lock.yaml
+          target: /app/pnpm-lock.yaml
+          action: rebuild
+
+  # --------------------------------------------------
+  # Leedie App
+  # --------------------------------------------------
+  leedie-app:
     build:
       context: ./apps/leedie-app
       dockerfile: Dockerfile
-    container_name: pulsehive-commerce
+    container_name: leedie-app
     ports:
       - "3002:3000"
     command: pnpm dev --hostname 0.0.0.0
@@ -330,7 +362,7 @@ services:
       PORT: 3000
       NEXT_TELEMETRY_DISABLED: "1"
     networks:
-      - pulsehive-mesh
+      - leedie-mesh
     develop:
       watch:
         - path: ./apps/leedie-app
