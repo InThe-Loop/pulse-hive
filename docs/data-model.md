@@ -17,6 +17,7 @@ The Orders service owns its runtime Prisma client for order/payment reads and wr
 | Catalogue | `Product` | Tenant catalogue products, status and classification |
 | Orders | `Order`, `OrderItem`, `OrderFulfilment`, `OrderFulfilmentHistory` | Orders, immutable line snapshots, fulfilment and audit history |
 | Payments | `Payment` | Payment state, provider, references and provider metadata |
+| WhatsApp | `WhatsAppChannel`, `Conversation`, `Message` | Connected Meta numbers, tenant conversations and inbound/outbound message history |
 
 Tenant-owned records are scoped by `Tenant`. Order and idempotency references are unique within a tenant. A customer identity can have profiles in multiple tenants.
 

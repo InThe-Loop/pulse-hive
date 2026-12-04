@@ -8,7 +8,7 @@ PulseHive is a mixed monorepo. It contains the established PulseHive commerce st
 | --- | --- | --- |
 | Leedie UI | `apps/leedie-app`, `apps/leedie-site`, shared packages | Implemented Next.js UI; frontend-state persistence; backend integration in progress |
 | PulseHive applications | `apps/pulsehive-glowavee`, `apps/pulsehive-admin` | Implemented frontend flows with partial backend integration |
-| PulseHive services | `services/api`, `auth`, `orders`, `db`, `events` | Separate NestJS applications |
+| PulseHive services | `services/api`, `auth`, `orders`, `db`, `events`, `whatsapp` | Separate NestJS applications |
 | Infrastructure | PostgreSQL 16, RabbitMQ | Local Compose infrastructure |
 
 ## Leedie architecture
@@ -17,7 +17,7 @@ PulseHive is a mixed monorepo. It contains the established PulseHive commerce st
 
 The Leedie workspace app uses React state and browser storage. It has no API client and does not currently issue HTTP requests to PulseHive services. Authentication, workspaces, profile settings, products, customers, orders, payments and analytics are frontend implementations awaiting persistent backend integration.
 
-The marketing site is static App Router content plus a client-side support widget. It is not included in the root Compose file.
+The marketing site is static App Router content plus a client-side support widget. Both Leedie applications are included in the root Compose stack and run on the shared `leedie-mesh` network.
 
 ## PulseHive synchronous request path
 
@@ -28,11 +28,14 @@ Browser
      -> Auth (4001)
      -> Orders (4002)
      -> DB (4003)
+     -> WhatsApp (4004)
 ```
 
 The gateway validates business-user bearer JWTs, removes client-supplied identity/internal headers, and forwards trusted context. Tenant-scoped order, payment and fulfilment operations require gateway authorization through the DB service.
 
 Storefront server routes call DB, Orders and Events directly using internal service addresses and credentials. Browser code should not receive internal service secrets.
+
+The gateway also proxies authenticated `/whatsapp/*` tenant operations to the WhatsApp service and keeps public Meta webhook verification and delivery endpoints separate. Webhook POSTs are signature-verified, while browser-facing channel/message operations require a bearer token and tenant context.
 
 ## PulseHive payment/event path
 
@@ -47,11 +50,12 @@ Only Ozow `Complete` status is treated as `payment.completed`; other recognized 
 
 ## Local network and trust boundaries
 
-Compose places services on the `pulsehive-mesh` bridge network. Containers use service names such as `db:4003`, while browsers use published localhost ports.
+Compose separates application traffic into `pulsehive-mesh`, `glowavee-mesh` and `leedie-mesh` bridge networks. The gateway attaches to all three and is the cross-application HTTP bridge. Containers use service names such as `db:4003`, while browsers use published localhost ports.
 
 - Business-user JWTs are validated at the gateway/Auth boundaries.
 - Internal endpoints use `INTERNAL_SERVICE_KEY`.
 - Tenant authorization is enforced for protected order/payment operations.
+- Tenant authorization is enforced for protected WhatsApp channel and conversation operations.
 - Customer identity is separate from business-user identity.
 - PostgreSQL is accessed through the DB service and Orders Prisma client.
 - RabbitMQ is used for payment domain events.

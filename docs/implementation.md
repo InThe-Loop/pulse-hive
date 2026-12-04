@@ -1,6 +1,6 @@
 # Implementation status
 
-Last reviewed against the repository: 2026-11-26.
+Last reviewed against the repository: 2026-12-04.
 
 This snapshot distinguishes implemented code from launch integrations that are still in progress.
 
@@ -15,6 +15,7 @@ This snapshot distinguishes implemented code from launch integrations that are s
 - Reusable SVG avatar picker and avatar component.
 - Responsive workspace shell, navigation, drawers, filters and local interactions.
 - Compose service publishing the Leedie app on port 3002.
+- Compose service publishing the Leedie marketing site on port 3003.
 
 ### PulseHive applications
 
@@ -30,6 +31,8 @@ This snapshot distinguishes implemented code from launch integrations that are s
 - NestJS Orders for tenant order/payment queries, pending checkout creation and fulfilment.
 - NestJS DB for Prisma/PostgreSQL persistence and access control.
 - NestJS Events for RabbitMQ publisher-confirmed domain events.
+- NestJS WhatsApp integration for Meta channel connection, signed webhooks, conversations and message delivery.
+- DB persistence for WhatsApp channels, conversations and messages.
 - Prisma migrations for identity, tenants, catalogue, checkout, fulfilment and customer data.
 - RabbitMQ payment event consumption and order/payment state updates.
 
@@ -37,7 +40,7 @@ This snapshot distinguishes implemented code from launch integrations that are s
 
 - Leedie authentication and workspace records currently exist only in `localStorage`; persistent identity, workspace and database integration remains.
 - Leedie page data is currently held in component/browser state and is not yet shared or durable across users.
-- WhatsApp channel connectivity, messaging inbox integration and real support handoff remain to be implemented.
+- Leedie inbox/message UI remains browser-local; it is not yet connected to the implemented WhatsApp service.
 - Leedie team, channel, notification and billing controls are frontend implementations awaiting backend workflows.
 - The PulseHive storefront/admin are still dependent on service availability and configuration.
 - Ozow checkout requires credentials and callback configuration; Compose does not pass those variables to the storefront.
@@ -45,8 +48,8 @@ This snapshot distinguishes implemented code from launch integrations that are s
 
 ## Not established
 
-- A working Leedie API/data integration.
-- WhatsApp Business or other production messaging APIs.
+- A working Leedie API/data integration, including the existing WhatsApp service.
+- Production WhatsApp channel credentials and a deployed public Meta webhook URL.
 - Production payment and subscription billing for Leedie.
 - Bank/transaction matching and a separate Payments service.
 - Capitec OAuth, webhooks or reconciliation integration.

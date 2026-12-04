@@ -12,13 +12,14 @@ Fastify/Nest service on port 4000.
 | `/orders` | Orders service |
 | `/payments` | Orders payment controller |
 | `/tenants`, `/users`, `/products` | DB service |
+| `/whatsapp` | WhatsApp channel, conversation and message service |
 
 The gateway:
 
 - validates business-user bearer JWTs;
 - overwrites client-supplied identity/internal headers;
 - injects trusted internal context;
-- checks tenant authorization for order reads, payment reads and fulfilment updates;
+- checks tenant authorization for order reads, payment reads, fulfilment updates and WhatsApp tenant operations;
 - proxies permitted HTTP methods and forwards correlation data.
 
 Only selected signup, signin and email-verification operations are public. Protected operations require a valid JWT.
@@ -79,9 +80,31 @@ Nest/Fastify service on port 5000.
 
 The publisher reconnects with backoff if RabbitMQ becomes unavailable.
 
+## WhatsApp — `services/whatsapp`
+
+Nest/Fastify service on port 4004.
+
+The service connects Meta WhatsApp Cloud API channels and exchanges Embedded Signup authorization codes. Channel and message records are persisted by internal DB APIs.
+
+| Route | Behavior |
+| --- | --- |
+| `GET /whatsapp/channels` | List connected tenant channels |
+| `POST /whatsapp/channels/connect` | Connect a Meta WABA/phone number |
+| `GET /whatsapp/conversations` | List tenant conversations |
+| `GET /whatsapp/conversations/:conversationId/messages` | Read conversation messages |
+| `POST /whatsapp/messages/send` | Send a tenant message through Meta |
+| `PATCH /whatsapp/conversations/:conversationId/assignment` | Assign or unassign a conversation |
+| `PATCH /whatsapp/conversations/:conversationId/read` | Mark a conversation read |
+| `PATCH /whatsapp/conversations/:conversationId/status` | Open or close a conversation |
+| `GET /whatsapp/webhooks/meta` | Meta webhook verification |
+| `POST /whatsapp/webhooks/meta` | Signature-verified inbound message and status events |
+
+The gateway authorizes tenant-scoped operations and forwards trusted tenant and user headers. Meta webhook callbacks are public at the gateway, verify the exact raw request body against `META_APP_SECRET`, and use `META_WEBHOOK_VERIFY_TOKEN` for subscription verification.
+
 ## Known service boundaries
 
 - `/payments` is routed to Orders, not a dedicated Payments service.
 - Customer Auth routes are not exposed as a gateway `/customer` prefix.
 - Payment-event publishing is called directly by the storefront server route.
+- WhatsApp is a dedicated integration service; no in-app Leedie WhatsApp UI calls are implemented yet.
 - The Leedie app does not currently call these services.

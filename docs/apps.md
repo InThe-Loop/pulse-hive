@@ -16,6 +16,8 @@ The site includes the shared `@leedie/support-chat` widget. The widget is a clie
 
 Scripts: `pnpm dev`, `pnpm build`, `pnpm start`, and `pnpm lint`.
 
+Compose publishes this app on host port 3003 and container port 3000. The Compose service name is `leedie-site`.
+
 ## Leedie commerce workspace — `apps/leedie-app`
 
 Next.js 16 App Router application using React 19, TypeScript and Recharts. It is the main Leedie social-commerce workspace.
@@ -39,7 +41,7 @@ Authentication routes (`/login`, `/register`, `/verify-email`, `/onboarding`, `/
 
 The current Leedie UI does not yet make HTTP calls to the backend. Persistent team, channel, billing, WhatsApp messaging, payment and customer workflows are launch integrations still to be connected.
 
-Compose publishes this app on host port 3002 and container port 3000. The service name is `commerce`.
+Compose publishes this app on host port 3002 and container port 3000. The Compose service name is `leedie-app`.
 
 ## Shared packages
 
@@ -86,7 +88,7 @@ Relevant environment values:
 - `NEXT_PUBLIC_CUSTOMER_AUTH_URL` for customer identity requests from the browser
 - `NEXT_PUBLIC_APP_URL` for externally visible callback/return URL generation
 
-Compose currently passes tenant/service URLs and the internal key to `web`, but it does not pass the Ozow variables. Add them to the Compose `web.environment` before using Ozow checkout in that stack. See [Docker and Compose](docker.md).
+Compose currently passes tenant/service URLs and the internal key to `glowavee-web`, but it does not pass the Ozow variables. Add them to the Compose `glowavee-web.environment` before using Ozow checkout in that stack. See [Docker and Compose](docker.md).
 
 ## PulseHive admin portal — `apps/pulsehive-admin`
 
@@ -111,4 +113,4 @@ Dashboard and reconciliation data refresh on a one-minute interval while active.
 
 Scripts are `pnpm dev`, `pnpm build`, `pnpm start`, and `pnpm lint`.
 
-`NEXT_PUBLIC_API_URL` configures the gateway base URL; the browser helper falls back to `http://localhost:4000`. Compose publishes the gateway on that port. The admin Dockerfile exposes 3001 and starts Next.js in development mode.
+`NEXT_PUBLIC_API_URL` configures the gateway base URL; the browser helper falls back to `http://localhost:4000`. Compose publishes the gateway on port 4000 and the admin app on port 3001 using `Dockerfile.workspace`.

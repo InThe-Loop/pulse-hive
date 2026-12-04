@@ -6,7 +6,7 @@
 - Node.js and pnpm
 - pnpm 11 recommended for the workspace root
 
-The repository is a pnpm workspace, but service packages also retain their own lockfiles and scripts.
+The repository is one pnpm workspace across `apps/*`, `packages/*` and `services/*`. Component-local lockfiles have been removed; use the root `pnpm-lock.yaml` and pnpm workspace commands.
 
 ## Start the Compose stack
 
@@ -22,7 +22,9 @@ Local published ports:
 | PulseHive storefront | http://localhost:3000 |
 | PulseHive admin | http://localhost:3001 |
 | Leedie commerce workspace | http://localhost:3002 |
+| Leedie marketing site | http://localhost:3003 |
 | Gateway/Auth/Orders/DB/Events | http://localhost:4000 / 4001 / 4002 / 4003 / 5000 |
+| WhatsApp | http://localhost:4004 |
 | PostgreSQL | localhost:5432 |
 | RabbitMQ management | http://localhost:15672 |
 
@@ -36,20 +38,19 @@ docker compose up --build --watch
 
 ```bash
 pnpm install
-pnpm --filter leedie-site dev
-pnpm --filter leedie-app dev
+pnpm --filter @leedie/site dev
+pnpm --filter @leedie/app dev
 ```
 
-The Leedie app uses no backend configuration in its current implementation.
+The Leedie applications use the pnpm workspace and do not require the backend services for their current browser-local UI implementations.
 
 ## Run PulseHive components directly
 
-Run from the package directory:
+Run a workspace package directly:
 
 ```bash
-cd services/api
 pnpm install
-pnpm start:dev
+pnpm --filter @pulsehive/api-gateway start:dev
 ```
 
 Use `pnpm build` for Nest applications and `pnpm dev`/`pnpm build` for Next.js applications. Browser processes use published host URLs such as `http://localhost:4000`; container processes use Compose service names.
@@ -59,10 +60,9 @@ Use `pnpm build` for Nest applications and `pnpm dev`/`pnpm build` for Next.js a
 The canonical Prisma schema is `services/db/prisma/schema.prisma`.
 
 ```bash
-cd services/db
 pnpm install
-pnpm prisma:generate
-pnpm prisma:migrate:dev
+pnpm --filter @pulsehive/db prisma:generate
+pnpm --filter @pulsehive/db prisma:migrate:dev
 ```
 
 Available scripts include `prisma:migrate`, `prisma:studio`, `prisma:seed`, and `products:import:glowavee`.
@@ -80,8 +80,8 @@ Compose deploys migrations in the DB container's startup script. PostgreSQL data
 Run the smallest relevant command for a change:
 
 ```bash
-pnpm --filter leedie-app build
-pnpm --filter leedie-site build
+pnpm --filter @leedie/app build
+pnpm --filter @leedie/site build
 docker compose config
 ```
 
@@ -91,6 +91,7 @@ For backend changes, run `pnpm build` in the affected service and build any depe
 
 - Recreate `.env` from `.env.example`; Compose does not read `.env.example` directly.
 - Inside containers use service names (`postgres`, `db`, `rabbitmq`) rather than `localhost`.
-- Ozow variables are present in `.env.example` but are not passed to the Compose storefront.
+- Ozow variables are present in `.env.example` but are not passed to the Compose `glowavee-web` service.
+- WhatsApp variables must be configured before channel connection or webhook testing.
 - The Leedie app uses browser-local frontend state and currently has no service health dependency.
 - Replace placeholder secrets before any non-local use.

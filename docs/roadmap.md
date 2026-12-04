@@ -8,10 +8,9 @@ This is a priority-oriented implementation list, not a schedule or a promise. It
 - Add persistent APIs and database models for workspaces, team members, products, customers, conversations, sales, orders and payments.
 - Implement real workspace switching and authorization in the Leedie app.
 - Connect the Dashboard, Inbox, Sales, Payments, Orders, Customers, Products and Analytics screens to durable data.
-- Implement WhatsApp/Meta channel connection and message synchronization.
+- Connect the Leedie inbox and channel settings UI to the implemented WhatsApp gateway routes and message synchronization.
 - Add real invitation, role, notification and billing workflows instead of UI-only controls.
 - Move support chat from predefined replies to an operator/helpdesk or approved AI integration.
-- Decide whether `leedie-site` should be deployed with or integrated into the commerce app, and add it to Compose only if a local deployment target is chosen.
 
 ## PulseHive commerce
 
