@@ -4,12 +4,10 @@ WORKDIR /app
 
 RUN corepack enable
 
-COPY package.json pnpm-lock.yaml ./
-
-RUN pnpm install --frozen-lockfile
-
 COPY . .
+
+RUN pnpm install --filter leedie-app... --frozen-lockfile
 
 EXPOSE 3000
 
-CMD ["pnpm", "dev", "--hostname", "0.0.0.0"]
+CMD ["pnpm", "--filter", "leedie-app", "dev", "--hostname", "0.0.0.0"]

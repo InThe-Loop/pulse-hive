@@ -347,16 +347,16 @@ services:
           action: rebuild
 
   # --------------------------------------------------
-  # Leedie App
+  # Leedie
   # --------------------------------------------------
   leedie-app:
     build:
-      context: ./apps/leedie-app
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: apps/leedie-app/Dockerfile
     container_name: leedie-app
     ports:
       - "3002:3000"
-    command: pnpm dev --hostname 0.0.0.0
+    command: pnpm --filter leedie-app dev --hostname 0.0.0.0
     environment:
       NODE_ENV: development
       PORT: 3000
@@ -366,16 +366,22 @@ services:
     develop:
       watch:
         - path: ./apps/leedie-app
-          target: /app
+          target: /app/apps/leedie-app
           action: sync
           ignore:
             - node_modules/
             - .next/
-            - pnpm-lock.yaml
             - Dockerfile
         - path: ./apps/leedie-app/package.json
+          target: /app/apps/leedie-app/package.json
           action: rebuild
-        - path: ./apps/leedie-app/pnpm-lock.yaml
+        - path: ./packages
+          target: /app/packages
+          action: sync
+          ignore:
+            - node_modules/
+        - path: ./pnpm-lock.yaml
+          target: /app/pnpm-lock.yaml
           action: rebuild
 
 volumes:
