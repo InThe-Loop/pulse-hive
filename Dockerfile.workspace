@@ -1,0 +1,65 @@
+# syntax=docker/dockerfile:1.7
+
+FROM node:22-alpine
+
+RUN apk add --no-cache openssl
+
+WORKDIR /app
+
+RUN corepack enable && corepack prepare pnpm@11.21.0 --activate
+
+# Copy workspace metadata first so dependency installation is cacheable.
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
+# Copy every workspace manifest.
+COPY apps/leedie-app/package.json ./apps/leedie-app/package.json
+COPY apps/leedie-site/package.json ./apps/leedie-site/package.json
+COPY apps/pulsehive-admin/package.json ./apps/pulsehive-admin/package.json
+COPY apps/pulsehive-glowavee/package.json ./apps/pulsehive-glowavee/package.json
+
+COPY packages/leedie-support-chat/package.json ./packages/leedie-support-chat/package.json
+COPY packages/pulsehive-avatar/package.json ./packages/pulsehive-avatar/package.json
+
+COPY services/api/package.json ./services/api/package.json
+COPY services/auth/package.json ./services/auth/package.json
+COPY services/db/package.json ./services/db/package.json
+COPY services/events/package.json ./services/events/package.json
+COPY services/orders/package.json ./services/orders/package.json
+COPY services/whatsapp/package.json ./services/whatsapp/package.json
+
+# Install the workspace dependencies once.
+# Docker can reuse this layer across all workspace service builds.
+RUN --mount=type=cache,id=pulsehive-pnpm-store,target=/root/.local/share/pnpm/store \
+    pnpm install \
+        --frozen-lockfile \
+        --network-concurrency=4 \
+        --fetch-retries=5 \
+        --fetch-timeout=120000
+
+# Copy source only after dependencies are installed.
+COPY . .
+
+# These arguments must remain AFTER the shared dependency layer.
+ARG WORKSPACE_PACKAGE
+ARG PRISMA_MODE=none
+ARG BUILD_COMMAND=""
+
+# Generate Prisma clients inside Linux containers.
+RUN if [ "$PRISMA_MODE" = "db" ]; then \
+        pnpm --filter @pulsehive/db prisma:generate; \
+    elif [ "$PRISMA_MODE" = "orders" ]; then \
+        cp services/db/prisma/schema.prisma services/orders/prisma/schema.prisma && \
+        pnpm --filter @pulsehive/orders prisma:generate; \
+    fi
+
+# Compile backend services when requested.
+RUN if [ -n "$BUILD_COMMAND" ]; then \
+        sh -c "$BUILD_COMMAND"; \
+    fi
+
+ENV WORKSPACE_PACKAGE=${WORKSPACE_PACKAGE}
+ENV NODE_ENV=development
+
+EXPOSE 3000
+
+CMD ["sh", "-c", "pnpm --filter \"$WORKSPACE_PACKAGE\" start:dev"]

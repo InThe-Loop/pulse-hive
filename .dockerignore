@@ -1,34 +1,38 @@
-**/.classpath
-**/.dockerignore
-**/.env
-**/.git
-**/.gitignore
-**/.project
-**/.settings
-**/.toolstarget
-**/.vs
-**/.vscode
-**/*.*proj.user
-**/*.dbmdl
-**/*.jfm
-**/charts
-**/docker-compose*
-**/compose*
-**/Dockerfile*
+# Git
+.git
+.gitignore
+
+# Workspace migration backups
+.workspace-migration-backup
+
+# Dependencies
 **/node_modules
-**/npm-debug.log
-**/obj
-**/secrets.dev.yaml
-**/values.dev.yaml
+**/.pnp
+**/.pnpm-store
 
-# Next.js Build Artifacts & Cache
+# Build outputs
 **/.next
+**/dist
+**/build
 **/out
+**/coverage
+**/.turbo
+**/.cache
 
-# System Files
+# Logs and temporary files
+**/*.log
+**/npm-debug.log*
+**/pnpm-debug.log*
+**/yarn-debug.log*
 **/.DS_Store
 **/Thumbs.db
 
-# Documentation
-LICENSE
-README.md
+# Local environment and secrets
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+
+# IDE files
+**/.idea
+**/.vscode
