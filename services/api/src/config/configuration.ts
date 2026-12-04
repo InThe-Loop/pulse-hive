@@ -11,6 +11,7 @@ export const environmentValidationSchema = Joi.object({
 
     AUTH_SERVICE_URL: Joi.string().uri().required(),
     ORDER_SERVICE_URL: Joi.string().uri().required(),
+    WHATSAPP_SERVICE_URL: Joi.string().uri().default('http://whatsapp:4004'),
     DB_SERVICE_URL: Joi.string().uri().default('http://db:4003'),
 
     JWT_SECRET: Joi.string().min(1).required(),

@@ -20,6 +20,7 @@ export class ProxyService {
             tenants: this.configService.get<string>('DB_SERVICE_URL')!,
             users: this.configService.get<string>('DB_SERVICE_URL')!,
             products: this.configService.get<string>('DB_SERVICE_URL')!,
+            whatsapp: this.configService.get<string>('WHATSAPP_SERVICE_URL')!,
         };
     }
 
@@ -123,6 +124,11 @@ export class ProxyService {
                 }
             }
 
+            const isPublicWhatsappWebhook =
+                targetKey === 'whatsapp' &&
+                path === '/whatsapp/webhooks/meta' &&
+                ['GET', 'POST'].includes(req.method);
+
             const isPublicAuthEndpoint =
                 targetKey === 'auth' &&
                 req.method === 'POST' &&
@@ -133,7 +139,7 @@ export class ProxyService {
                     '/auth/email/resend',
                 ].includes(path);
 
-            if (!userContext && !isPublicAuthEndpoint) {
+            if (!userContext && !isPublicAuthEndpoint && !isPublicWhatsappWebhook) {
                 return reply.code(401).send({
                     statusCode: 401,
                     error: 'Unauthorized',
@@ -164,6 +170,46 @@ export class ProxyService {
                 req.method === 'GET' &&
                 path === '/payments';
 
+            const isWhatsAppChannelRead =
+                targetKey === 'whatsapp' &&
+                req.method === 'GET' &&
+                path === '/whatsapp/channels';
+
+            const isWhatsAppMessageSend =
+                targetKey === 'whatsapp' &&
+                req.method === 'POST' &&
+                path === '/whatsapp/messages/send';
+
+            const isWhatsAppChannelConnect =
+                targetKey === 'whatsapp' &&
+                req.method === 'POST' &&
+                path === '/whatsapp/channels/connect';
+
+            const isWhatsAppConversationAssignment =
+                targetKey === 'whatsapp' &&
+                req.method === 'PATCH' &&
+                /^\/whatsapp\/conversations\/[^/]+\/assignment$/.test(path);
+
+            const isWhatsAppConversationList =
+                targetKey === 'whatsapp' &&
+                req.method === 'GET' &&
+                path === '/whatsapp/conversations';
+
+            const isWhatsAppMessageHistory =
+                targetKey === 'whatsapp' &&
+                req.method === 'GET' &&
+                /^\/whatsapp\/conversations\/[^/]+\/messages$/.test(path);
+
+            const isWhatsAppConversationRead =
+                targetKey === 'whatsapp' &&
+                req.method === 'PATCH' &&
+                /^\/whatsapp\/conversations\/[^/]+\/read$/.test(path);
+
+            const isWhatsAppConversationStatus =
+                targetKey === 'whatsapp' &&
+                req.method === 'PATCH' &&
+                /^\/whatsapp\/conversations\/[^/]+\/status$/.test(path);
+
             const isFulfilmentUpdate =
                 targetKey === 'orders' &&
                 req.method === 'PATCH' &&
@@ -172,7 +218,15 @@ export class ProxyService {
             if (
                 isOrdersListing ||
                 isPaymentsListing ||
-                isFulfilmentUpdate
+                isFulfilmentUpdate ||
+                isWhatsAppChannelRead ||
+                isWhatsAppChannelConnect ||
+                isWhatsAppMessageSend ||
+                isWhatsAppConversationList ||
+                isWhatsAppMessageHistory ||
+                isWhatsAppConversationRead ||
+                isWhatsAppConversationAssignment ||
+                isWhatsAppConversationStatus
             ) {
                 if (!userContext) {
                     return reply.code(401).send({
@@ -207,11 +261,24 @@ export class ProxyService {
                     });
                 }
 
-                const permission = isFulfilmentUpdate
-                    ? 'orders.manage'
-                    : isPaymentsListing
-                      ? 'payments.read'
-                      : 'orders.read';
+                const permission =
+                    isWhatsAppChannelConnect
+                        ? 'channels.manage'
+                        : isWhatsAppChannelRead
+                          ? 'channels.read'
+                          : isWhatsAppMessageSend ||
+                              isWhatsAppConversationAssignment ||
+                              isWhatsAppConversationStatus
+                            ? 'inbox.manage'
+                            : isWhatsAppConversationList ||
+                                isWhatsAppMessageHistory ||
+                                isWhatsAppConversationRead
+                              ? 'inbox.read'
+                              : isFulfilmentUpdate
+                                ? 'orders.manage'
+                                : isPaymentsListing
+                                  ? 'payments.read'
+                                  : 'orders.read';
 
                 let authorizationResponse: Response;
 
@@ -246,11 +313,20 @@ export class ProxyService {
 
                 if (!authorizationResponse.ok) {
                     if (authorizationResponse.status === 403) {
-                        const resource = isFulfilmentUpdate
-                            ? 'manage orders for'
-                            : isPaymentsListing
-                              ? 'view payments for'
-                              : 'view orders for';
+                        const resource =
+                            permission === 'inbox.manage'
+                                ? 'manage the inbox for'
+                                : permission === 'inbox.read'
+                                  ? 'view the inbox for'
+                                  : permission === 'channels.manage'
+                                    ? 'manage WhatsApp channels for'
+                                    : permission === 'channels.read'
+                                      ? 'view WhatsApp channels for'
+                                      : isFulfilmentUpdate
+                                        ? 'manage orders for'
+                                        : isPaymentsListing
+                                          ? 'view payments for'
+                                          : 'view orders for';
 
                         return reply.code(403).send({
                             statusCode: 403,
@@ -279,7 +355,6 @@ export class ProxyService {
                     });
                 }
 
-                // Pass tenant context downstream only after permission is verified.
                 forwardHeaders['x-tenant-id'] = tenantId;
             }
 
