@@ -92,11 +92,31 @@
     min-height: 70px;
     flex: 0 0 auto;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: stretch;
     gap: 10px;
     padding: 14px 25px;
     border-top: 1px solid #efedf3;
     background: #fff;
+}
+
+
+.ui-drawer-footer > * {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.ui-drawer-footer .ui-button {
+    width: 100%;
+    min-width: 0;
+    min-height: 43px;
+    flex: 1 1 0;
+    padding-right: 14px;
+    padding-left: 14px;
 }
 
 @keyframes ui-drawer-backdrop-in {

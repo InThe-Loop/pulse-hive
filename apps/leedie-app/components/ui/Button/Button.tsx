@@ -9,7 +9,8 @@ export type ButtonVariant =
     | "primary"
     | "secondary"
     | "ghost"
-    | "danger";
+    | "danger"
+    | "accent";
 
 export type ButtonSize =
     | "small"
@@ -24,6 +25,7 @@ export interface ButtonProps
     iconPosition?: "left" | "right";
     children: ReactNode;
     className?: string;
+    mobileIconOnly?: boolean;
 }
 
 export default function Button({
@@ -33,6 +35,7 @@ export default function Button({
     iconPosition = "left",
     children,
     className = "",
+    mobileIconOnly = false,
     type = "button",
     ...props
 }: ButtonProps) {
@@ -43,6 +46,7 @@ export default function Button({
                 "ui-button",
                 `ui-button-${variant}`,
                 `ui-button-${size}`,
+                mobileIconOnly ? "ui-button-mobile-icon-only" : "",
                 className,
             ].filter(Boolean).join(" ")}
             {...props}
@@ -53,7 +57,7 @@ export default function Button({
                 </span>
             )}
 
-            <span>{children}</span>
+            <span className="ui-button-label">{children}</span>
 
             {icon && iconPosition === "right" && (
                 <span className="ui-button-icon">

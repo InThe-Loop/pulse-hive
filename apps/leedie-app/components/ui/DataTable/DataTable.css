@@ -3,9 +3,35 @@
     min-width: 0;
 }
 
+.ui-data-table-toolbar {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.ui-data-table-toolbar-filters {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.ui-data-table-toolbar-search {
+    width: 220px;
+    min-width: 170px;
+    flex: 0 0 220px;
+    box-sizing: border-box;
+}
+
+.ui-data-table-toolbar-search .ui-search-field {
+    width: 100%;
+    box-sizing: border-box;
+}
+
 .ui-data-table-wrap {
     overflow-x: auto;
     width: 100%;
+    padding-top: 14px;
 }
 
 .ui-data-table {
@@ -81,9 +107,10 @@
 .ui-data-table-footer {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: 12px;
     padding: 13px 23px;
+    text-align: center;
     border-top: 1px solid #f0eff3;
     color: #a09daa;
     font-size: 10px;
@@ -92,6 +119,35 @@
 /* =========================================================
    MOBILE — TABLE RECORDS BECOME STACKED CARDS
    ========================================================= */
+
+@media (max-width: 700px) {
+    .ui-data-table-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .ui-data-table-toolbar-search {
+        width: 100%;
+        min-width: 0;
+        flex: 0 0 auto;
+        margin: 0;
+        box-sizing: border-box;
+    }
+
+    .ui-data-table-toolbar-search .ui-search-field {
+        width: 100%;
+    }
+
+    .ui-data-table-toolbar .ui-search-field-small {
+        height: 32px;
+        min-height: 32px;
+    }
+
+    .ui-data-table-footer {
+        justify-content: center;
+        text-align: center;
+    }
+}
 
 @media (max-width: 480px) {
     .ui-data-table-wrap {
@@ -111,7 +167,7 @@
     .ui-data-table tbody {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 14px;
         width: 100%;
     }
 
@@ -120,7 +176,7 @@
         flex-direction: column;
         width: 100%;
         box-sizing: border-box;
-        padding: 5px 15px;
+        padding: 9px 19px;
         overflow: hidden;
         border: 1px solid #ebe9f1;
         border-radius: 11px;
@@ -151,13 +207,13 @@
         display: flex;
         width: 100%;
         min-width: 0;
-        min-height: 40px;
+        min-height: 44px;
         height: auto;
         box-sizing: border-box;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 10px 0;
+        padding: 12px 0;
         border: 0;
         border-bottom: 1px solid #f2f1f4;
         font-size: 11px;
@@ -171,7 +227,24 @@
     }
 
     .ui-data-table td:last-child {
+        padding-bottom: 12px;
         border-bottom: 0;
+    }
+
+    /* Sales cards use roomier horizontal and vertical gutters on mobile. */
+    .ui-data-table.sales-data-table tbody {
+        gap: 16px;
+    }
+
+    .ui-data-table.sales-data-table tbody tr {
+        padding: 11px 22px;
+        border-radius: 12px;
+    }
+
+    .ui-data-table.sales-data-table td {
+        min-height: 46px;
+        padding-top: 13px;
+        padding-bottom: 13px;
     }
 
     .ui-data-table td::before {
@@ -216,5 +289,28 @@
 @media (prefers-reduced-motion: reduce) {
     .ui-data-table tbody tr {
         transition: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .ui-data-table.sales-data-table {
+        width: calc(100% - 32px);
+        margin-right: 16px;
+        margin-left: 16px;
+    }
+
+    .ui-data-table.sales-data-table tbody {
+        gap: 19px;
+    }
+
+    .ui-data-table.sales-data-table tbody tr {
+        padding: 13px 24px;
+        border-radius: 13px;
+    }
+
+    .ui-data-table.sales-data-table td {
+        min-height: 48px;
+        padding-top: 14px;
+        padding-bottom: 14px;
     }
 }

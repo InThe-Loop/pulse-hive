@@ -11,6 +11,8 @@ export interface DataTableProps
     empty?: boolean;
     emptyState?: ReactNode;
     footer?: ReactNode;
+    toolbar?: ReactNode;
+    toolbarClassName?: string;
     className?: string;
     wrapperClassName?: string;
 }
@@ -20,12 +22,22 @@ export default function DataTable({
     empty = false,
     emptyState,
     footer,
+    toolbar,
+    toolbarClassName = "",
     className = "",
     wrapperClassName = "",
     ...tableProps
 }: DataTableProps) {
     return (
         <div className="ui-data-table-container">
+            {toolbar && (
+                <div
+                    className={`ui-data-table-toolbar ${toolbarClassName}`.trim()}
+                >
+                    {toolbar}
+                </div>
+            )}
+
             <div
                 className={`ui-data-table-wrap ${wrapperClassName}`.trim()}
             >

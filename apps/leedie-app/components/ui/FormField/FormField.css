@@ -1,0 +1,86 @@
+.ui-form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.ui-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #49424d;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.ui-form-field-label {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.ui-form-field input,
+.ui-form-field textarea,
+.ui-form-field select {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid #e9e5eb;
+    border-radius: 10px;
+    outline: 0;
+    background: #fdfcfd;
+    color: #342e38;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 400;
+    transition:
+        border-color 160ms ease,
+        box-shadow 160ms ease,
+        background 160ms ease;
+}
+
+.ui-form-field input,
+.ui-form-field select {
+    min-height: 44px;
+}
+
+.ui-form-field textarea {
+    min-height: 112px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.ui-form-field input::placeholder,
+.ui-form-field textarea::placeholder {
+    color: #aaa4ac;
+}
+
+.ui-form-field input:focus,
+.ui-form-field textarea:focus,
+.ui-form-field select:focus {
+    border-color: #e7a0a6;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(224, 62, 78, 0.07);
+}
+
+.ui-form-field-optional {
+    color: #aaa4ac;
+    font-size: 9px;
+    font-weight: 400;
+}
+
+@media (max-width: 620px) {
+    .ui-form-stack {
+        gap: 18px;
+    }
+
+    .ui-form-field input,
+    .ui-form-field select {
+        min-height: 46px;
+    }
+
+    .ui-form-field textarea {
+        min-height: 120px;
+    }
+}
