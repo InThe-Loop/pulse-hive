@@ -1,3 +1,14 @@
+x-node-healthcheck: &node-healthcheck
+  test:
+    - CMD
+    - node
+    - -e
+    - "const net=require('node:net');const s=net.connect(Number(process.env.PORT),'127.0.0.1');s.on('connect',()=>{s.end();process.exit(0)});s.on('error',()=>process.exit(1));setTimeout(()=>process.exit(1),3000)"
+  interval: 10s
+  timeout: 5s
+  retries: 6
+  start_period: 30s
+
 networks:
   pulsehive-mesh:
     driver: bridge
@@ -9,8 +20,9 @@ networks:
 services:
 
   # --------------------------------------------------
-  # PulseHive Infrastructure
+  # Shared Infrastructure
   # --------------------------------------------------
+
   rabbitmq:
     image: rabbitmq:3-management-alpine
     container_name: pulsehive-rabbitmq
@@ -22,11 +34,11 @@ services:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
     healthcheck:
-      test: ["CMD-SHELL", "rabbitmq-diagnostics ping || exit 1"]
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q check_running"]
       interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
+      timeout: 10s
+      retries: 12
+      start_period: 180s
     networks:
       - pulsehive-mesh
     volumes:
@@ -35,21 +47,20 @@ services:
   postgres:
     image: postgres:16-alpine
     container_name: pulsehive-postgres
+    ports:
+      - "5432:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     healthcheck:
       test:
-        [
-          "CMD-SHELL",
-          "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"
-        ]
+        - CMD-SHELL
+        - pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}
       interval: 5s
       timeout: 5s
-      retries: 5
-    ports:
-      - "5432:5432"
+      retries: 10
+      start_period: 30s
     networks:
       - pulsehive-mesh
     volumes:
@@ -57,12 +68,17 @@ services:
       - ./services/db/config/init.sql:/docker-entrypoint-initdb.d/init.sql
 
   # --------------------------------------------------
-  # PulseHive Backend Services
+  # PulseHive Backend
   # --------------------------------------------------
+
   db:
     build:
-      context: ./services/db
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Dockerfile.workspace
+      args:
+        WORKSPACE_PACKAGE: "@pulsehive/db"
+        PRISMA_MODE: db
+        BUILD_COMMAND: "pnpm --filter @pulsehive/db build"
     container_name: pulsehive-db
     ports:
       - "4003:4003"
@@ -74,27 +90,37 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    healthcheck:
+      <<: *node-healthcheck
     networks:
       - pulsehive-mesh
     develop:
       watch:
         - path: ./services/db
-          target: /app
+          target: /app/services/db
           action: sync
           ignore:
             - node_modules/
             - dist/
+        - path: ./packages
+          target: /app/packages
+          action: sync
+          ignore:
+            - node_modules/
         - path: ./services/db/package.json
           action: rebuild
-        - path: ./services/db/pnpm-lock.yaml
+        - path: ./pnpm-lock.yaml
+          action: rebuild
+        - path: ./pnpm-workspace.yaml
           action: rebuild
 
   auth:
     build:
-      context: ./services/auth
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Dockerfile.workspace
       args:
-        CI: "true"
+        WORKSPACE_PACKAGE: "@pulsehive/auth-service"
+        BUILD_COMMAND: "pnpm --filter @pulsehive/auth-service build"
     container_name: pulsehive-auth
     ports:
       - "4001:4001"
@@ -110,28 +136,88 @@ services:
       EMAIL_FROM: ${EMAIL_FROM}
       CUSTOMER_JWT_SECRET: ${CUSTOMER_JWT_SECRET}
       CUSTOMER_OTP_SECRET: ${CUSTOMER_OTP_SECRET}
-    command: sh -c "pnpm start:dev"
+    command: pnpm --filter @pulsehive/auth-service start:dev
     depends_on:
-      postgres:
+      db:
         condition: service_healthy
+    healthcheck:
+      <<: *node-healthcheck
     networks:
       - pulsehive-mesh
     develop:
       watch:
         - path: ./services/auth
-          target: /app
+          target: /app/services/auth
+          action: sync
+          ignore:
+            - node_modules/
+            - dist/
+        - path: ./packages
+          target: /app/packages
           action: sync
           ignore:
             - node_modules/
         - path: ./services/auth/package.json
           action: rebuild
-        - path: ./services/auth/pnpm-lock.yaml
+        - path: ./pnpm-lock.yaml
+          action: rebuild
+        - path: ./pnpm-workspace.yaml
+          action: rebuild
+
+  events:
+    build:
+      context: .
+      dockerfile: Dockerfile.workspace
+      args:
+        WORKSPACE_PACKAGE: "@pulsehive/events"
+        BUILD_COMMAND: "pnpm --filter @pulsehive/events build"
+    container_name: pulsehive-events
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      NODE_ENV: ${NODE_ENV}
+      RABBITMQ_URL: ${RABBITMQ_URL}
+    command: pnpm --filter @pulsehive/events start:dev
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - node -e "require('http').get('http://localhost:5000/health',res=>process.exit(res.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    networks:
+      - pulsehive-mesh
+    develop:
+      watch:
+        - path: ./services/events
+          target: /app/services/events
+          action: sync
+          ignore:
+            - node_modules/
+            - dist/
+        - path: ./packages
+          target: /app/packages
+          action: sync
+          ignore:
+            - node_modules/
+        - path: ./services/events/package.json
+          action: rebuild
+        - path: ./pnpm-lock.yaml
           action: rebuild
 
   orders:
     build:
       context: .
-      dockerfile: services/orders/Dockerfile
+      dockerfile: Dockerfile.workspace
+      args:
+        WORKSPACE_PACKAGE: "@pulsehive/orders"
+        PRISMA_MODE: orders
+        BUILD_COMMAND: "pnpm --filter @pulsehive/orders build"
     container_name: pulsehive-orders
     ports:
       - "4002:4002"
@@ -146,52 +232,35 @@ services:
         condition: service_healthy
       events:
         condition: service_healthy
+    healthcheck:
+      <<: *node-healthcheck
     networks:
       - pulsehive-mesh
     develop:
       watch:
         - path: ./services/orders
-          target: /app
+          target: /app/services/orders
+          action: sync
+          ignore:
+            - node_modules/
+            - dist/
+        - path: ./packages
+          target: /app/packages
           action: sync
           ignore:
             - node_modules/
         - path: ./services/orders/package.json
           action: rebuild
-        - path: ./services/orders/pnpm-lock.yaml
+        - path: ./pnpm-lock.yaml
           action: rebuild
-
-  events:
-    build:
-      context: ./services/events
-      dockerfile: Dockerfile
-    container_name: pulsehive-events
-    ports:
-      - "5000:5000"
-    environment:
-      PORT: 5000
-      NODE_ENV: ${NODE_ENV}
-      RABBITMQ_URL: ${RABBITMQ_URL}
-    command: sh -c "pnpm start:dev"
-    depends_on:
-      rabbitmq:
-        condition: service_healthy
-    healthcheck:
-      test:
-        [
-          "CMD-SHELL",
-          "node -e \"require('http').get('http://localhost:5000/health', res => process.exit(res.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))\""
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
-    networks:
-      - pulsehive-mesh
 
   whatsapp:
     build:
-      context: ./services/whatsapp
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Dockerfile.workspace
+      args:
+        WORKSPACE_PACKAGE: "@pulsehive/whatsapp"
+        BUILD_COMMAND: "pnpm --filter @pulsehive/whatsapp build"
     container_name: pulsehive-whatsapp
     ports:
       - "4004:4004"
@@ -205,33 +274,43 @@ services:
       META_GRAPH_API_VERSION: ${META_GRAPH_API_VERSION:-v23.0}
       DB_SERVICE_URL: ${PULSEHIVE_DB_SERVICE_URL}
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
+    command: pnpm --filter @pulsehive/whatsapp start:dev
     depends_on:
       db:
-        condition: service_started
+        condition: service_healthy
+    healthcheck:
+      <<: *node-healthcheck
     networks:
       - pulsehive-mesh
     develop:
       watch:
         - path: ./services/whatsapp
-          target: /app
+          target: /app/services/whatsapp
           action: sync
           ignore:
             - node_modules/
             - dist/
+        - path: ./packages
+          target: /app/packages
+          action: sync
+          ignore:
+            - node_modules/
         - path: ./services/whatsapp/package.json
           action: rebuild
-        - path: ./services/whatsapp/pnpm-lock.yaml
+        - path: ./pnpm-lock.yaml
           action: rebuild
 
   # --------------------------------------------------
-  # PulseHive API Gateway
+  # API Gateway: connects the three application networks
   # --------------------------------------------------
+
   api:
     build:
-      context: ./services/api
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Dockerfile.workspace
       args:
-        CI: "true"
+        WORKSPACE_PACKAGE: "@pulsehive/api-gateway"
+        BUILD_COMMAND: "pnpm --filter @pulsehive/api-gateway build"
     container_name: pulsehive-api
     ports:
       - "4000:4000"
@@ -244,13 +323,16 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY}
       WHATSAPP_SERVICE_URL: http://whatsapp:4004
+    command: pnpm --filter @pulsehive/api-gateway start:dev
     depends_on:
-      whatsapp:
-        condition: service_started
       auth:
-        condition: service_started
+        condition: service_healthy
       orders:
-        condition: service_started
+        condition: service_healthy
+      whatsapp:
+        condition: service_healthy
+    healthcheck:
+      <<: *node-healthcheck
     networks:
       - pulsehive-mesh
       - glowavee-mesh
@@ -258,65 +340,84 @@ services:
     develop:
       watch:
         - path: ./services/api
-          target: /app
+          target: /app/services/api
+          action: sync
+          ignore:
+            - node_modules/
+            - dist/
+        - path: ./packages
+          target: /app/packages
           action: sync
           ignore:
             - node_modules/
         - path: ./services/api/package.json
           action: rebuild
-        - path: ./services/api/pnpm-lock.yaml
+        - path: ./pnpm-lock.yaml
+          action: rebuild
+        - path: ./pnpm-workspace.yaml
           action: rebuild
 
   # --------------------------------------------------
   # PulseHive Admin
   # --------------------------------------------------
+
   admin:
     build:
-      context: ./apps/pulsehive-admin
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Dockerfile.workspace
+      args:
+        WORKSPACE_PACKAGE: "@pulsehive/admin"
     container_name: pulsehive-admin
     ports:
       - "3001:3001"
-    command: pnpm dev
-    depends_on:
-      api:
-        condition: service_started
+    command: pnpm --filter @pulsehive/admin exec next dev -H 0.0.0.0 -p 3001 --webpack
     environment:
       PORT: 3001
-      NODE_ENV: ${NODE_ENV}
+      NODE_ENV: development
       WATCHPACK_POLLING: ${WATCHPACK_POLLING}
       CHOKIDAR_USEPOLLING: ${CHOKIDAR_USEPOLLING}
+    depends_on:
+      api:
+        condition: service_healthy
     networks:
       - pulsehive-mesh
     develop:
       watch:
         - path: ./apps/pulsehive-admin
-          target: /app
+          target: /app/apps/pulsehive-admin
           action: sync
           ignore:
             - node_modules/
             - .next/
+        - path: ./packages
+          target: /app/packages
+          action: sync
+          ignore:
+            - node_modules/
         - path: ./apps/pulsehive-admin/package.json
           action: rebuild
-        - path: ./apps/pulsehive-admin/pnpm-lock.yaml
+        - path: ./pnpm-lock.yaml
+          action: rebuild
+        - path: ./pnpm-workspace.yaml
           action: rebuild
 
   # --------------------------------------------------
   # Glowa Vee Storefront
   # --------------------------------------------------
+
   glowavee-web:
     build:
-      context: ./apps/pulsehive-glowavee
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Dockerfile.workspace
+      args:
+        WORKSPACE_PACKAGE: "@pulsehive/glowavee"
     container_name: pulsehive-glowavee
     ports:
       - "3000:3000"
-    command: pnpm exec next dev -H 0.0.0.0
-    depends_on:
-      api:
-        condition: service_started
+    command: pnpm --filter @pulsehive/glowavee exec next dev -H 0.0.0.0
     environment:
-      NODE_ENV: ${NODE_ENV}
+      NODE_ENV: development
+      PORT: 3000
       PULSEHIVE_TENANT_CODE: ${PULSEHIVE_TENANT_CODE}
       PULSEHIVE_DB_SERVICE_URL: ${PULSEHIVE_DB_SERVICE_URL}
       PULSEHIVE_ORDERS_SERVICE_URL: ${PULSEHIVE_ORDERS_SERVICE_URL}
@@ -327,40 +428,52 @@ services:
       NODE_OPTIONS: --max-old-space-size=4096
       PNPM_DISABLE_CHECK_UPDATE: "true"
       CI: "true"
+    depends_on:
+      api:
+        condition: service_healthy
     networks:
       - glowavee-mesh
     develop:
       watch:
         - path: ./apps/pulsehive-glowavee
-          target: /app
+          target: /app/apps/pulsehive-glowavee
           action: sync
           ignore:
             - node_modules/
             - .next/
-            - pnpm-lock.yaml
-            - Dockerfile
+        - path: ./packages
+          target: /app/packages
+          action: sync
+          ignore:
+            - node_modules/
         - path: ./apps/pulsehive-glowavee/package.json
-          target: /app/package.json
           action: rebuild
-        - path: ./apps/pulsehive-glowavee/pnpm-lock.yaml
-          target: /app/pnpm-lock.yaml
+        - path: ./pnpm-lock.yaml
+          action: rebuild
+        - path: ./pnpm-workspace.yaml
           action: rebuild
 
   # --------------------------------------------------
-  # Leedie
+  # Leedie Dashboard
   # --------------------------------------------------
+
   leedie-app:
     build:
       context: .
-      dockerfile: apps/leedie-app/Dockerfile
-    container_name: leedie-app
+      dockerfile: Dockerfile.workspace
+      args:
+        WORKSPACE_PACKAGE: "@leedie/app"
+    container_name: pulse-hive-leedie-app
     ports:
       - "3002:3000"
-    command: pnpm --filter leedie-app dev --hostname 0.0.0.0
+    command: pnpm --filter @leedie/app dev --hostname 0.0.0.0
     environment:
       NODE_ENV: development
       PORT: 3000
       NEXT_TELEMETRY_DISABLED: "1"
+    depends_on:
+      api:
+        condition: service_healthy
     networks:
       - leedie-mesh
     develop:
@@ -371,17 +484,59 @@ services:
           ignore:
             - node_modules/
             - .next/
-            - Dockerfile
-        - path: ./apps/leedie-app/package.json
-          target: /app/apps/leedie-app/package.json
-          action: rebuild
         - path: ./packages
           target: /app/packages
           action: sync
           ignore:
             - node_modules/
+        - path: ./apps/leedie-app/package.json
+          action: rebuild
         - path: ./pnpm-lock.yaml
-          target: /app/pnpm-lock.yaml
+          action: rebuild
+        - path: ./pnpm-workspace.yaml
+          action: rebuild
+
+  # --------------------------------------------------
+  # Leedie Marketing Site
+  # --------------------------------------------------
+
+  leedie-site:
+    build:
+      context: .
+      dockerfile: Dockerfile.workspace
+      args:
+        WORKSPACE_PACKAGE: "@leedie/site"
+    container_name: pulse-hive-leedie-site
+    ports:
+      - "3003:3000"
+    command: pnpm --filter @leedie/site dev --hostname 0.0.0.0
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      NEXT_TELEMETRY_DISABLED: "1"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - leedie-mesh
+    develop:
+      watch:
+        - path: ./apps/leedie-site
+          target: /app/apps/leedie-site
+          action: sync
+          ignore:
+            - node_modules/
+            - .next/
+        - path: ./packages
+          target: /app/packages
+          action: sync
+          ignore:
+            - node_modules/
+        - path: ./apps/leedie-site/package.json
+          action: rebuild
+        - path: ./pnpm-lock.yaml
+          action: rebuild
+        - path: ./pnpm-workspace.yaml
           action: rebuild
 
 volumes:
