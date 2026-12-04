@@ -23,6 +23,10 @@ export const TENANT_PERMISSIONS = [
     'payments.read',
     'payments.manage',
     'reports.read',
+    'channels.read',
+    'channels.manage',
+    'inbox.read',
+    'inbox.manage',
 ] as const;
 
 export type TenantPermission = (typeof TENANT_PERMISSIONS)[number];
@@ -47,6 +51,10 @@ const ROLE_PERMISSIONS: Record<
         'payments.read',
         'payments.manage',
         'reports.read',
+        'channels.read',
+        'channels.manage',
+        'inbox.read',
+        'inbox.manage',
     ]),
 
     MEMBER: new Set([
@@ -54,6 +62,9 @@ const ROLE_PERMISSIONS: Record<
         'products.read',
         'orders.read',
         'orders.manage',
+        'channels.read',
+        'inbox.read',
+        'inbox.manage',
     ]),
 
     VIEWER: new Set([
@@ -62,6 +73,8 @@ const ROLE_PERMISSIONS: Record<
         'orders.read',
         'payments.read',
         'reports.read',
+        'channels.read',
+        'inbox.read',
     ]),
 };
 
