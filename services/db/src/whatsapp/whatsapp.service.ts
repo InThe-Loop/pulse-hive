@@ -15,6 +15,8 @@ import { ListMessagesDto } from './dto/list-messages.dto';
 import { MarkConversationReadDto } from './dto/mark-conversation-read.dto';
 import { AssignConversationDto } from './dto/assign-conversation.dto';
 import { UpdateConversationStatusDto } from './dto/update-conversation-status.dto';
+import { CreateChannelOnboardingDto } from './dto/create-channel-onboarding.dto';
+import { UpdateChannelOnboardingDto } from './dto/update-channel-onboarding.dto';
 
 @Injectable()
 export class WhatsAppService {
@@ -127,6 +129,137 @@ export class WhatsAppService {
         });
     }
 
+    async createChannelOnboarding(dto: CreateChannelOnboardingDto) {
+        const tenant = await this.prisma.tenant.findUnique({
+            where: { id: dto.tenantId },
+            select: { id: true },
+        });
+
+        if (!tenant) {
+            throw new NotFoundException('Tenant was not found');
+        }
+
+        const existing = await this.prisma.whatsAppChannel.findUnique({
+            where: { onboardingSessionId: dto.onboardingSessionId },
+            select: { id: true, tenantId: true },
+        });
+
+        if (existing) {
+            if (existing.tenantId !== dto.tenantId) {
+                throw new ConflictException('This onboarding session belongs to another workspace');
+            }
+
+            return this.getChannelOnboarding(dto.onboardingSessionId);
+        }
+
+        return this.prisma.whatsAppChannel.create({
+            data: {
+                tenantId: dto.tenantId,
+                onboardingSessionId: dto.onboardingSessionId,
+                onboardingMode: dto.onboardingMode,
+                status: 'PENDING_AUTHORIZATION',
+                metaPaymentStatus: 'PENDING_CUSTOMER_ACTION',
+            },
+            select: {
+                id: true,
+                onboardingSessionId: true,
+                onboardingMode: true,
+                status: true,
+                metaPaymentStatus: true,
+                createdAt: true,
+                updatedAt: true,
+            },
+        });
+    }
+
+    async updateChannelOnboarding(dto: UpdateChannelOnboardingDto) {
+        const existing = await this.prisma.whatsAppChannel.findUnique({
+            where: { onboardingSessionId: dto.onboardingSessionId },
+            select: {
+                id: true,
+                wabaId: true,
+                phoneNumberId: true,
+                accessTokenEncrypted: true,
+                status: true,
+                metaPaymentStatus: true,
+            },
+        });
+
+        if (!existing) {
+            throw new NotFoundException('WhatsApp onboarding session was not found');
+        }
+
+        const nextStatus = dto.status ?? existing.status;
+        const nextPaymentStatus = dto.metaPaymentStatus ?? existing.metaPaymentStatus;
+        const nextWabaId = dto.wabaId ?? existing.wabaId;
+        const nextPhoneNumberId = dto.phoneNumberId ?? existing.phoneNumberId;
+        const nextEncryptedToken = dto.accessTokenEncrypted ?? existing.accessTokenEncrypted;
+
+        if (nextStatus === 'CONNECTED') {
+            if (!nextWabaId || !nextPhoneNumberId || !nextEncryptedToken) {
+                throw new BadRequestException('A channel cannot connect before its Meta account, phone number and access token are provisioned');
+            }
+
+            if (!['CUSTOMER_CONFIRMED', 'VERIFIED'].includes(nextPaymentStatus)) {
+                throw new ConflictException('The customer must complete Meta payment setup before the channel can connect');
+            }
+        }
+
+        const now = new Date();
+        return this.prisma.whatsAppChannel.update({
+            where: { id: existing.id },
+            data: {
+                ...(dto.wabaId !== undefined ? { wabaId: dto.wabaId } : {}),
+                ...(dto.phoneNumberId !== undefined ? { phoneNumberId: dto.phoneNumberId } : {}),
+                ...(dto.displayPhoneNumber !== undefined ? { displayPhoneNumber: dto.displayPhoneNumber } : {}),
+                ...(dto.verifiedName !== undefined ? { verifiedName: dto.verifiedName } : {}),
+                ...(dto.accessTokenEncrypted !== undefined ? { accessTokenEncrypted: dto.accessTokenEncrypted } : {}),
+                ...(dto.metaPaymentStatus !== undefined ? { metaPaymentStatus: dto.metaPaymentStatus } : {}),
+                ...(dto.status !== undefined ? { status: dto.status } : {}),
+                ...(dto.lastError !== undefined ? { lastError: dto.lastError } : {}),
+                ...(dto.status === 'AUTHENTICATED' ? { authorizedAt: now } : {}),
+                ...(dto.status === 'CONNECTED' ? { provisionedAt: now, connectedAt: now, lastError: null } : {}),
+                ...(dto.status === 'DISCONNECTED' ? { connectedAt: null } : {}),
+            },
+            select: {
+                id: true,
+                onboardingMode: true,
+                wabaId: true,
+                phoneNumberId: true,
+                displayPhoneNumber: true,
+                verifiedName: true,
+                status: true,
+                metaPaymentStatus: true,
+                authorizedAt: true,
+                provisionedAt: true,
+                connectedAt: true,
+                lastError: true,
+                updatedAt: true,
+            },
+        });
+    }
+
+    async getChannelOnboarding(onboardingSessionId: string) {
+        const channel = await this.prisma.whatsAppChannel.findUnique({
+            where: { onboardingSessionId },
+            select: {
+                id: true,
+                onboardingSessionId: true,
+                onboardingMode: true,
+                status: true,
+                metaPaymentStatus: true,
+                createdAt: true,
+                updatedAt: true,
+            },
+        });
+
+        if (!channel) {
+            throw new NotFoundException('WhatsApp onboarding session was not found');
+        }
+
+        return channel;
+    }
+
     async connectChannel(dto: ConnectChannelDto) {
         const tenant = await this.prisma.tenant.findUnique({
             where: { id: dto.tenantId },
@@ -151,7 +284,12 @@ export class WhatsAppService {
                 accessTokenEncrypted: dto.accessTokenEncrypted,
                 displayPhoneNumber: dto.displayPhoneNumber,
                 verifiedName: dto.verifiedName,
+                onboardingMode: 'CLOUD_API',
                 status: 'CONNECTED',
+                authorizedAt: new Date(),
+                provisionedAt: new Date(),
+                connectedAt: new Date(),
+                metaPaymentStatus: 'PENDING_CUSTOMER_ACTION',
             },
             update: {
                 tenantId: dto.tenantId,
@@ -159,8 +297,12 @@ export class WhatsAppService {
                 accessTokenEncrypted: dto.accessTokenEncrypted,
                 displayPhoneNumber: dto.displayPhoneNumber,
                 verifiedName: dto.verifiedName,
+                onboardingMode: 'CLOUD_API',
                 status: 'CONNECTED',
+                authorizedAt: new Date(),
+                provisionedAt: new Date(),
                 connectedAt: new Date(),
+                lastError: null,
             },
             select: { id: true, tenantId: true, wabaId: true, phoneNumberId: true, displayPhoneNumber: true, verifiedName: true, status: true, connectedAt: true },
         });
@@ -171,7 +313,20 @@ export class WhatsAppService {
         return this.prisma.whatsAppChannel.findMany({
             where: { tenantId },
             orderBy: { connectedAt: 'desc' },
-            select: { id: true, wabaId: true, phoneNumberId: true, displayPhoneNumber: true, verifiedName: true, status: true, connectedAt: true },
+            select: {
+                id: true,
+                onboardingMode: true,
+                wabaId: true,
+                phoneNumberId: true,
+                displayPhoneNumber: true,
+                verifiedName: true,
+                status: true,
+                metaPaymentStatus: true,
+                authorizedAt: true,
+                provisionedAt: true,
+                connectedAt: true,
+                lastError: true,
+            },
         });
     }
 

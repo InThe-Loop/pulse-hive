@@ -11,6 +11,8 @@ import { ListMessagesDto } from './dto/list-messages.dto';
 import { MarkConversationReadDto } from './dto/mark-conversation-read.dto';
 import { AssignConversationDto } from './dto/assign-conversation.dto';
 import { UpdateConversationStatusDto } from './dto/update-conversation-status.dto';
+import { CreateChannelOnboardingDto } from './dto/create-channel-onboarding.dto';
+import { UpdateChannelOnboardingDto } from './dto/update-channel-onboarding.dto';
 import { WhatsAppService } from './whatsapp.service';
 
 @Controller('internal/whatsapp')
@@ -22,6 +24,16 @@ export class WhatsAppController {
     @Post('channels')
     connectChannel(@Body() dto: ConnectChannelDto) {
         return this.whatsappService.connectChannel(dto);
+    }
+
+    @Post('channels/onboarding')
+    createChannelOnboarding(@Body() dto: CreateChannelOnboardingDto) {
+        return this.whatsappService.createChannelOnboarding(dto);
+    }
+
+    @Post('channels/onboarding/update')
+    updateChannelOnboarding(@Body() dto: UpdateChannelOnboardingDto) {
+        return this.whatsappService.updateChannelOnboarding(dto);
     }
 
     @Post('channels/list')
